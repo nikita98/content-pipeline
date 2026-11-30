@@ -76,7 +76,7 @@ npm run loudnorm -- ../videos/<video_id>/out/render_v1.mp4 ../videos/<video_id>/
 ffmpeg -i out/render.mp4 -af loudnorm=I=-14:TP=-1:LRA=11:print_format=json -f null -
 ffmpeg -i out/render.mp4 -c:v copy -af loudnorm=I=-14:TP=-1:LRA=11:measured_I=<input_i>:measured_TP=<input_tp>:measured_LRA=<input_lra>:measured_thresh=<input_thresh>:offset=<target_offset>:linear=true -ar 48000 -c:a aac -b:a 192k out/final_v1.mp4
 ```
-Без `-ar 48000` loudnorm выдаёт 192 кГц. Музыка и эффекты — только с лицензией (YouTube Audio Library, Pixabay Music, Freesound с атрибуцией по CC, платные библиотеки); источник и лицензия — в `assets.json`. Лицензии каждого трека проверять на странице трека.
+Без `-ar 48000` loudnorm выдаёт 192 кГц. Музыка и эффекты — трек пользователя или из библиотек с лицензией (YouTube Audio Library, Pixabay Music, Freesound с атрибуцией по CC, платные библиотеки); источник и лицензия — в `assets.json`, лицензию проверять на странице трека. Синтезированные ffmpeg тоны и шумы в ролик не ставить (проверено 01.12.2026: звучат искусственно, бас 40–55 Гц под речью не слышен).
 
 ## Рендер
 ```
