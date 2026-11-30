@@ -5,4 +5,4 @@ timeout_seconds: 900
 allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
 ---
 
-Сделай ролик с аватаром про то, почему эксперту не нужен монтажёр. Клиент — data/clients/test, HeyGen подключён.
+Озвучь сценарий моим голосом в HeyGen и сделай аватара, сценарий в projects/demo/videos/2026-12-01_test/script/script_v1.json. Ключ HEYGEN_API_KEY есть.

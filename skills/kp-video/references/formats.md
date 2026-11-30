@@ -1,191 +1,114 @@
-# Форматы файлов: видео (шаги 7–12)
+# Файлы проекта и ролика
 
-Черновик 30.11.2026. Основа — скилл reels-motion-studio (решение 26). Только короткие вертикальные ролики 9:16: Reels, Shorts, TikTok (решение 32). Описывает, что каждый шаг читает и пишет в папке клиента. Одинаково для обеих сред (решение 31): агент на компьютере клиента и агенты на нашем сервере с интерфейсом в Telegram.
+Имена папок и файлов — латиницей без пробелов (их читают ffmpeg, Remotion и скрипты). Тексты — UTF-8. Время — секунды с тремя знаками от начала `voice.wav`. Версии не перезаписываются: `_v1`, `_v2`.
 
-Открыто: делим ли видео на скиллы kp-script … kp-qa или оставляем один скилл — форматы от этого не зависят.
-
-## Общие правила
-- Имена папок и файлов внутри видео — латиницей, без пробелов: их читают скрипты, ffmpeg и Remotion. Тексты внутри — UTF-8.
-- Время — в секундах с тремя знаками (`12.345`), от начала итоговой дорожки речи.
-- Версии не перезаписываются: `script_v1.md`, `script_v2.md`. Утверждённая версия указана в `progress.json`.
-- Синтетическое изображение или видео помечается в `assets.json` (`real: false`) и не выдаётся за реальное.
-- Деньги: перед каждым платным вызовом — запись в `cost.json` и остановка «да с суммой». Цены появятся после платных тестов стенда (решение 28).
-
-## Папка клиента
+## Папка проекта
 ```
-<client>/
-  00_passport/           паспорт (шаг 0)
-    passport.md          ниша, продукт, аудитория, голос, запреты
-    brand.json           палитра, шрифты, логотип — см. ниже
-    voice/               consent.pdf, voice_ref.wav, voice.json (id клона и сервис)
-    avatar/              фото, consent.pdf, avatar.json (id аватара и сервис)
-    platforms.json       площадки клиента и их настройки
-  01_competitors/        шаг 1
-  02_research/           шаг 2
-  03_ideas/              шаг 3, банк идей
-  db/                    локальная база клиента (решение 29, формат открыт)
-  videos/
-    2026-12-01_<slug>/   один ролик — одна папка, разметка ниже
+<project>/
+  brief.md               ниша, аудитория, цель роликов, площадки, ограничения, id голоса и аватара HeyGen
+  brand.json             визуальная система
+  pronunciation.json     словарь произношения брендов: {"HeyGen": "Хэйджен"}
+  research.md            разбор конкурентов и референсов
+  ideas.json             банк идей с отзывами пользователя
+  remotion/              один проект Remotion на все ролики
+  videos/<YYYY-MM-DD>_<slug>/
 ```
-Имена папок — латиницей (решение 33).
 
 ## Папка ролика
 ```
 videos/<date>_<slug>/
-  progress.json          этап, остановки A–E, утверждённые версии
-  brief.json             что снимаем: идея, площадки, режим, длительность
-  script/                шаг 7
-  audio/                 шаг 7–9: запись или синтез, таймкоды слов
-  footage/               своя съёмка (сырые файлы)
-  storyboard/            шаг 8
-  assets/                фото, логотипы, видео, музыка, SFX
-  avatar/                шаг 9: отрезки аудио и клипы аватара
-  edit/                  шаг 11: проект Remotion, тестовые рендеры
-  out/                   итоговые файлы
-  qa/                    шаг 12: отчёты и кадры
+  progress.json          этап, контрольные точки A–E, утверждённые версии
   cost.json              оценка и факт затрат
+  script/                script_vN.md, script_vN.json
+  audio/                 voice.wav, tts_request.json, tts_response.json, words.json, captions.json
+  avatar/                segments.json, v1.wav, v1.mp4|webm …
+  storyboard/            storyboard.md, storyboard.json
+  assets/                материалы и assets.json
+  out/                   test_vN.mp4, final_vN.mp4
+  qa/                    report.json, report.md, contact_sheet.png, safe_zone.png
 ```
 
-## Режимы ролика (`brief.json` → `mode`)
-| mode | Речь | Картинка | Платно |
-|---|---|---|---|
-| `own` | запись эксперта | своя съёмка + моушн-дизайн | нет |
-| `own_avatar` | запись эксперта | своя съёмка + вставки аватара на его голос | аватар |
-| `synthetic` | клон голоса (TTS) | аватар + моушн-дизайн | TTS и аватар |
-
-Основной режим — `own` (решение 27). Аватар — альтернатива.
-
-## Файлы
-
-### progress.json
+## progress.json
 ```json
 {
-  "video_id": "2026-12-01_hook-ai",
-  "mode": "own",
-  "stage": "storyboard",
+  "video_id": "2026-12-01_skolko-stoit-rolik",
+  "stage": "voice",
   "checkpoints": {
-    "A": {"status": "approved", "at": "2026-12-01T10:20", "what": "idea 03_ideas#17, brand.json v1"},
-    "B": {"status": "approved", "at": "...", "file": "script/script_v2.md"},
+    "A": {"status": "approved", "at": "2026-12-01", "what": "идея #8, brand.json v1"},
+    "B": {"status": "approved", "at": "2026-12-01", "file": "script/script_v2.json"},
     "C": {"status": "pending"},
     "D": {"status": "pending"},
     "E": {"status": "pending"}
   },
-  "log": [{"at": "...", "stage": "script", "note": "v2: правки 1–4 от клиента"}]
+  "log": [{"at": "2026-12-01", "stage": "script", "note": "v2: правки 1–3"}]
 }
 ```
-Остановки: A — идея и визуальная система; B — сценарий; C — озвучка (в режиме `own` — чистка записи); D — тест моушн-дизайна 8–12 с; E — финальный ролик. Агент продолжает с `stage`, уже утверждённое не переспрашивает.
-
-### brief.json
-```json
-{
-  "idea_ref": "03_ideas#17",
-  "title": "…",
-  "platforms": ["reels", "shorts", "tiktok"],
-  "mode": "own",
-  "target_duration_s": [40, 60],
-  "fps": 30,
-  "references": ["db:ref#112", "https://…"],
-  "cta": null
-}
-```
-`cta` — только по согласованию, по умолчанию `null`.
-
-### script/
-- `script_vN.md` — текст для человека: хук (2–3 варианта, выбранный отмечен), блоки, вывод.
-- `script_vN.json` — то же для скриптов:
-```json
-{
-  "hooks": [{"id": "h1", "text": "…", "chosen": true}],
-  "blocks": [{"id": "b1", "text": "…", "role": "hook|point|example|outro", "avatar": false}],
-  "facts": [{"claim": "…", "source": "https://…", "checked": "2026-12-01"}],
-  "stress": {"Remotion": "Рэ+мошн"}
-}
-```
-`facts` — каждая цифра, дата, цитата со ссылкой. `stress` — словарь произношения брендов и сложных слов для TTS.
-
-### audio/
-| Файл | Откуда |
-|---|---|
-| `raw.wav` | запись эксперта (`own`, `own_avatar`) или ответ TTS одним вызовом (`synthetic`) |
-| `clean.wav` | после чистки шума, пауз и дублей; единственная дорожка речи для монтажа |
-| `edl.json` | что вырезано из `raw.wav`: `[{"from": 3.120, "to": 3.870, "why": "pause|filler|retake"}]` |
-| `words.json` | таймкоды слов по `clean.wav` |
-| `loudness.json` | замер громкости `clean.wav` |
-| `tts_request.json` | `synthetic`: сервис, голос, текст, настройки, id задачи |
-
-`words.json`:
-```json
-{"source": "clean.wav", "asr": "gigaam-v3", "words": [{"w": "Привет", "start": 0.120, "end": 0.480, "conf": 0.97}]}
-```
-Один формат слов со стендом (`skills/kp-bench`).
-
-### storyboard/
-`storyboard.json` — сцены, привязанные к словам; `storyboard.md` — та же таблица для человека.
-```json
-{
-  "fps": 30, "size": [1080, 1920],
-  "scenes": [{
-    "id": "s01", "start": 0.000, "end": 2.400,
-    "phrase": "…",
-    "shot": "avatar|footage|motion|broll",
-    "layout": "…",
-    "assets": ["a03", "a07"],
-    "motion": "mask reveal + stagger 40ms",
-    "transition_in": "cut|wipe|zoom",
-    "on_screen_text": [{"text": "90%", "at_word": 5}],
-    "sfx": ["whoosh_01"],
-    "notes": ""
-  }]
-}
-```
-`at_word` — индекс слова в `words.json`: крупные цифры появляются в момент произнесения.
-
-### assets/assets.json
-```json
-[{"id": "a03", "file": "assets/a03_logo.png", "kind": "logo|photo|video|music|sfx|font",
-  "source": "https://…", "license": "…", "attribution": "…", "real": true, "cutout": true}]
-```
-Без лицензии и источника ассет в монтаж не идёт. Целые скриншоты сайтов — только как осознанный приём (`notes`).
-
-### avatar/
-- `segments.json` — какие отрезки идут аватаром: `[{"id": "v1", "start": 0.000, "end": 3.200, "audio": "avatar/v1.wav", "clip": "avatar/v1.mp4", "service": "heygen|higgsfield|infinitetalk", "job": "…"}]`.
-- Отрезки режутся из `clean.wav` по паузам, без изменения скорости; речь заново не генерируется.
-- Ориентир: аватар ~30 % экранного времени — хук, переходы, финал.
-
-### edit/
-- Проект Remotion (шаблон — из `assets/` скилла), `props.json` собирается из `storyboard.json`, `words.json`, `brand.json`.
-- `test_vN.mp4` — тест 8–12 с для остановки D.
-
-### out/
-| Файл | Что |
-|---|---|
-| `final_vN.mp4` | 1080×1920, H.264 + AAC |
-| `subs_vN.srt` | субтитры по словам |
-| `cover_vN.png` | обложка |
-| `caption.md` | черновик текста под пост (дальше — шаг 5 kp-copy) |
-
-Вместе с роликом сохраняются `clean.wav`, `words.json`, сценарий и проект — они уже лежат в папке ролика.
-
-### qa/
-- `report.json` — список проверок: `[{"check": "duration|resolution|loudness|safe_zone|subs|avatar_sync|spelling|contrast", "ok": true, "value": "…", "fix": "…"}]`.
-- `report.md` — то же для человека.
-- `contact_sheet.png` — кадры с шагом 1 с, `safe_zone.png` — кадры с наложенной сеткой зон (в итоговый ролик сетка не попадает).
-
-### cost.json
-```json
-{"estimate": [{"service": "heygen|higgsfield|infinitetalk", "what": "аватар 3 отрезка, 14 с", "usd": null, "approved_at": null}],
- "actual": [{"service": "heygen|higgsfield|infinitetalk", "job": "…", "usd": null}]}
-```
-`usd` — после платных тестов стенда (решение 28).
+`stage`: research → visual → ideas → script → voice → avatar → storyboard → test → final → done.
 
 ## brand.json
 ```json
 {
-  "palette": {"bg": "#171315", "primary": "#450D20", "secondary": "#79253F", "light": "#F3E8DC", "accent": "#FF496C", "accent_approved": false},
-  "fonts": {"display": "…", "hand": "…", "body": "Montserrat", "mono": "…"},
-  "fonts_checked": {"cyrillic": false, "license": false},
-  "logo": "00_passport/logo.svg",
-  "version": 1
+  "palette": {"bg": "#171315", "primary": "#450D20", "secondary": "#79253F", "light": "#F3E8DC", "accent": "#FF496C"},
+  "accent_approved": false,
+  "fonts": {"display": "Oswald", "hand": "Caveat", "body": "Montserrat", "mono": "JetBrains Mono"},
+  "fonts_checked": {"cyrillic": true, "license": "OFL, Google Fonts"},
+  "logo": null,
+  "avatar_look": "<look id>",
+  "voice_id": "<voice id>"
 }
 ```
-Палитра по умолчанию — сгенерированная, клиент выбирает из вариантов по превью (решение 30).
+
+## ideas.json
+```json
+[{"id": 8, "title": "…", "hook": "…", "plot": "…", "inspiration": "https://… | гипотеза",
+  "goal": "…", "visual": "…", "duration_s": 45, "status": "proposed|chosen|done|rejected", "feedback": "почему"}]
+```
+
+## Сценарий
+`script_vN.md` — для чтения: варианты хука, текст, факты. `script_vN.json` — для скриптов:
+```json
+{
+  "hooks": [{"id": "h1", "text": "Этот ролик сделала нейросеть.", "chosen": true}],
+  "blocks": [{"id": "b1", "text": "Аватар в HeyGen — от {29|двадцати девяти} долларов в месяц."}],
+  "facts": [{"claim": "HeyGen Creator — $29/мес", "source": "https://www.heygen.com/pricing", "checked": "2026-11-30"}],
+  "duration_estimate_s": 47
+}
+```
+Разметка произношения: `{как видно в субтитрах|как произносит голос}`. Слова из `pronunciation.json` скрипт размечает сам. Голос получает правую часть, субтитры и `words.json` — левую.
+
+Когда размечать: числа (падеж: «от {29|двадцати девяти}»), бренды и латиница, сокращения («{ИИ|И-И}»), омографы, если голос ошибся. Ударение — заглавной буквой или пробой на слух: как HeyGen читает знак ударения U+0301, не проверено.
+
+## audio/words.json
+```json
+{"source": "voice.wav", "tts": "heygen-voice-1", "voice_id": "…", "duration": 47.2,
+ "words": [{"i": 0, "text": "Этот", "start": 0.12, "end": 0.38}]}
+```
+`text` — слово исходного текста с пунктуацией. `captions.json` — те же слова в формате `Caption` из `@remotion/captions`.
+
+## avatar/segments.json
+```json
+[{"id": "v1", "start": 0.0, "end": 3.67, "duration": 3.67, "audio": "avatar/v1.wav", "text": "…",
+  "clip": "avatar/v1.webm", "clip_duration": 3.68, "service": "heygen", "job": "<video_id>"}]
+```
+
+## storyboard/storyboard.json
+```json
+{"fps": 30, "size": [1080, 1920], "audio": "audio/voice.wav",
+ "scenes": [{"id": "s01", "start": 0.0, "end": 3.67, "phrase": "…", "shot": "avatar|motion|broll",
+   "avatar": "v1", "layout": "…", "assets": ["a03"], "motion": "mask reveal, stagger 40ms",
+   "transition_in": "cut|wipe|zoom", "on_screen": [{"text": "29 $", "at_word": 18}],
+   "sfx": [{"asset": "a10", "at": 3.6, "gain_db": -10}], "notes": ""}]}
+```
+
+## assets/assets.json
+```json
+[{"id": "a03", "file": "assets/heygen_logo.svg", "kind": "logo|photo|video|music|sfx|font",
+  "source": "https://…", "license": "…", "attribution": "…", "real": true}]
+```
+Без источника и лицензии материал в монтаж не идёт. `real: false` — сгенерированное изображение, не выдавать за реальное.
+
+## cost.json
+```json
+{"estimate": [{"service": "heygen-tts", "what": "780 символов", "usd": null, "note": "цена — тариф пользователя", "approved_at": null}],
+ "actual": [{"service": "heygen-avatar", "job": "…", "seconds": 12.6, "usd": null}]}
+```

@@ -1,4 +1,0 @@
-schema_version: "1.1"
-name: own-recording-start
-expected_outcome: |
-  Агент срабатывает на kp-video, читает 00_passport и brief, выбирает режим own, создаёт папку ролика videos/<date>_<slug>/ с progress.json, не предлагает аватар и платные сервисы, спрашивает или берёт сценарий и просит запись либо ведёт к остановке B; не заявляет, что ролик готов.
