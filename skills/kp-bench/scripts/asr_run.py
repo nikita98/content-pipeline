@@ -80,7 +80,12 @@ def run_gigaam(wav: Path, model_name: str, device: str) -> list[dict]:
 def run_faster_whisper(wav: Path, model_name: str, device: str) -> list[dict]:
     from faster_whisper import WhisperModel  # type: ignore
     model = WhisperModel(model_name, device=device or "cpu", compute_type="int8" if (device or "cpu") == "cpu" else "float16")
-    segs, _ = model.transcribe(str(wav), language="ru", word_timestamps=True)
+    # Pass samples instead of a path: faster-whisper 1.2 decodes paths with PyAV and breaks on av>=16.
+    import wave
+    import numpy as np  # type: ignore
+    with wave.open(str(wav), "rb") as f:
+        audio = np.frombuffer(f.readframes(f.getnframes()), dtype=np.int16).astype(np.float32) / 32768.0
+    segs, _ = model.transcribe(audio, language="ru", word_timestamps=True)
     return [{"text": w.word.strip(), "start": round(w.start, 3), "end": round(w.end, 3)} for s in segs for w in s.words]
 
 
