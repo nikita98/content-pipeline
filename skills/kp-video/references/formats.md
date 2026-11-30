@@ -5,25 +5,30 @@
 ## Папка проекта
 ```
 <project>/
-  brief.md               ниша, аудитория, цель роликов, площадки, ограничения, id голоса и аватара HeyGen
+  brief.md               ниша, аудитория, цель роликов, площадки, ограничения, id голоса и аватара HeyGen,
+                         строка «Правила удержания: да|нет»
+  preferences.md         память о правках пользователя
   brand.json             визуальная система
   pronunciation.json     словарь произношения брендов: {"HeyGen": "Хэйджен"}
-  research.md            разбор конкурентов и референсов
+  research.md            разбор конкурентов и референсов (таблица выбросов — competitors.md)
+  refs/<slug>/           ролик-образец, rhythm.json, rhythm.md, frames/
   ideas.json             банк идей с отзывами пользователя
-  remotion/              один проект Remotion на все ролики
+  remotion/              один проект Remotion на все ролики (копия assets/remotion-template):
+                         videos.json — реестр роликов, public/<video_id>/ — данные ролика (кладёт npm run sync)
   videos/<YYYY-MM-DD>_<slug>/
 ```
 
 ## Папка ролика
 ```
 videos/<date>_<slug>/
-  progress.json          этап, контрольные точки A–E, утверждённые версии
-  cost.json              оценка и факт затрат
+  progress.json          этап, контрольные точки A–E, утверждённые версии, журнал
+  report.md              отчёт по итогам ролика
   script/                script_vN.md, script_vN.json
-  audio/                 voice.wav, tts_request.json, tts_response.json, words.json, captions.json
+  audio/                 voice.wav, tts_request.json, tts_response.json, words.json, captions.json,
+                         probe.json, probe_N.wav
   avatar/                segments.json, v1.wav, v1.mp4|webm …
   storyboard/            storyboard.md, storyboard.json
-  assets/                материалы и assets.json
+  assets/                материалы, assets.json, stock_candidates.json
   out/                   test_vN.mp4, final_vN.mp4
   qa/                    report.json, report.md, contact_sheet.png, safe_zone.png
 ```
@@ -40,9 +45,10 @@ videos/<date>_<slug>/
     "D": {"status": "pending"},
     "E": {"status": "pending"}
   },
-  "log": [{"at": "2026-12-01", "stage": "script", "note": "v2: правки 1–3"}]
+  "log": [{"at": "2026-12-01T14:05", "stage": "script", "note": "v2: правки 1–3"}]
 }
 ```
+`log` — запись при каждом переходе этапа и правке, время до минут: по нему отчёт считает, сколько занял этап.
 `stage`: research → visual → ideas → script → voice → avatar → storyboard → test → final → done.
 
 ## brand.json
@@ -54,9 +60,19 @@ videos/<date>_<slug>/
   "fonts_checked": {"cyrillic": true, "license": "OFL, Google Fonts"},
   "logo": null,
   "avatar_look": "<look id>",
-  "voice_id": "<voice id>"
+  "voice_id": "<voice id>",
+  "font_weights": {"display": ["400","500","700"], "hand": ["400","700"], "body": ["400","600","800"], "mono": ["400","700"]},
+  "kit": {
+    "captions":   {"enabled": true, "font": "display", "weight": 700, "size": 84, "uppercase": true, "color": "light", "highlight": "accent", "stroke": "bg", "stroke_px": 10, "bottom_px": 40, "combine_ms": 800, "hold_ms": 600},
+    "intro":      {"enabled": false, "duration": 1.0, "title": "", "subtitle": "", "logo": true, "bg": "bg", "color": "light", "sfx": null},
+    "outro":      {"enabled": false, "duration": 2.0, "title": "", "subtitle": "", "logo": true, "bg": "bg", "color": "light", "sfx": null},
+    "author_tag": {"enabled": false, "name": "", "role": "", "from": 0.5, "duration": 3.5, "position": "top", "bg": "primary", "color": "light", "accent": "accent"},
+    "transition": {"enabled": true, "duration": 0.5, "colors": ["accent","primary","bg"], "sfx": null, "gain_db": -10},
+    "avatar":     {"layout": "full", "zoom": 1.0, "focus_x": 0.5, "focus_y": 0.35, "circle_px": 560, "border": "light"}
+  }
 }
 ```
+`kit` — бренд-кит серии; все поля необязательные, выше — значения по умолчанию. Цвета — роль из `palette` или HEX; пути `logo` и `sfx` — от папки `brand.json`. Переопределение для одного ролика — `kit` в записи ролика в `remotion/videos.json`.
 
 ## ideas.json
 ```json
@@ -81,6 +97,7 @@ videos/<date>_<slug>/
 ## audio/words.json
 ```json
 {"source": "voice.wav", "tts": "heygen-voice-1", "voice_id": "…", "duration": 47.2,
+ "speed": 1.0, "expressiveness_boost": 1.0,
  "words": [{"i": 0, "text": "Этот", "start": 0.12, "end": 0.38}]}
 ```
 `text` — слово исходного текста с пунктуацией. `captions.json` — те же слова в формате `Caption` из `@remotion/captions`.
@@ -88,27 +105,76 @@ videos/<date>_<slug>/
 ## avatar/segments.json
 ```json
 [{"id": "v1", "start": 0.0, "end": 3.67, "duration": 3.67, "audio": "avatar/v1.wav", "text": "…",
-  "clip": "avatar/v1.webm", "clip_duration": 3.68, "service": "heygen", "job": "<video_id>"}]
+  "clip": "avatar/v1.webm", "clip_duration": 3.68, "service": "heygen", "job": "<video_id>",
+  "look": null, "motion_prompt": null, "engine": null}]
 ```
+`look`, `motion_prompt`, `engine` перекрывают общие `--look`, `--motion-prompt`, `--engine` команды `heygen.py avatar`; `null` — взять общий.
+
+## audio/probe.json
+```json
+{"source": "block 1", "text": "<размеченный текст>", "tts_text": "<текст для голоса>",
+ "voice_id": "…", "model": "heygen-voice-1", "language": "ru",
+ "variants": [{"n": 1, "speed": 1.0, "expressiveness_boost": 1.0, "audio": "probe_1.wav", "duration": 7.9},
+              {"n": 2, "speed": 1.1, "expressiveness_boost": 0.6, "audio": "probe_2.wav", "duration": 7.2}],
+ "chosen": null}
+```
+Параметр, который не передавался (например, `expressiveness_boost` у professional-голоса), — `null`.
 
 ## storyboard/storyboard.json
 ```json
 {"fps": 30, "size": [1080, 1920], "audio": "audio/voice.wav",
+ "music": {"asset": "a12", "under_speech_db": -22, "pause_db": -9, "fade_ms": 400, "loop": true},
+ "cover": {"text": "Хук с *акцентом*", "avatar": "v1", "at": 1.2, "image": null, "zoom": 1.2},
  "scenes": [{"id": "s01", "start": 0.0, "end": 3.67, "phrase": "…", "shot": "avatar|motion|broll",
    "avatar": "v1", "layout": "…", "assets": ["a03"], "motion": "mask reveal, stagger 40ms",
    "transition_in": "cut|wipe|zoom", "on_screen": [{"text": "29 $", "at_word": 18}],
-   "sfx": [{"asset": "a10", "at": 3.6, "gain_db": -10}], "notes": ""}]}
+   "sfx": [{"asset": "a10", "at": 3.6, "gain_db": -10}], "notes": "",
+   "avatar_layout": "full|bottom|circle|card|hidden", "captions": true}]}
 ```
+Уровни в дБ — относительно голоса. `transition_in: "brand"` — фирменный переход из `kit`. `captions: false` скрывает субтитры в сцене. `cover` — обложка (`npm run cover`): текст хука, `*слово*` — акцентом, кадр аватара на секунде `at`.
 
 ## assets/assets.json
 ```json
 [{"id": "a03", "file": "assets/heygen_logo.svg", "kind": "logo|photo|video|music|sfx|font",
   "source": "https://…", "license": "…", "attribution": "…", "real": true}]
 ```
-Без источника и лицензии материал в монтаж не идёт. `real: false` — сгенерированное изображение, не выдавать за реальное.
+Без источника и лицензии материал в монтаж не идёт. Сток пишет сюда `stock.py download`; кандидаты поиска — `assets/stock_candidates.json`. `real: false` — сгенерированное изображение, не выдавать за реальное.
 
-## cost.json
+## refs/<slug>/rhythm.json
 ```json
-{"estimate": [{"service": "heygen-tts", "what": "780 символов", "usd": null, "note": "цена — тариф пользователя", "approved_at": null}],
- "actual": [{"service": "heygen-avatar", "job": "…", "seconds": 12.6, "usd": null}]}
+{"video": "ref.mp4", "duration": 10.5, "threshold": 0.2, "min_gap": 0.2,
+ "subs": "ref.ru.vtt", "has_audio": true,
+ "summary": {"plans": 6, "mean_s": 1.75, "median_s": 1.75, "min_s": 0.8, "max_s": 2.5,
+             "plans_in_first_3s": 2, "cuts_in_first_3s": 1},
+ "plans": [{"n": 1, "start": 0.0, "end": 2.0, "duration": 2.0, "frame": "frames/001.jpg",
+            "type": "?", "text": "…",
+            "sound": {"label": "тишина|тихо|звук|нет звука", "rms_db": -21.1, "active_ratio": 1.0, "speech": true}}]}
+```
+`type` скрипт ставит «?», агент вписывает `avatar|motion|broll|text` по кадрам. `speech` — `true` только при тексте субтитров, иначе `null`.
+
+## preferences.md
+```
+# Предпочтения: <проект>
+
+## Правила
+- Субтитры не крупнее 64 px — 2026-12-03, повторилось в 2 роликах.
+
+## Журнал
+### 2026-12-01 · 2026-12-01_skolko-stoit-rolik
+- Поправил: хук длиннее 6 слов → сократить.
+- Понравилось: переход «маска по линии» в 0:12.
+- Вывод: хуки до 6 слов.
+```
+Агент читает файл перед роликом; дописывает журнал после правок на точке и в конце ролика; повторившуюся правку переносит в «Правила».
+
+## report.md
+```
+# Отчёт: <video_id>
+Файл: out/final_v1.mp4 (47,2 с, 1080×1920, 30 fps); обложка: out/cover_v1.png
+## Этапы
+| Этап | Начало | Конец | Заняло | Версий |
+## Проверено скриптом (qa/report.md)
+## Проверено глазами
+## Не проверено
+## Замены и ограничения
 ```
