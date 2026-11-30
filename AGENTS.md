@@ -30,6 +30,7 @@ tools/install_skills.py  копирует skills/ в .claude/skills/ и .agents/
 start*.bat, start*.command  запуск интерфейса двойным кликом (Windows / macOS)
 ```
 Нумерация файлов в `analysis/` и `research/` — порядок появления; пропуск номера (`research/06`) не ошибка.
+Номера шагов в `analysis/` и `research/` — старые, до 28.11.2026: тогда шага 1 «Поиск конкурентов» не было, старый шаг N ≥ 1 = нынешний N+1 (решение 25). Действующая нумерация — `site/data/steps.json`.
 
 ## Команды
 Из корня репозитория. На Windows — `python`, на macOS/Linux — `python3`.
@@ -57,7 +58,7 @@ start*.bat, start*.command  запуск интерфейса двойным к�
 - Новый файл в `site/data/` — добавить строку в таблицу `docs/plan.md`.
 
 ## Скиллы
-- Имена шагов `kp-<шаг>`: kp-orchestrator, kp-onboarding, kp-research, kp-ideas, kp-plan, kp-copy, kp-carousel, kp-script, kp-storyboard, kp-generate, kp-clips, kp-edit, kp-qa, kp-publish, kp-analytics, kp-leadmagnet, kp-funnel. Служебный, не шаг конвейера: kp-bench (стенд этапа 3).
+- Имена шагов `kp-<шаг>`: kp-orchestrator, kp-onboarding, kp-competitors, kp-research, kp-ideas, kp-plan, kp-copy, kp-carousel, kp-script, kp-storyboard, kp-generate, kp-clips, kp-edit, kp-qa, kp-publish, kp-analytics, kp-leadmagnet, kp-funnel. Служебный, не шаг конвейера: kp-bench (стенд этапа 3).
 - Исходник: `skills/<имя>/SKILL.md` + `scripts/`, `references/`, `assets/`, `evals/`. Правим только `skills/`; копии в `.agents/skills/` (Codex, Kimi Code, OpenCode) и `.claude/skills/` (Claude Code) делает `tools/install_skills.py`, руками их не править.
 - Frontmatter: только `name`, `description`, `license`, `compatibility`, `metadata`. В `description` — когда срабатывать, русские формулировки запросов.
 - Не называть инструменты конкретного агента (Task, TodoWrite и т.п.). Прогресс — в файле в папке клиента.

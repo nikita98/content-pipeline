@@ -10,7 +10,7 @@
 <style>
 /* VOICE work: a plan document to scan and send to a client
    IDEA a transit line map: every step is a station on one route, top to bottom
-   PICTURE the route of 17 stations across the green first screen, stops and paid stations marked
+   PICTURE the route of 18 stations across the green first screen, stops and paid stations marked
    COLOUR deep green #00463c ground up top, white below, lime #e6f5c8 for paid, coral #ff6f59 for human stops
    TYPE Inter Tight 700 + Inter
    LAYOUT title and route across the top, figure row at its foot; then station rows: name | purpose | technologies */
@@ -119,7 +119,7 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--rule)}
   <div class="wrap">
     <h1>Конвейер контента</h1>
     <p class="lead">Шаги от ресёрча конкурентов до публикации и воронки продаж. Один шаг — один скилл. Красные станции — решение человека.</p>
-    <div class="fig" id="map" role="img" aria-label="Маршрут конвейера: 17 станций от координатора до воронки"><svg id="mapsvg"></svg></div>
+    <div class="fig" id="map" role="img" aria-label="Маршрут конвейера: 18 станций от координатора до воронки"><svg id="mapsvg"></svg></div>
     <div class="legend">
       <span><i class="dot" style="background:#ff6f59;border-color:#ff6f59"></i>Остановка: решает человек</span>
       <span><i class="dot" style="background:#e6f5c8;border-color:#e6f5c8"></i>Нужен платный сервис</span>
@@ -164,7 +164,7 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--rule)}
 <section class="band" id="compat" style="background:var(--soft)"><div class="wrap">
   <h2>Какой ИИ у пользователя</h2>
   <p class="sub">У пользователя может быть Claude, ChatGPT с Codex, Kimi Code, OpenCode или модели DeepSeek. Скиллы общие для всех: стандарт SKILL.md читают все пять вариантов. На шаге 0 паспорт фиксирует, какой агент и подписка у клиента; установщик раскладывает скиллы и подключения под этот агент и показывает, что докупать не нужно.</p>
-  <div class="scroll"><table class="stack" id="agents"><thead><tr><th>Агент</th><th>Подписка в месяц</th><th>Где лежат скиллы</th><th>Браузер для ресёрча (шаги 1, 13)</th><th>Видит изображения (шаги 10, 11)</th><th>Что не нужно докупать / что добавить</th></tr></thead><tbody></tbody></table></div>
+  <div class="scroll"><table class="stack" id="agents"><thead><tr><th>Агент</th><th>Подписка в месяц</th><th>Где лежат скиллы</th><th>Браузер для ресёрча (шаги 1, 2, 14)</th><th>Видит изображения (шаги 11, 12)</th><th>Что не нужно докупать / что добавить</th></tr></thead><tbody></tbody></table></div>
   <p class="note">Цены подписок — из таблицы стека content_factory_stack.xlsx (данные на 26.11.2026). Пути скиллов — из документации Codex, Kimi Code и OpenCode. Пометка «проверить» — не подтверждено.</p>
   <h3 style="font-size:21px;margin:28px 0 10px">Общие правила для скиллов</h3>
   <div class="scroll"><table class="stack" id="cmp"><thead><tr><th>Компонент</th><th>Что сделать</th></tr></thead><tbody></tbody></table></div>
@@ -254,8 +254,8 @@ const draw=()=>{
   if(!vert){
     const pad=40;H=210;const y=H/2,step=(W-pad*2)/(n-1);
     const X=i=>pad+i*step;
-    out+=`<line x1="${X(0)}" y1="${y}" x2="${X(13)}" y2="${y}" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>`;
-    out+=`<line x1="${X(13)}" y1="${y}" x2="${X(n-1)}" y2="${y}" stroke="#ffffff" stroke-width="4" stroke-dasharray="8 7" opacity=".75"/>`;
+    out+=`<line x1="${X(0)}" y1="${y}" x2="${X(14)}" y2="${y}" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>`;
+    out+=`<line x1="${X(14)}" y1="${y}" x2="${X(n-1)}" y2="${y}" stroke="#ffffff" stroke-width="4" stroke-dasharray="8 7" opacity=".75"/>`;
     S.forEach((s,i)=>{
       const x=X(i),up=i%2===0,ly=up?y-34:y+46;
       const fill=s.stop?"#ff6f59":"#00463c",ink=s.stop?"#ffffff":"#ffffff";
@@ -269,8 +269,8 @@ const draw=()=>{
   }else{
     const pad=18,step=34;H=pad*2+step*(n-1);const x=22;
     const Y=i=>pad+i*step;
-    out+=`<line x1="${x}" y1="${Y(0)}" x2="${x}" y2="${Y(13)}" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`;
-    out+=`<line x1="${x}" y1="${Y(13)}" x2="${x}" y2="${Y(n-1)}" stroke="#fff" stroke-width="4" stroke-dasharray="7 6" opacity=".75"/>`;
+    out+=`<line x1="${x}" y1="${Y(0)}" x2="${x}" y2="${Y(14)}" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`;
+    out+=`<line x1="${x}" y1="${Y(14)}" x2="${x}" y2="${Y(n-1)}" stroke="#fff" stroke-width="4" stroke-dasharray="7 6" opacity=".75"/>`;
     S.forEach((s,i)=>{
       const y=Y(i);
       out+=`<a href="#${id(s)}"><circle cx="${x}" cy="${y}" r="11" fill="${s.stop?"#ff6f59":"#00463c"}" stroke="#fff" stroke-width="3"/>`;
@@ -295,7 +295,7 @@ const VD={take:["Берём","v-take",0],idea:["Берём идею","v-idea",1]
 const PR={free:"бесплатно",freemium:"бесплатно с лимитом",paid:"платно"};
 const RU={yes:"есть",partial:"частично",no:"нет",unknown:"неизвестно"};
 const AG={claude:"Claude",codex:"Codex",opencode:"OpenCode",kimi:"Kimi",deepseek:"DeepSeek",any:"любой"};
-const ORD=["★","0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"];
+const ORD=["★","0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"];
 const e=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 const tb=document.querySelector("#lib tbody"),LB=["Название","Шаги","Что делает","Лицензия и цена","Русский","Агенты","Вывод","Откуда"];
