@@ -167,7 +167,7 @@ videos/<date>_<slug>/
 Вместе с роликом сохраняются `clean.wav`, `words.json`, сценарий и проект — они уже лежат в папке ролика.
 
 ### qa/
-- `report.json` — список проверок: `[{"check": "duration|resolution|loudness|safe_zone|subs|lipsync|spelling|contrast", "ok": true, "value": "…", "fix": "…"}]`.
+- `report.json` — список проверок: `[{"check": "duration|resolution|loudness|safe_zone|subs|avatar_sync|spelling|contrast", "ok": true, "value": "…", "fix": "…"}]`.
 - `report.md` — то же для человека.
 - `contact_sheet.png` — кадры с шагом 1 с, `safe_zone.png` — кадры с наложенной сеткой зон (в итоговый ролик сетка не попадает).
 
