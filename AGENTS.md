@@ -3,7 +3,7 @@
 Файл для любого ИИ-агента (Claude Code, Codex, OpenCode, Kimi Code и др.). Claude Code читает его через `CLAUDE.md`. Это главная точка входа: карта репозитория, команды и правила.
 
 ## Проект
-Набор скиллов SKILL.md: полный цикл контента эксперта от ресёрча конкурентов до публикации, аналитики и воронки продаж. Контент на русском; площадки Reels, Shorts и длинное YouTube, TikTok, Threads, Telegram; ВК не делаем. Сначала один эксперт (заказчик), потом тираж.
+Набор скиллов SKILL.md для контента эксперта на русском. Сейчас (решение 41) — только короткие вертикальные ролики для Reels, YouTube Shorts и TikTok: скилл `kp-video`, путь — клон голоса и аватар HeyGen → моушн-дизайн и монтаж в Remotion. Только скиллы для ИИ-агента на компьютере пользователя: сервер и Telegram-приложение не делаем. Остальные шаги (тексты, карусели, публикация, аналитика, воронка) отложены. ВК не делаем. Сначала один эксперт (заказчик), потом тираж.
 
 ## С чего начать
 1. `docs/status.md` — где мы, что дальше, открытые вопросы. Обновлять после заметного шага.
@@ -21,14 +21,15 @@ site/data/*.json         ЕДИНСТВЕННЫЙ источник данных 
                          правила, решения, этапы, стек, библиотека, тесты стенда и их результаты
 analysis/                разборы готовых конвейеров, сводка — 00-svodka.md
 research/                ресёрч рынка и инструментов, сводка — 00-svodka.md
-skills/kp-*/             исходники наших скиллов: kp-bench — стенд этапа 3; kp-video — короткие ролики
-                         (черновик, форматы папки клиента — kp-video/references/formats.md)
+skills/kp-*/             исходники наших скиллов: kp-video — короткие ролики (SKILL.md — эталон,
+                         наши добавки — references/additions.md, форматы — references/formats.md,
+                         шаблон Remotion — assets/remotion-template/); kp-bench — стенд этапа 3
 bench/                   результаты (results/) и среды (env/) тестировщиков; runs/, tools/ — не в git
-app/                     локальный интерфейс в браузере: Python-сервер (только stdlib) + модули разделов
-installer/               Windows-установщик (Inno Setup), сборка и смоук-тест
+app/                     локальный интерфейс в браузере — пока не поддерживается, не править
+installer/               Windows-установщик (Inno Setup) — пока не поддерживается, не править
 .github/workflows/       CI: сборка установщика (ветка installer, теги v*, ручной запуск)
 tools/install_skills.py  копирует skills/ в .claude/skills/ и .agents/skills/ (обе папки не в git)
-start*.bat, start*.command  запуск интерфейса двойным кликом (Windows / macOS)
+start*.bat, start*.command  запуск интерфейса (Windows / macOS) — пока не поддерживается
 ```
 Нумерация файлов в `analysis/` и `research/` — порядок появления; пропуск номера (`research/06`) не ошибка.
 Номера шагов в `analysis/` и `research/` — старые, до 28.11.2026: тогда шага 1 «Поиск конкурентов» не было, старый шаг N ≥ 1 = нынешний N+1 (решение 25). Действующая нумерация — `site/data/steps.json`.
@@ -59,12 +60,12 @@ start*.bat, start*.command  запуск интерфейса двойным к�
 - Новый файл в `site/data/` — добавить строку в таблицу `docs/plan.md`.
 
 ## Скиллы
-- Имена шагов `kp-<шаг>`: kp-orchestrator, kp-onboarding, kp-competitors, kp-research, kp-ideas, kp-plan, kp-copy, kp-carousel, kp-script, kp-storyboard, kp-generate, kp-clips, kp-edit, kp-qa, kp-publish, kp-analytics, kp-leadmagnet, kp-funnel. Служебный, не шаг конвейера: kp-bench (стенд этапа 3).
+- Имена шагов `kp-<шаг>`: kp-orchestrator, kp-onboarding, kp-competitors, kp-research, kp-ideas, kp-plan, kp-copy, kp-carousel, kp-script, kp-storyboard, kp-generate, kp-clips, kp-edit, kp-qa, kp-publish, kp-analytics, kp-leadmagnet, kp-funnel. Шаги 7–9, 11, 12 для коротких роликов делает один скилл kp-video (решение 43). Служебный, не шаг конвейера: kp-bench (стенд этапа 3).
 - Исходник: `skills/<имя>/SKILL.md` + `scripts/`, `references/`, `assets/`, `evals/`. Правим только `skills/`; копии в `.agents/skills/` (Codex, Kimi Code, OpenCode) и `.claude/skills/` (Claude Code) делает `tools/install_skills.py`, руками их не править.
 - Frontmatter: только `name`, `description`, `license`, `compatibility`, `metadata`. В `description` — когда срабатывать, русские формулировки запросов.
 - Не называть инструменты конкретного агента (Task, TodoWrite и т.п.). Прогресс — в файле в папке клиента.
 - Вход и выход шага — файлы в папке клиента; формат фиксируется до написания скилла.
-- Остановки человека — явно в тексте скилла; без «да» ничего не публикуется и не оплачивается.
+- Остановки человека — явно в тексте скилла; без «да» ничего не публикуется. Сумм не согласуем: сервисы пользователь оплачивает подпиской сам (решение 42); кредиты генерации не тратятся до выбора идеи и утверждения сценария.
 - Скрипты: Python 3.10+ или Node 20+, CLI с аргументами, работают на Windows и macOS, пути без пробелов не предполагать. Проверять кириллицу в текстах, субтитрах, именах файлов.
 - Каждый платный сервис — с бесплатной заменой, если она есть.
 - Лицензии заимствований: MIT и Apache — можно с уведомлением автора; AGPL — только идеи, код не копировать; CC BY — с атрибуцией.
