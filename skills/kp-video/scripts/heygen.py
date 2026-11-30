@@ -1,16 +1,19 @@
-"""HeyGen v3 for kp-video: environment check, voices, looks, TTS with word timings, audio segments, avatar clips.
+"""HeyGen v3 for kp-video: environment check, voices, looks, voice probe, TTS with word timings, audio segments, avatar clips.
 
 Standard library only. API key: environment variable HEYGEN_API_KEY.
-Paid commands (tts, avatar) only print what would be sent unless --yes is given.
+Commands that call the API (probe, tts, avatar) accept --dry-run: print what would be sent, send nothing.
 
 Examples:
   python heygen.py check
   python heygen.py voices
   python heygen.py looks --ownership private
-  python heygen.py tts --script script/script_v1.json --voice <voice_id> --out audio [--pron ../../pronunciation.json] [--yes]
+  python heygen.py probe --script script/script_v1.json --voice <voice_id> --out audio --variants "speed=1.0,expr=1.0;speed=1.1,expr=0.6"
+  python heygen.py tts --script script/script_v1.json --voice <voice_id> --out audio --probe audio/probe.json --pick 2 [--pron ../../pronunciation.json] [--dry-run]
+  python heygen.py tts --script script/script_v1.json --voice <voice_id> --out audio --speed 1.1 --expressiveness 0.6
   python heygen.py segments --words audio/words.json --audio audio/voice.wav --ranges 0-3.4,21-24.5,40-end --out avatar
-  python heygen.py avatar --segments avatar/segments.json --look <look_id> [--webm] [--only v1,v3] [--yes]
+  python heygen.py avatar --segments avatar/segments.json --look <look_id> [--motion-prompt "..."] [--engine avatar_v] [--webm] [--only v1,v3] [--dry-run]
 
+Per-segment overrides in segments.json: "look", "motion_prompt", "engine".
 API facts and sources: ../references/heygen.md
 """
 from __future__ import annotations
@@ -31,7 +34,8 @@ from pathlib import Path
 
 API = "https://api.heygen.com"
 MARKUP = re.compile(r"\{([^{}|]+)\|([^{}]+)\}")
-CHARS_PER_SEC_RU = 15.0  # rough speech rate for estimates only
+SPEED_RANGE = (0.75, 1.25)  # TTS `speed`
+EXPR_RANGE = (0.0, 1.0)  # TTS `expressiveness_boost`
 
 
 # ---------- helpers ----------
@@ -111,6 +115,16 @@ def load_script_text(script_path: Path) -> str:
     parts += [h["text"] for h in chosen]
     parts += [b["text"] for b in s.get("blocks", [])]
     return "\n".join(p.strip() for p in parts if p.strip())
+
+
+def load_block_text(script_path: Path, n: int) -> str:
+    """Text of the n-th (1-based) entry of blocks[] without the hook."""
+    if not script_path.exists():
+        die(f"нет файла сценария {script_path}")
+    blocks = [b["text"].strip() for b in json.loads(script_path.read_text(encoding="utf-8")).get("blocks", []) if b.get("text", "").strip()]
+    if not 1 <= n <= len(blocks):
+        die(f"в сценарии блоков: {len(blocks)}, запрошен {n}")
+    return blocks[n - 1]
 
 
 def apply_pron(text: str, pron: dict[str, str]) -> str:
@@ -214,24 +228,33 @@ def cmd_check(a) -> None:
         p = shutil.which(name)
         print(f"  {'OK ' if p else 'НЕТ'} {name}" + (f"  {p}" if p else ""))
         ok &= bool(p)
-    if not os.environ.get("HEYGEN_API_KEY"):
-        print("  НЕТ HEYGEN_API_KEY"); ok = False
+    if not os.environ.get("HEYGEN_API_KEY", "").strip():
+        print("  НЕТ HEYGEN_API_KEY: ключ создаётся в настройках HeyGen → API; задать переменную окружения "
+              "(PowerShell: $env:HEYGEN_API_KEY = '<ключ>'; постоянно: setx HEYGEN_API_KEY <ключ>). "
+              "Без ключа работают --dry-run и segments.")
+        ok = False
     else:
         r = request("GET", "/v3/models/audio/voices", query="type=private&limit=1")
         print(f"  OK  HeyGen API, своих голосов на первой странице: {len(r.get('data', []))}")
     print("Готово." if ok else "Не хватает компонентов — см. выше.")
+    if not ok:
+        sys.exit(1)
 
 
-def cmd_voices(a) -> None:
+def list_voices(vtype: str) -> list[dict]:
     token, rows = "", []
     while True:
-        q = f"type={a.type}&limit=100" + (f"&token={token}" if token else "")
+        q = f"type={vtype}&limit=100" + (f"&token={token}" if token else "")
         r = request("GET", "/v3/models/audio/voices", query=q)
         rows += r.get("data", [])
         token = r.get("next_token")
         if not r.get("has_more") or not token:
             break
-    for v in rows:
+    return rows
+
+
+def cmd_voices(a) -> None:
+    for v in list_voices(a.type):
         print(f"{v.get('voice_id')}  {v.get('status', ''):7} {v.get('mode', ''):12} {v.get('language', '')}  {v.get('name')}")
 
 
@@ -249,32 +272,157 @@ def cmd_looks(a) -> None:
               f"engines={','.join(l.get('supported_api_engines') or [])}  {l.get('name')}")
 
 
+def parse_variants(spec: str) -> list[dict]:
+    """'speed=1.0,expr=0.5;speed=1.1,expr=1' -> [{'speed': 1.0, 'expressiveness_boost': 0.5}, ...]"""
+    out = []
+    for part in spec.split(";"):
+        if not part.strip():
+            continue
+        v = {}
+        for kv in part.split(","):
+            if "=" not in kv:
+                die(f"вариант «{part}»: ожидается speed=<число>,expr=<число>")
+            k, val = (x.strip() for x in kv.split("=", 1))
+            try:
+                num = float(val)
+            except ValueError:
+                die(f"вариант «{part}»: «{val}» не число")
+            if k == "speed":
+                lo, hi = SPEED_RANGE
+                v["speed"] = num
+            elif k in ("expr", "expressiveness", "expressiveness_boost"):
+                lo, hi = EXPR_RANGE
+                v["expressiveness_boost"] = num
+            else:
+                die(f"вариант «{part}»: неизвестный параметр «{k}» (есть speed, expr)")
+            if not lo <= num <= hi:
+                die(f"вариант «{part}»: {k}={num} вне диапазона {lo}–{hi}")
+        if not v:
+            die("пустой вариант")
+        out.append(v)
+    if not out:
+        die("не задано ни одного варианта")
+    return out
+
+
+def check_ranges(speed, expr) -> None:
+    if speed is not None and not SPEED_RANGE[0] <= speed <= SPEED_RANGE[1]:
+        die(f"--speed {speed} вне диапазона {SPEED_RANGE[0]}–{SPEED_RANGE[1]}")
+    if expr is not None and not EXPR_RANGE[0] <= expr <= EXPR_RANGE[1]:
+        die(f"--expressiveness {expr} вне диапазона {EXPR_RANGE[0]}–{EXPR_RANGE[1]}")
+
+
+def voice_mode(voice_id: str) -> str | None:
+    """'instant' / 'professional' for a private voice, None if unknown (no key or not in the private list)."""
+    if not os.environ.get("HEYGEN_API_KEY", "").strip():
+        return None
+    for v in list_voices("private"):
+        if v.get("voice_id") == voice_id:
+            return v.get("mode")
+    return None
+
+
+def tts_body(voice: str, text: str, model: str, language: str, speed, expr, timestamps: bool, mode: str | None) -> dict:
+    body = {"voice_id": voice, "text": text, "model": model, "language": language}
+    if timestamps:
+        body["with_timestamps"] = True
+    if speed is not None:
+        body["speed"] = speed
+    if expr is not None:
+        if mode == "professional":
+            print("  expressiveness_boost не передаю: только для instant-голосов, голос professional.")
+        else:
+            body["expressiveness_boost"] = expr
+    return body
+
+
+def fetch_wav(url: str, wav: Path) -> None:
+    raw = wav.with_name(wav.stem + "_download")
+    download(url, raw)
+    subprocess.run([tool("ffmpeg"), "-v", "error", "-y", "-i", str(raw), "-c:a", "pcm_s16le", str(wav)], check=True)
+    raw.unlink(missing_ok=True)
+
+
+def cmd_probe(a) -> None:
+    pron = json.loads(Path(a.pron).read_text(encoding="utf-8")) if a.pron else {}
+    if a.text:
+        source, marked = "text", apply_pron(a.text.strip(), pron)
+    else:
+        if not a.script:
+            die("нужен --script или --text")
+        source, marked = f"block {a.block}", apply_pron(load_block_text(Path(a.script), a.block), pron)
+    _, tts, _ = build_texts(marked)
+    if len(tts) > 10000:
+        die(f"текст {len(tts)} символов, HeyGen TTS принимает до 10 000")
+    variants = parse_variants(a.variants)
+    if len(variants) > 4:
+        print(f"Вариантов {len(variants)}: каждый — отдельный вызов TTS.")
+    mode = None if a.dry_run else voice_mode(a.voice)
+    out = Path(a.out)
+    print(f"Проба голоса {a.voice} ({source}, {len(tts)} символов), модель {a.model}, вариантов {len(variants)}.")
+    print("Текст для голоса:\n" + tts)
+    rows = []
+    for n, v in enumerate(variants, 1):
+        body = tts_body(a.voice, tts, a.model, a.language, v.get("speed"), v.get("expressiveness_boost"), False, mode)
+        row = {"n": n, "speed": body.get("speed"), "expressiveness_boost": body.get("expressiveness_boost"),
+               "audio": f"probe_{n}.wav", "duration": None}
+        if a.dry_run:
+            print(f"  probe_{n}: " + json.dumps({k: x for k, x in body.items() if k != "text"}, ensure_ascii=False))
+            rows.append(row)
+            continue
+        r = request("POST", "/v3/models/audio/tts", body=body).get("data", {})
+        if not r.get("audio_url"):
+            die(f"проба {n}: в ответе нет audio_url")
+        out.mkdir(parents=True, exist_ok=True)
+        fetch_wav(r["audio_url"], out / row["audio"])
+        row["duration"] = r.get("duration")
+        rows.append(row)
+        print(f"  probe_{n}: speed={row['speed']} expressiveness_boost={row['expressiveness_boost']}, {row['duration']} с → {out / row['audio']}")
+    if a.dry_run:
+        print("\nНичего не отправлено (--dry-run).")
+        return
+    write_json(out / "probe.json", {"source": source, "text": marked, "tts_text": tts, "voice_id": a.voice,
+                                    "model": a.model, "language": a.language, "variants": rows, "chosen": None})
+    print("Прослушайте пробы и выберите: tts --probe " + (out / "probe.json").as_posix() + " --pick <n>")
+
+
 def cmd_tts(a) -> None:
+    speed, expr = a.speed, a.expressiveness
+    if a.probe:
+        pj = Path(a.probe)
+        if not pj.exists():
+            die(f"нет файла {pj}")
+        probe = json.loads(pj.read_text(encoding="utf-8"))
+        if a.pick is None:
+            die("с --probe нужен --pick <номер пробы>")
+        row = next((v for v in probe["variants"] if v["n"] == a.pick), None)
+        if not row:
+            die(f"в {pj} нет пробы {a.pick}")
+        speed = speed if speed is not None else row.get("speed")
+        expr = expr if expr is not None else row.get("expressiveness_boost")
+        print(f"Параметры пробы {a.pick}: speed={row.get('speed')}, expressiveness_boost={row.get('expressiveness_boost')}.")
+    check_ranges(speed, expr)
     pron = json.loads(Path(a.pron).read_text(encoding="utf-8")) if a.pron else {}
     marked = apply_pron(load_script_text(Path(a.script)), pron)
     display, tts, mp = build_texts(marked)
     if len(tts) > 10000:
         die(f"текст {len(tts)} символов, HeyGen TTS принимает до 10 000")
-    body = {"voice_id": a.voice, "text": tts, "model": a.model, "language": a.language, "with_timestamps": True}
-    if a.speed:
-        body["speed"] = a.speed
+    mode = None if a.dry_run else voice_mode(a.voice)
+    body = tts_body(a.voice, tts, a.model, a.language, speed, expr, True, mode)
     out = Path(a.out)
-    write_json(out / "tts_request.json", body)
-    est = len(tts) / CHARS_PER_SEC_RU
-    print(f"TTS: {len(tts)} символов, ~{est:.0f} с речи, голос {a.voice}, модель {a.model}.")
+    print(f"TTS: {len(tts)} символов, голос {a.voice}, модель {a.model}, speed={body.get('speed')}, "
+          f"expressiveness_boost={body.get('expressiveness_boost')}.")
     print("Текст для голоса:\n" + tts)
-    if not a.yes:
-        print("\nНичего не отправлено. Цена — по тарифу HeyGen (см. references/heygen.md). Для запуска добавьте --yes после «да» пользователя.")
+    if a.dry_run:
+        print("\nНичего не отправлено (--dry-run).")
         return
+    write_json(out / "tts_request.json", body)
     r = request("POST", "/v3/models/audio/tts", body=body).get("data", {})
     write_json(out / "tts_response.json", r)
     if not r.get("audio_url"):
         die("в ответе нет audio_url — см. tts_response.json")
-    raw = out / "voice_download"
-    download(r["audio_url"], raw)
     wav = out / "voice.wav"
-    subprocess.run([tool("ffmpeg"), "-v", "error", "-y", "-i", str(raw), "-c:a", "pcm_s16le", str(wav)], check=True)
-    raw.unlink(missing_ok=True)
+    fetch_wav(r["audio_url"], wav)
     if r.get("original_characters"):
         words = words_from_chars(display, tts, mp, r["original_characters"])
     elif r.get("original_words"):
@@ -282,8 +430,12 @@ def cmd_tts(a) -> None:
     else:
         die("в ответе нет таймкодов (original_characters / original_words)")
     write_json(out / "words.json", {"source": "voice.wav", "tts": a.model, "voice_id": a.voice,
+                                    "speed": body.get("speed"), "expressiveness_boost": body.get("expressiveness_boost"),
                                     "duration": r.get("duration"), "words": words})
     write_json(out / "captions.json", captions(words))
+    if a.probe:
+        probe["chosen"] = a.pick
+        write_json(Path(a.probe), probe)
     interp = sum(1 for w in words if w.get("interpolated"))
     print(f"Готово: {wav} ({r.get('duration')} с), слов {len(words)}" + (f", без точных таймкодов {interp}" if interp else ""))
 
@@ -316,7 +468,8 @@ def cmd_segments(a) -> None:
                         f"atrim=start={st}:end={en},asetpts=PTS-STARTPTS", "-c:a", "pcm_s16le", str(wav)], check=True)
         text = " ".join(w["text"] for w in words if w["start"] >= st - 0.01 and w["end"] <= en + 0.01)
         segs.append({"id": f"v{n}", "start": st, "end": en, "duration": round(en - st, 3),
-                     "audio": str(wav.as_posix()), "text": text, "clip": None, "service": "heygen", "job": None})
+                     "audio": str(wav.as_posix()), "text": text, "clip": None, "service": "heygen", "job": None,
+                     "look": None, "motion_prompt": None, "engine": None})
         print(f"v{n}: {st:.3f}–{en:.3f} ({en - st:.2f} с)  {text}")
     write_json(out / "segments.json", segs)
     print(f"Итого аватар: {sum(x['duration'] for x in segs):.1f} с из {total:.1f} с ({100 * sum(x['duration'] for x in segs) / total:.0f}%).")
@@ -330,34 +483,52 @@ def multipart(path: Path) -> tuple[bytes, str]:
     return head + path.read_bytes() + f"\r\n--{b}--\r\n".encode(), f"multipart/form-data; boundary={b}"
 
 
+def clean(segs: list[dict]) -> list[dict]:
+    """Segments without runtime-only keys (those starting with '_')."""
+    return [{k: v for k, v in s.items() if not k.startswith("_")} for s in segs]
+
+
 def cmd_avatar(a) -> None:
     seg_path = Path(a.segments)
     segs = json.loads(seg_path.read_text(encoding="utf-8"))
     only = set(a.only.split(",")) if a.only else None
     todo = [s for s in segs if (only is None or s["id"] in only)]
     secs = sum(s["duration"] for s in todo)
-    print(f"Аватар {a.look}: {len(todo)} клипов, {secs:.1f} с, {a.resolution}, 9:16, {'webm (прозрачный фон)' if a.webm else 'mp4'}.")
-    if not a.yes:
-        print("Ничего не отправлено. Цена — по тарифу HeyGen (см. references/heygen.md). Для запуска добавьте --yes после «да» пользователя.")
-        return
+    for s in todo:
+        s["_look"] = s.get("look") or a.look
+        s["_motion"] = s.get("motion_prompt") or a.motion_prompt
+        s["_engine"] = s.get("engine") or a.engine
+        if not s["_look"]:
+            die(f"{s['id']}: не задан образ — поле look в segments.json или --look")
+        if s["_motion"] and s["_engine"] != "avatar_v":
+            print(f"  {s['id']}: motion_prompt задан, engine={s['_engine'] or 'по умолчанию (avatar_iv)'}. "
+                  "По документации video-аватары принимают motion_prompt только с engine avatar_v; photo-аватары — с avatar_iv и avatar_v.")
+    print(f"Аватар: {len(todo)} клипов, {secs:.1f} с, {a.resolution}, 9:16, {'webm (прозрачный фон)' if a.webm else 'mp4'}.")
     base = seg_path.parent
+    if a.dry_run:
+        for s in todo:
+            print(f"  {s['id']}: look={s['_look']} engine={s['_engine'] or '-'} motion_prompt={s['_motion'] or '-'} аудио={s['audio']}")
+        print("Ничего не отправлено (--dry-run).")
+        return
     for s in todo:
         wav = Path(s["audio"])
         if not wav.exists():
             wav = base / Path(s["audio"]).name
         data, ctype = multipart(wav)
         asset = request("POST", "/v3/assets", raw=data, content_type=ctype).get("data", {})
-        body = {"type": "avatar", "avatar_id": a.look, "audio_asset_id": asset.get("asset_id"),
+        body = {"type": "avatar", "avatar_id": s["_look"], "audio_asset_id": asset.get("asset_id"),
                 "aspect_ratio": "9:16", "resolution": a.resolution, "title": f"kp-video {s['id']}"}
         if a.webm:
             body["output_format"] = "webm"
-        if a.engine:
-            body["engine"] = {"type": a.engine}
+        if s["_engine"]:
+            body["engine"] = {"type": s["_engine"]}
+        if s["_motion"]:
+            body["motion_prompt"] = s["_motion"]
         vid = request("POST", "/v3/videos", body=body).get("data", {}).get("video_id")
         if not vid:
             die(f"{s['id']}: нет video_id в ответе")
         s["job"] = vid
-        write_json(seg_path, segs)
+        write_json(seg_path, clean(segs))
         print(f"{s['id']}: задача {vid}, жду…", flush=True)
         t0 = time.time()
         while True:
@@ -370,7 +541,7 @@ def cmd_avatar(a) -> None:
                 download(d["video_url"], clip)
                 s["clip"] = clip.as_posix()
                 s["clip_duration"] = round(media_duration(clip), 3)
-                write_json(seg_path, segs)
+                write_json(seg_path, clean(segs))
                 diff = s["clip_duration"] - s["duration"]
                 print(f"{s['id']}: готово {clip.name}, {s['clip_duration']} с (разница с отрезком {diff:+.3f} с)")
                 break
@@ -393,16 +564,31 @@ def main() -> None:
     p = sub.add_parser("tts")
     p.add_argument("--script", required=True); p.add_argument("--voice", required=True); p.add_argument("--out", required=True)
     p.add_argument("--pron"); p.add_argument("--language", default="ru"); p.add_argument("--model", default="heygen-voice-1")
-    p.add_argument("--speed", type=float, help="0.75–1.25"); p.add_argument("--yes", action="store_true"); p.set_defaults(fn=cmd_tts)
+    p.add_argument("--speed", type=float, help="0.75–1.25")
+    p.add_argument("--expressiveness", type=float, help="expressiveness_boost 0–1, только instant-голоса")
+    p.add_argument("--probe", help="probe.json: взять speed и expressiveness_boost выбранной пробы")
+    p.add_argument("--pick", type=int, help="номер пробы из --probe")
+    p.add_argument("--dry-run", action="store_true", help="показать текст и параметры, ничего не отправлять"); p.set_defaults(fn=cmd_tts)
+    p = sub.add_parser("probe", help="короткие пробы TTS с разными speed / expressiveness_boost")
+    p.add_argument("--script"); p.add_argument("--text", help="вместо --script: произвольный абзац")
+    p.add_argument("--block", type=int, default=1, help="номер блока blocks[] сценария, по умолчанию 1")
+    p.add_argument("--voice", required=True); p.add_argument("--out", required=True)
+    p.add_argument("--variants", default="speed=1.0,expr=1.0;speed=1.1,expr=0.6",
+                   help="варианты через ';', параметры через ',': speed (0.75–1.25), expr (0–1)")
+    p.add_argument("--pron"); p.add_argument("--language", default="ru"); p.add_argument("--model", default="heygen-voice-1")
+    p.add_argument("--dry-run", action="store_true"); p.set_defaults(fn=cmd_probe)
     p = sub.add_parser("segments")
     p.add_argument("--words", required=True); p.add_argument("--audio", required=True); p.add_argument("--out", required=True)
     p.add_argument("--ranges", required=True, help="начало-конец в секундах через запятую, 'end' — до конца")
     p.add_argument("--min-gap", type=float, default=0.2); p.set_defaults(fn=cmd_segments)
     p = sub.add_parser("avatar")
-    p.add_argument("--segments", required=True); p.add_argument("--look", required=True)
+    p.add_argument("--segments", required=True)
+    p.add_argument("--look", help="образ по умолчанию; поле look отрезка в segments.json его перекрывает")
+    p.add_argument("--motion-prompt", help="жесты и движение текстом (motion_prompt); поле motion_prompt отрезка перекрывает")
     p.add_argument("--webm", action="store_true"); p.add_argument("--resolution", default="1080p")
-    p.add_argument("--engine", help="avatar_iv, avatar_v, avatar_iii, heygen-avatar-6 …; по умолчанию решает HeyGen")
-    p.add_argument("--only"); p.add_argument("--timeout", type=int, default=1800); p.add_argument("--yes", action="store_true")
+    p.add_argument("--engine", help="avatar_iv, avatar_v, avatar_iii, heygen-avatar-6 …; по умолчанию решает HeyGen; поле engine отрезка перекрывает")
+    p.add_argument("--only"); p.add_argument("--timeout", type=int, default=1800)
+    p.add_argument("--dry-run", action="store_true", help="показать параметры клипов, ничего не отправлять")
     p.set_defaults(fn=cmd_avatar)
     a = ap.parse_args()
     a.fn(a)
