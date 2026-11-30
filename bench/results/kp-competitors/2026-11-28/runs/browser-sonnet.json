@@ -1,0 +1,17 @@
+{
+ "method": "browser", "model": "sonnet",
+ "queries": [
+  "https://www.tiktok.com/search?q=нейроконтент ИИ видео эксперт",
+  "https://www.tiktok.com/tag/нейроконтент",
+  "https://www.youtube.com/results?search_query=нейроконтент+ИИ+аватар+Reels+автоматизация",
+  "https://www.youtube.com/results?search_query=ИИ+контент+завод+для+экспертов",
+  "https://www.instagram.com/explore/tags/нейроконтент/"
+ ],
+ "tool_calls": 22,
+ "problems": [
+  "tiktok: страницы поиска и тега открываются пустыми (белый экран, body без текста даже через 9 с ожидания); контента нет, вход/капча не показаны",
+  "youtube: страница результатов не отрисовывается во встроенном браузере (пустой body, 0 элементов ytd-video-renderer, в консоли ERR_BLOCKED_BY_CLIENT на ресурсы); перепроверено на 2 запросах и после вывода вкладки на передний план",
+  "instagram: /explore/tags/ сразу перенаправляет на /accounts/login/ — без входа данных нет; вход не выполнялся"
+ ],
+ "accounts": []
+}

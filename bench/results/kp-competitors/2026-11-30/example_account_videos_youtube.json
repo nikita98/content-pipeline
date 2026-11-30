@@ -1,0 +1,447 @@
+{
+  "fetched_at": "2026-11-30",
+  "accounts": [
+    {
+      "platform": "youtube",
+      "handle": "kristina_neiro_seti",
+      "videos_fetched": 48,
+      "median_views": 1473.5,
+      "factor": 2.0,
+      "outliers": 6,
+      "videos": [
+        {
+          "url": "https://www.youtube.com/watch?v=76lAc_LM9E0",
+          "date": "2025-08-24",
+          "views": 40849,
+          "likes": 121,
+          "title": "Сколько нашли? 😂",
+          "ratio": 27.72,
+          "outlier": true
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=MVz04dVOz1k",
+          "date": "2025-09-02",
+          "views": 9343,
+          "likes": 25,
+          "title": "Я не согласна такой замене робот-жена 😳",
+          "ratio": 6.34,
+          "outlier": true
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=NFQbjfA1fIM",
+          "date": "2025-05-11",
+          "views": 6360,
+          "likes": 21,
+          "title": "Когда реальность становятся похожа на фантастику",
+          "ratio": 4.32,
+          "outlier": true
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=9In2S5_7qT8",
+          "date": "2025-08-30",
+          "views": 5270,
+          "likes": 43,
+          "title": "Не понимаю этот всемирный хайп на Лабубу 😅 поясните мне",
+          "ratio": 3.58,
+          "outlier": true
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=otsFEauq9NM",
+          "date": "2025-09-14",
+          "views": 3519,
+          "likes": 25,
+          "title": "🙌🏻❤️",
+          "ratio": 2.39,
+          "outlier": true
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=8BPINEGm3gw",
+          "date": "2025-05-23",
+          "views": 3378,
+          "likes": 2,
+          "title": "Читай описание ⤵️ #ии #дуэт #нейросети",
+          "ratio": 2.29,
+          "outlier": true
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=JALhATEyDAQ",
+          "date": "2025-08-29",
+          "views": 2920,
+          "likes": 14,
+          "title": "Кому такого? 😅",
+          "ratio": 1.98,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=rIDZiHPwpd0",
+          "date": "2025-09-10",
+          "views": 2829,
+          "likes": 13,
+          "title": "Читай в описании к ролику - в правом верхнем углу нажми три точки",
+          "ratio": 1.92,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=znAU4DDGFuU",
+          "date": "2025-05-29",
+          "views": 2791,
+          "likes": 13,
+          "title": "Живой кенгуру или нейросеть? Твой ход!",
+          "ratio": 1.89,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=7oS_eiBfJBE",
+          "date": "2025-05-27",
+          "views": 2557,
+          "likes": 11,
+          "title": "Google выпустил новейшую нейронку Veo 3 - она генерирует ролики со звуком #нейросети #ии",
+          "ratio": 1.74,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=VolGZCg45h0",
+          "date": "2025-05-07",
+          "views": 2354,
+          "likes": 17,
+          "title": "Это видео хочется пересматривать. Оно гипнотизирует.",
+          "ratio": 1.6,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=s0viELNEt6E",
+          "date": "2025-06-25",
+          "views": 2065,
+          "likes": 4,
+          "title": "Почему твои посты не цепляют: один мощный промпт, который всё меняет",
+          "ratio": 1.4,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=vMhDDFnyjrY",
+          "date": "2025-08-01",
+          "views": 2038,
+          "likes": 7,
+          "title": "Промпт для фото оставила в описании, посмотри 🥰 #нейронки",
+          "ratio": 1.38,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=4BYuwnPukK4",
+          "date": "2025-08-19",
+          "views": 1963,
+          "likes": 2,
+          "title": "Промпты забирай в описании ролика или в моей Инсте ☺️",
+          "ratio": 1.33,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=B2KbLHb12DU",
+          "date": "2025-05-15",
+          "views": 1784,
+          "likes": 4,
+          "title": "СОХРАНЯЙ 🎬 Как сделать такой тренд #ии #гпт #нейросети",
+          "ratio": 1.21,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=TRADDbi2zls",
+          "date": "2025-06-22",
+          "views": 1768,
+          "likes": 12,
+          "title": "❤️ Муза вернулась ко мне",
+          "ratio": 1.2,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=AjJr8BoNLvc",
+          "date": "2025-06-05",
+          "views": 1724,
+          "likes": 6,
+          "title": "⬇️ Я часто вижу, как люди заходят в GPT с надеждой на быстрый результат. Подробнее читай в описании",
+          "ratio": 1.17,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=hkCQg9p1Enk",
+          "date": "2025-08-23",
+          "views": 1721,
+          "likes": 13,
+          "title": "Перешли подруге 😅✊",
+          "ratio": 1.17,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=3EAi96C1vGY",
+          "date": "2025-06-25",
+          "views": 1596,
+          "likes": 9,
+          "title": "ИИ вместо отношений? Без комментариев… 🙄",
+          "ratio": 1.08,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=yUkSjskRg_U",
+          "date": "2025-08-24",
+          "views": 1580,
+          "likes": 13,
+          "title": "Занавес 😎",
+          "ratio": 1.07,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=ZLk-6hOs9vA",
+          "date": "2025-05-12",
+          "views": 1537,
+          "likes": 14,
+          "title": "5 ПРИЗНАКОВ ЧТО ТЫ СКОРО ВЫГОРИШЬ⤵️",
+          "ratio": 1.04,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=AVLSFq6iyBI",
+          "date": "2025-06-22",
+          "views": 1526,
+          "likes": 2,
+          "title": "Вот что ВАЖНОПеред тем, как просить GPT, смотри в описании",
+          "ratio": 1.04,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=dgv4GoE9N-8",
+          "date": "2025-05-07",
+          "views": 1516,
+          "likes": 2,
+          "title": "Хватит просто “тыкать” в нейросети! #нейросети #ии",
+          "ratio": 1.03,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=4X1DYhSL06A",
+          "date": "2025-05-17",
+          "views": 1502,
+          "likes": 5,
+          "title": "«Хочу вести соцсети с помощью ИИ, но не люблю снимать себя — как быть?»",
+          "ratio": 1.02,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=qgaYTSTAWk8",
+          "date": "2025-05-09",
+          "views": 1445,
+          "likes": 3,
+          "title": "КОНТЕНТ, КОТОРЫЙ ПРОДАЁТ5 промтов — в видео выше, ещё 10 ⬇️",
+          "ratio": 0.98,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=MQdsSxpsjBw",
+          "date": "2025-09-10",
+          "views": 1376,
+          "likes": 15,
+          "title": "Что скажете?))",
+          "ratio": 0.93,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=6-2OYFLXkK0",
+          "date": "2025-05-26",
+          "views": 1342,
+          "likes": 1,
+          "title": "🔥 ЗАЧЕМ РАСКЛАДЫВАТЬ ЧАТЫ ПО ПАПКАМ / ПРОЕКТАМ В GPT, читай в описании",
+          "ratio": 0.91,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=TjSMCkyd1nw",
+          "date": "2025-06-18",
+          "views": 1311,
+          "likes": 5,
+          "title": "Сохрани эти исцеляющие звуки ❤️",
+          "ratio": 0.89,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=qkr4mMcJ3Ag",
+          "date": "2025-05-08",
+          "views": 1306,
+          "likes": 32,
+          "title": "😳 ЖИВЫЕ ФОТО 1945, КОТОРЫЕ ОЖИЛИ БЛАГОДАРЯ ИИ",
+          "ratio": 0.89,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=d_mlHxbXUGk",
+          "date": "2025-05-09",
+          "views": 1302,
+          "likes": 8,
+          "title": "Вот почему ChatGPT пишет ерунду",
+          "ratio": 0.88,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=yvOXT59N_gE",
+          "date": "2025-08-18",
+          "views": 1279,
+          "likes": 4,
+          "title": "Выбери ответ. Но не ври себе 😎",
+          "ratio": 0.87,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=FyTHg-TL6ss",
+          "date": "2025-05-11",
+          "views": 1276,
+          "likes": 1,
+          "title": "Я просто включила стиральную машинку",
+          "ratio": 0.87,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=H82fcrY7-yo",
+          "date": "2025-06-18",
+          "views": 1208,
+          "likes": 11,
+          "title": "До сих пор пишите желания в блокноте?",
+          "ratio": 0.82,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=iCpQG-9oElk",
+          "date": "2026-04-04",
+          "views": 1196,
+          "likes": 6,
+          "title": "🙊🔥 Телеграм уничтожает переводчики",
+          "ratio": 0.81,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=UvGTxvSH6kU",
+          "date": "2025-09-01",
+          "views": 1192,
+          "likes": 3,
+          "title": "✊ Пост из Threads читайте в описании к видео, нажав три точки в правом верхнем углу на видео",
+          "ratio": 0.81,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=O5lNdxSEZkI",
+          "date": "2025-05-08",
+          "views": 1040,
+          "likes": 8,
+          "title": "10 задач, которые  я бы делегировала нейронкам будучу косметологом",
+          "ratio": 0.71,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=8zINzHxmk6Q",
+          "date": "2025-05-23",
+          "views": 982,
+          "likes": 3,
+          "title": "Я просто “вклюсила стиральную машинку” #ии #нейросети",
+          "ratio": 0.67,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=r_P0wXMgHww",
+          "date": "2025-05-21",
+          "views": 892,
+          "likes": 7,
+          "title": "Тык 👍 мне за пользу",
+          "ratio": 0.61,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=bJdPeMQUXHo",
+          "date": "2025-05-08",
+          "views": 831,
+          "likes": 2,
+          "title": "🪐 10 задач, которые я бы делегировала нейросетям, будь я астрологом #ии #нейросети #астролог",
+          "ratio": 0.56,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=RoKw7QpaXD4",
+          "date": "2026-05-29",
+          "views": 777,
+          "likes": 14,
+          "title": "🚀 Ссылку на сервис Doitong забирай в описании моего канала",
+          "ratio": 0.53,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=BiqSn6xE_OU",
+          "date": "2025-06-22",
+          "views": 742,
+          "likes": 2,
+          "title": "❓Ты до сих пор НЕ знаешь, что подписка GPT Plus - это не только тексты, анализ, идеи? Читай описание",
+          "ratio": 0.5,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=evm3yjKECpI",
+          "date": "2025-05-09",
+          "views": 560,
+          "likes": 0,
+          "title": "✅ Я неделю анализировала интервью с вами, чтобы понять:",
+          "ratio": 0.38,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=3nQ7WdMYvxI",
+          "date": "2025-05-12",
+          "views": 372,
+          "likes": 3,
+          "title": "✊ СОХРАНЯЙ И ПОЛЬЗУЙСЯ #ии #нейросети",
+          "ratio": 0.25,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=hZoCMdIykJ4",
+          "date": "2025-05-06",
+          "views": 151,
+          "likes": 2,
+          "title": "Как превратить контент в продажи",
+          "ratio": 0.1,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=D3Wy4GIg_7o",
+          "date": "2025-05-08",
+          "views": 147,
+          "likes": 1,
+          "title": "10 задач, которые я бы делегировала нейронкам будучу тарологом",
+          "ratio": 0.1,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=aUHLD0M-vHs",
+          "date": "2025-08-09",
+          "views": 119,
+          "likes": 0,
+          "title": "Автор видео copyright vintagelovers_club #нейронки #ии",
+          "ratio": 0.08,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=dcPL91OmEIk",
+          "date": "2026-03-19",
+          "views": 66,
+          "likes": 1,
+          "title": "Дуров ударил первым",
+          "ratio": 0.04,
+          "outlier": false
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=hgaujb8NTAk",
+          "date": "2025-09-28",
+          "views": 26,
+          "likes": 1,
+          "title": "Ты знаешь кому отправить 😎",
+          "ratio": 0.02,
+          "outlier": false
+        }
+      ]
+    }
+  ]
+}

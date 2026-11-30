@@ -1,0 +1,37 @@
+{
+ "success": true,
+ "credits_remaining": 97,
+ "credits_charged": 1,
+ "videos": [],
+ "channels": [],
+ "playlists": [],
+ "shorts": [
+  {
+   "type": "short",
+   "id": "IZE2CFXeuPQ",
+   "url": "https://www.youtube.com/watch?v=IZE2CFXeuPQ",
+   "title": "Building a Content Factory 🏭 #content #contentfactory #business #onlinebusiness #humor #online",
+   "viewCountText": "13K",
+   "viewCountInt": 13000
+  },
+  {
+   "type": "short",
+   "id": "KMcum4TdONI",
+   "url": "https://www.youtube.com/watch?v=KMcum4TdONI",
+   "title": "Контент-завод на автопилоте — разбираю за 30 секунд 🚀 #Shorts",
+   "viewCountText": "No",
+   "viewCountInt": null
+  },
+  {
+   "type": "short",
+   "id": "BW8i_BDMXT8",
+   "url": "https://www.youtube.com/watch?v=BW8i_BDMXT8",
+   "title": "t.me/start_udalenka · Что ИИ контент-завод сделал за 50 минут #Shorts",
+   "viewCountText": "275",
+   "viewCountInt": 275
+  }
+ ],
+ "shelves": [],
+ "lives": [],
+ "continuationToken": "El4SM9C60L7QvdGC0LXQvdGCINC30LDQstC-0LQg0L3QtdC50YDQvtGB0LXRgtC4IHNob3J0cxokRWdJUUNVZ1VzZ0VHQ2dRSUFoQUM2Z0VFQ0FJUUdRJTNEJTNEoAIEGIHg6BgiC3NlYXJjaC1mZWVk"
+}

@@ -1,0 +1,32 @@
+{
+ "success": true,
+ "credits_remaining": 98,
+ "credits_charged": 1,
+ "users": [
+  {
+   "follower_count": 90514,
+   "following_count": 29,
+   "nickname": "Виктория | Контент • Нейросети",
+   "sec_uid": "MS4wLjABAAAAh6GV74umiwWKeGm5RIBm4ivyOtBm0YoG0Oh2hwlFobXx68LNCrnEm9szVgTpGb4k",
+   "uid": "6687983811290039302",
+   "unique_id": "viktoria__gulyaeva"
+  },
+  {
+   "follower_count": 1288,
+   "following_count": 1,
+   "nickname": "ИИ-СЕРИАЛЫ НЕЙРОСЕТИ КОНТЕНТ",
+   "sec_uid": "MS4wLjABAAAAxmZ6Eo2Jyzmy5N3NDk_lReYZCxbd1bK8lmebByCOEa1h9o2FiVJ5cyXF_pzUmsJp",
+   "uid": "7575433648766665750",
+   "unique_id": "am.production.ai"
+  },
+  {
+   "follower_count": 4573,
+   "following_count": 1,
+   "nickname": "Внедряю нейросети в контент",
+   "sec_uid": "MS4wLjABAAAAf2X0ipAsM5s02zTS_U0VbUSvcTRD-jgvPCv46HEr5V2cdxe6cZ-AhfzsWfOZthoH",
+   "uid": "7551398875401258005",
+   "unique_id": "teyhan.koldoshov2"
+  }
+ ],
+ "cursor": 30
+}

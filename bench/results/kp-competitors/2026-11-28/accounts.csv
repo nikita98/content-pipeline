@@ -1,0 +1,43 @@
+﻿platform,name,handle,url,followers,hit_evidence,lang,found_by
+youtube,Профи контента,,https://www.youtube.com/channel/UCD0JJpUI4teo38p3IrglWag,,,ru,websearch-haiku; websearch-sonnet
+youtube,Гари ИИ Аватар,,https://www.youtube.com/channel/UCUr4bQ_OjCGnvCMh2ytlX1Q,21700 (userInteractionCount из метаданных страницы в выдаче),,ru,websearch-haiku; websearch-sonnet
+youtube,Точка Развития,,https://www.youtube.com/channel/UC6dR5vsCqcwoVTY8jl2yCtQ,,,ru,websearch-haiku
+youtube,Нейросети для онлайн маркетинга,,https://www.youtube.com/channel/UCH0TnqrYIrixMTtNISnXlhQ,,,ru,websearch-haiku
+youtube,Лебедев про нейросети,@marketograf,https://www.youtube.com/@marketograf,,,ru,websearch-haiku
+youtube,Игорь Брехов,@IgorBrehov,https://www.youtube.com/@IgorBrehov,"около 11,7 тыс. (метаданные в выдаче)",,ru,websearch-haiku
+youtube,Яна @yanadellrey про нейросети,,https://www.youtube.com/channel/UCSi4x1W5uhm8jl5i4XtcYlg,"около 5,95 тыс. (метаданные в выдаче)",,ru,websearch-haiku
+youtube,"Илья Филиппов, Лаборатория нейросетей",,https://www.youtube.com/channel/UC_nZoQiDqMRbqqZ_lOwfUHA,"около 19,9 тыс. (в выдаче)",,ru,websearch-haiku
+youtube,Кристина Тарба,@tarba_kristina,https://www.youtube.com/@tarba_kristina,"около 10,6 тыс. (по данным страницы в выдаче)",,ru,websearch-haiku
+youtube,Контент Завод Ильдара Рамазанова,,https://www.youtube.com/channel/UCAzHgsA1ifBPTGViA_FTUSA,,,ru,websearch-haiku
+youtube,Ai Avatar,(ID канала UC-M4q2NGjDt3M23ZDy55g4A),https://www.youtube.com/channel/UC-M4q2NGjDt3M23ZDy55g4A,,,ru,websearch-sonnet
+youtube,Бизнес & AI,(ID канала UCgaQEbZSQvwhxeDK3HETptw),https://www.youtube.com/channel/UCgaQEbZSQvwhxeDK3HETptw/videos,,,ru,websearch-sonnet
+youtube,Дмитрий Черкашин,@DmitryCherkashin_AI,https://www.youtube.com/@DmitryCherkashin_AI,,,ru,websearch-sonnet
+youtube,Ai ii Нейросети,@ai-iiru,https://www.youtube.com/@ai-iiru,,,ru,websearch-sonnet
+youtube,Cg_Stas,@CgStas,https://www.youtube.com/@CgStas,,,ru,websearch-sonnet
+instagram,growth.hacking.marketing (REELS / НЕЙРОСЕТИ / ПРОДВИЖЕНИЕ),@growth.hacking.marketing,https://www.instagram.com/growth.hacking.marketing/,около 27 тыс. (в выдаче),,ru,websearch-haiku; websearch-sonnet
+instagram,"Krystalin (Контент-продюсер, AI и нейросети)",@krystalin,https://www.instagram.com/krystalin/,"около 452 тыс. (в выдаче, локаль испанского интерфейса)",,ru,websearch-haiku; websearch-sonnet
+instagram,Егор Кузьмин,@egorkuzminxr,https://www.instagram.com/egorkuzminxr/,около 102 тыс. (в выдаче; страница не открылась),,ru,websearch-haiku
+instagram,Игорь Бабко,@igorbabkoff_ai,https://www.instagram.com/igorbabkoff_ai/,около 111 тыс. (в выдаче),,ru,websearch-haiku
+instagram,ИИ КРЕАТОР | НЕЙРОСЕТИ | AI VIDEO,@neuronick_ai,https://www.instagram.com/neuronick_ai/,"около 5,8 тыс. (в выдаче)",,ru,websearch-haiku
+instagram,Irena Baron (Нейросети - обучение),@irenabaron,https://www.instagram.com/irenabaron/,"около 204 тыс. (в выдаче, локаль испанского интерфейса)",,ru,websearch-haiku
+instagram,Алина Чурилова,@neuro.churilova,https://www.instagram.com/neuro.churilova/,около 75 тыс. (в выдаче),,ru,websearch-haiku
+instagram,Лерика Юрова (Продвижение через Reels),@lerika_yurova,https://www.instagram.com/lerika_yurova/,около 203 тыс. (в выдаче),,ru,websearch-haiku
+instagram,Дулма,@dulmabuyantueva,https://www.instagram.com/dulmabuyantueva/,около 37 тыс. (по сводке выдачи),,ru,websearch-sonnet
+instagram,PRO НЕЙРОСЕТИ (neuroschool_ai),@neuroschool_ai,https://www.instagram.com/neuroschool_ai/,,,ru,websearch-sonnet
+instagram,Денис Игнатов,@mr.denis.ignatov,https://www.instagram.com/mr.denis.ignatov/,,,ru,websearch-sonnet
+instagram,Михаил Сикачев,@sikachevprod,https://www.instagram.com/sikachevprod/,,,ru,websearch-sonnet
+instagram,валя и нейросети,@mcenzura,https://www.instagram.com/mcenzura/,,,ru,websearch-sonnet
+instagram,Анвар (anvar_neiro),@anvar_neiro,https://www.instagram.com/anvar_neiro/,,,ru,websearch-sonnet
+instagram,Vadim Zakirov,@vadimzakirov.ai,https://www.instagram.com/vadimzakirov.ai/,,,,websearch-sonnet
+instagram,Step Up Academy,@aistepupacademy,https://www.instagram.com/aistepupacademy/,,,other,websearch-sonnet
+tiktok,vasily.ai,@vasily.ai,https://www.tiktok.com/@vasily.ai,128.4K (фрагмент в выдаче поиска; страница не открылась),,ru,websearch-haiku; websearch-sonnet
+tiktok,neurocontent.alex,@neurocontent.alex,https://www.tiktok.com/@neurocontent.alex/video/7650110707844893970,,,ru,websearch-haiku
+tiktok,mr.denis.ignatov,@mr.denis.ignatov,https://www.tiktok.com/@mr.denis.ignatov/video/7509491050302491922,,,ru,websearch-haiku
+tiktok,egorkuzminxr,@egorkuzminxr,https://www.tiktok.com/@egorkuzminxr/video/7286496727387983106,,,ru,websearch-haiku
+tiktok,vels.nick,@vels.nick,https://www.tiktok.com/@vels.nick/video/7506545087682333957,,,ru,websearch-haiku
+tiktok,Neiro.AI,@ai.neiro,https://www.tiktok.com/@ai.neiro,,,ru,websearch-sonnet
+tiktok,neurocontent.alex,@neurocontent.alex,https://www.tiktok.com/@neurocontent.alex,,,ru,websearch-sonnet
+tiktok,gari_azat,@gari_azat,https://www.tiktok.com/@gari_azat,,"Ролик с ИИ-интервью Цоя: автор пишет «больше 4 миллионов просмотров» (из описания видео, не проверено)",ru,websearch-sonnet
+tiktok,vels.nick,@vels.nick,https://www.tiktok.com/@vels.nick,,,ru,websearch-sonnet
+tiktok,notcontent.ai,@notcontent.ai,https://www.tiktok.com/@notcontent.ai,,,,websearch-sonnet
+tiktok,aiavatar.kz,@aiavatar.kz,https://www.tiktok.com/@aiavatar.kz,,,ru,websearch-sonnet

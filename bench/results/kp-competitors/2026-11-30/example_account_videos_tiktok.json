@@ -1,0 +1,186 @@
+{
+  "fetched_at": "2026-11-30",
+  "accounts": [
+    {
+      "platform": "tiktok",
+      "handle": "neirostroy67",
+      "videos_fetched": 19,
+      "median_views": 3828,
+      "factor": 2.0,
+      "outliers": 4,
+      "videos": [
+        {
+          "url": "https://www.tiktok.com/@neirostroy67/video/7706181946245647629",
+          "date": "2026-11-09",
+          "views": 116047,
+          "likes": 11593,
+          "title": "Когда упал актив #мем #котость ",
+          "ratio": 30.32,
+          "outlier": true
+        },
+        {
+          "url": "https://www.tiktok.com/@neirostroy67/video/7709463826487332109",
+          "date": "2026-11-18",
+          "views": 38511,
+          "likes": 3783,
+          "title": "GTA VI игра мечты лол #мем #прикол #gta6 ",
+          "ratio": 10.06,
+          "outlier": true
+        },
+        {
+          "url": "https://www.tiktok.com/@neirostroy67/video/7706249984001264909",
+          "date": "2026-11-09",
+          "views": 15822,
+          "likes": 1516,
+          "title": "Когда любимый корм закончился #мем #котость #прикол ",
+          "ratio": 4.13,
+          "outlier": true
+        },
+        {
+          "url": "https://www.tiktok.com/@neirostroy67/video/7705521179263536398",
+          "date": "2026-11-07",
+          "views": 8903,
+          "likes": 827,
+          "title": "Котость король Бургер Кинга #мем #прикол #котость ",
+          "ratio": 2.33,
+          "outlier": true
+        },
+        {
+          "url": "https://www.tiktok.com/@neirostroy67/video/7706232263654083854",
+          "date": "2026-11-09",
+          "views": 6792,
+          "likes": 670,
+          "title": "Котость ждёт ваши идеи #мем #котость ",
+          "ratio": 1.77,
+          "outlier": false
+        },
+        {
+          "url": "https://www.tiktok.com/@neirostroy67/video/7711851216807955726",
+          "date": "2026-11-24",
+          "views": 5934,
+          "likes": 1283,
+          "title": "Осталось совсем немного #котость ",
+          "ratio": 1.55,
+          "outlier": false
+        },
+        {
+          "url": "https://www.tiktok.com/@neirostroy67/video/7709938785148062990",
+          "date": "2026-11-19",
+          "views": 5169,
+          "likes": 964,
+          "title": "когда пришел домой и тебя встречает пушистое чудо #котость ",
+          "ratio": 1.35,
+          "outlier": false
+        },
+        {
+          "url": "https://www.tiktok.com/@neirostroy67/video/7710322095942552845",
+          "date": "2026-11-20",
+          "views": 4672,
+          "likes": 511,
+          "title": "Когда ты археолог но инстинкты сильнее #котость #мем ",
+          "ratio": 1.22,
+          "outlier": false
+        },
+        {
+          "url": "https://www.tiktok.com/@neirostroy67/video/7707324375376071966",
+          "date": "2026-11-12",
+          "views": 4080,
+          "likes": 329,
+          "title": "twitch: mellstroy ",
+          "ratio": 1.07,
+          "outlier": false
+        },
+        {
+          "url": "https://www.tiktok.com/@neirostroy67/video/7713670945184943374",
+          "date": "2026-11-29",
+          "views": 3828,
+          "likes": 435,
+          "title": "Когда заказали бигбигбигбигбигБУРГЕР #мем #прикол #смех ",
+          "ratio": 1.0,
+          "outlier": false
+        },
+        {
+          "url": "https://www.tiktok.com/@neirostroy67/video/7709559355040976142",
+          "date": "2026-11-18",
+          "views": 3722,
+          "likes": 358,
+          "title": "Когда вышла GTA 6 и не можешь оторваться #котость #геймер #мем ",
+          "ratio": 0.97,
+          "outlier": false
+        },
+        {
+          "url": "https://www.tiktok.com/@neirostroy67/video/7712124419509898510",
+          "date": "2026-11-25",
+          "views": 3439,
+          "likes": 629,
+          "title": "Знакомо? #котость #снегопад #метель ",
+          "ratio": 0.9,
+          "outlier": false
+        },
+        {
+          "url": "https://www.tiktok.com/@neirostroy67/video/7707642157791808782",
+          "date": "2026-11-13",
+          "views": 3122,
+          "likes": 243,
+          "title": "Котостьлендер показал свою мощь #мем #прикол #смех ",
+          "ratio": 0.82,
+          "outlier": false
+        },
+        {
+          "url": "https://www.tiktok.com/@neirostroy67/video/7707742461237431565",
+          "date": "2026-11-13",
+          "views": 2799,
+          "likes": 216,
+          "title": "",
+          "ratio": 0.73,
+          "outlier": false
+        },
+        {
+          "url": "https://www.tiktok.com/@neirostroy67/video/7711388571952876813",
+          "date": "2026-11-23",
+          "views": 2440,
+          "likes": 298,
+          "title": "Когда батч продуман #мем #котость #прикол ",
+          "ratio": 0.64,
+          "outlier": false
+        },
+        {
+          "url": "https://www.tiktok.com/@neirostroy67/video/7708160404375063821",
+          "date": "2026-11-14",
+          "views": 2221,
+          "likes": 172,
+          "title": "",
+          "ratio": 0.58,
+          "outlier": false
+        },
+        {
+          "url": "https://www.tiktok.com/@neirostroy67/video/7713323628489755918",
+          "date": "2026-11-28",
+          "views": 2162,
+          "likes": 257,
+          "title": "Котость начинает стримить #котость #мем #стримы ",
+          "ratio": 0.56,
+          "outlier": false
+        },
+        {
+          "url": "https://www.tiktok.com/@neirostroy67/video/7713539881351269662",
+          "date": "2026-11-29",
+          "views": 1959,
+          "likes": 289,
+          "title": "Мечты о подарках #мем #батя #котость ",
+          "ratio": 0.51,
+          "outlier": false
+        },
+        {
+          "url": "https://www.tiktok.com/@neirostroy67/video/7711786934170864910",
+          "date": "2026-11-24",
+          "views": 1441,
+          "likes": 173,
+          "title": "как бросить бухать #мем #прикол ",
+          "ratio": 0.38,
+          "outlier": false
+        }
+      ]
+    }
+  ]
+}

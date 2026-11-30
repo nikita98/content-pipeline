@@ -1,0 +1,46 @@
+{
+  "query": "нейросети для контента",
+  "platform": "youtube",
+  "accounts": [
+    {
+      "platform": "youtube",
+      "handle": "kristina_neiro_seti",
+      "name": "НЕЙРОСЕТИ для контента",
+      "channel_id": "UCn9bimfrBDM9IW9ETzaKBGw",
+      "followers": 1840,
+      "url": "https://www.youtube.com/channel/UCn9bimfrBDM9IW9ETzaKBGw"
+    },
+    {
+      "platform": "youtube",
+      "handle": "24aitech",
+      "name": "24ai Нейросеть для Инфографики и Дизайна ",
+      "channel_id": "UC7MUT4YsyjsWpMlt5Y-rgew",
+      "followers": 2290,
+      "url": "https://www.youtube.com/channel/UC7MUT4YsyjsWpMlt5Y-rgew"
+    },
+    {
+      "platform": "youtube",
+      "handle": "marinamayer-ai",
+      "name": "Марина Мейер. Нейросети для контента и творчества",
+      "channel_id": "UCto3mipJG2WeJjM0a2ylUUQ",
+      "followers": 446,
+      "url": "https://www.youtube.com/channel/UCto3mipJG2WeJjM0a2ylUUQ"
+    },
+    {
+      "platform": "youtube",
+      "handle": "alyssa_volkov",
+      "name": "Алиса PRO контент, монтаж видео, нейросети ",
+      "channel_id": "UC6HR8ahjZJ6QqanftenhfgA",
+      "followers": 1700,
+      "url": "https://www.youtube.com/channel/UC6HR8ahjZJ6QqanftenhfgA"
+    },
+    {
+      "platform": "youtube",
+      "handle": "ai-iiru",
+      "name": "Ai ii Нейросети",
+      "channel_id": "UChoQYEFTpoe4JlDGLnblV9g",
+      "followers": 25500,
+      "url": "https://www.youtube.com/channel/UChoQYEFTpoe4JlDGLnblV9g"
+    }
+  ]
+}
