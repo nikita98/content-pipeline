@@ -68,6 +68,10 @@ def request(method: str, path: str, body: dict | None = None, raw: bytes | None 
         txt = e.read().decode("utf-8", "replace")
         try:
             err = json.loads(txt).get("error", {})
+            if e.code == 402 or err.get("code") == "insufficient_credit":
+                die("HeyGen: нет кредитов API (insufficient_credit). Кредиты API покупаются отдельно от подписки "
+                    "HeyGen на https://app.heygen.com/developers/api; бесплатных нет. Подробно — references/setup.md. "
+                    f"request_id={err.get('request_id')}")
             die(f"HeyGen {e.code} {err.get('code')}: {err.get('message')} (param={err.get('param')}, request_id={err.get('request_id')})")
         except json.JSONDecodeError:
             die(f"HeyGen {e.code}: {txt[:500]}")
@@ -551,12 +555,31 @@ def cmd_avatar(a) -> None:
                 die(f"{s['id']}: не готово за {a.timeout} с, задача {vid} — проверить позже: GET /v3/videos/{vid}")
 
 
+def load_env(path: str | None) -> None:
+    """Fill os.environ from .env (current folder, then repo root) without overriding set variables."""
+    here = Path(__file__).resolve().parent
+    for f in ([Path(path)] if path else [Path.cwd() / ".env", here.parents[2] / ".env"]):
+        if not f.is_file():
+            continue
+        for line in f.read_text(encoding="utf-8-sig").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            k = k.strip().removeprefix("export ").strip()
+            v = v.strip().strip('"').strip("'")
+            if k and v and k not in os.environ:
+                os.environ[k] = v
+        return
+
+
 def main() -> None:
     try:
         sys.stdout.reconfigure(encoding="utf-8")
     except Exception:
         pass
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--env", help="путь к .env с HEYGEN_API_KEY (по умолчанию ./.env, затем корень репозитория)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("check").set_defaults(fn=cmd_check)
     p = sub.add_parser("voices"); p.add_argument("--type", default="private", choices=["private", "public"]); p.set_defaults(fn=cmd_voices)
@@ -591,6 +614,7 @@ def main() -> None:
     p.add_argument("--dry-run", action="store_true", help="показать параметры клипов, ничего не отправлять")
     p.set_defaults(fn=cmd_avatar)
     a = ap.parse_args()
+    load_env(a.env)
     a.fn(a)
 
 
