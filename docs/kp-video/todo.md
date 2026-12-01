@@ -26,7 +26,7 @@
 
 ## Не проверено
 - Живые вызовы HeyGen (`probe`, `tts`, `avatar`, `motion_prompt`) — нет ключа.
-- `stock.py` — нет ключей Pexels и Pixabay.
+- `stock.py` — Pixabay проверен 01.12.2026 (поиск, скачивание); Pexels — нет ключа.
 - `competitors.py` в режиме YouTube Data API — нет ключа (необязателен: YouTube идёт через ScrapeCreators).
 - yt-dlp стоит с 01.12.2026: YouTube Shorts и Instagram Reels скачиваются; TikTok из РФ — блок по IP, нужен VPN (не проверено с VPN).
 - Шаблон Remotion: macOS, проект в папке с кириллицей, реальные тяжёлые сцены, звук на слух.

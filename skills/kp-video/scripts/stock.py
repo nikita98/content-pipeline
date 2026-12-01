@@ -108,9 +108,10 @@ def http_json(url: str, params: dict, headers: dict, use_cache: bool, refresh: b
 # --------------------------------------------------------------------------- parsing
 
 def _fits(w: int, h: int, portrait: bool, min_w: int, min_h: int) -> bool:
-    if portrait and not h > w:
-        return False
-    return w >= min_w and h >= min_h
+    if portrait:
+        return h > w and w >= min_w and h >= min_h
+    # any orientation: compare sides, so a 1920x1080 clip passes 720x1280 (cropped to 9:16 in montage)
+    return min(w, h) >= min(min_w, min_h) and max(w, h) >= max(min_w, min_h)
 
 
 def parse_pexels_videos(resp: dict, portrait: bool, min_w: int, min_h: int) -> list[dict]:
@@ -122,7 +123,7 @@ def parse_pexels_videos(resp: dict, portrait: bool, min_w: int, min_h: int) -> l
         ok = [f for f in files if _fits(f["width"], f["height"], portrait, min_w, min_h)]
         if not ok:
             continue
-        best = min(ok, key=lambda f: (abs(f["width"] - 1080), -f["width"]))
+        best = min(ok, key=lambda f: (abs(min(f["width"], f["height"]) - 1080), -f["width"]))  # short side ~1080
         user = v.get("user") or {}
         name = user.get("name") or "unknown"
         out.append({
@@ -189,7 +190,7 @@ def parse_pixabay_videos(resp: dict, portrait: bool, min_w: int, min_h: int) -> 
         ok = [f for f in files if _fits(f["width"], f["height"], portrait, min_w, min_h)]
         if not ok:
             continue
-        best = min(ok, key=lambda f: (abs(f["width"] - 1080), -f["width"]))
+        best = min(ok, key=lambda f: (abs(min(f["width"], f["height"]) - 1080), -f["width"]))  # short side ~1080
         name = v.get("user") or "unknown"
         out.append({
             "id": f"pixabay-v-{v['id']}", "source": "pixabay", "kind": "video",
@@ -205,12 +206,32 @@ def parse_pixabay_videos(resp: dict, portrait: bool, min_w: int, min_h: int) -> 
 
 # --------------------------------------------------------------------------- search
 
+def load_env(path: str | None) -> None:
+    """Fill os.environ from a .env file (cwd, then repo root) without overriding set variables."""
+    here = Path(__file__).resolve().parent
+    cands = [Path(path)] if path else [Path.cwd() / ".env", here.parents[2] / ".env"]
+    for f in cands:
+        if not f.is_file():
+            continue
+        for line in f.read_text(encoding="utf-8-sig").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            k = k.strip().removeprefix("export ").strip()
+            v = v.strip().strip('"').strip("'")
+            if k and v and k not in os.environ:
+                os.environ[k] = v
+        return
+
+
 def need_key(var: str, service: str, url: str) -> str:
     key = os.environ.get(var, "").strip()
     if not key:
         raise StockError(f"{var} is not set. Get a free {service} API key ({url}) and set it:\n"
                          f"  PowerShell: $env:{var} = \"<key>\"   (persistent: setx {var} \"<key>\")\n"
                          f"  macOS/Linux: export {var}=<key>\n"
+                         f"  or a line {var}=<key> in .env (current folder or repo root, --env <path>)\n"
                          f"Or use --source to search only the service you have a key for.")
     return key
 
@@ -387,6 +408,7 @@ def cmd_download(a, fetch=fetch_file) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Stock video/photo search and download (Pexels, Pixabay).")
+    p.add_argument("--env", help="path to .env with PEXELS_API_KEY / PIXABAY_API_KEY (default: ./.env, then repo root)")
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("search", help="search and save candidates")
     s.add_argument("query")
@@ -417,6 +439,7 @@ def main(argv=None) -> int:
         except (AttributeError, ValueError):
             pass
     a = build_parser().parse_args(argv)
+    load_env(a.env)
     try:
         return a.func(a)
     except StockError as e:

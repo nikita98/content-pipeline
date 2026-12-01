@@ -31,7 +31,7 @@
 - на сессию PowerShell: `$env:HEYGEN_API_KEY = "<ключ>"`;
 - постоянно (Windows): `setx HEYGEN_API_KEY "<ключ>"` и открыть новый терминал;
 - macOS: строка `export HEYGEN_API_KEY="<ключ>"` в `~/.zshrc`;
-- или файл `.env` в папке проекта: `SCRAPECREATORS_API_KEY=<ключ>` — `competitors.py` читает его сам (`--env`).
+- или файл `.env` в папке проекта или в корне репозитория: строки `ИМЯ=<ключ>` — `competitors.py` и `stock.py` читают его сами (`--env <путь>` — другой файл).
 
 ## Музыка и звуки
 
