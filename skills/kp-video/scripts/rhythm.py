@@ -95,10 +95,26 @@ def find_subs(video: Path) -> Path | None:
     return None
 
 
-def parse_subs(path: Path) -> list[tuple[float, float, str]]:
-    """Cues (start, end, text) from .vtt or .srt. Tags and rolling-caption repeats are removed."""
+WORD_TS = re.compile(r"<((?:\d+:)?\d+:\d+[.,]\d+)>")
+
+
+def _word_cues(line: str, start: float, end: float) -> list[tuple[float, float, str, bool]]:
+    """YouTube auto-captions: 'word<00:00:00.960><c> word</c>...' -> one cue per word."""
+    parts = WORD_TS.split(line)   # [text, ts, text, ts, text...]
+    times = [start] + [_sec(TS.search(t)) for t in parts[1::2]]
+    words = [re.sub(r"<[^>]+>", "", t).strip() for t in parts[0::2]]
+    out = []
+    for i, w in enumerate(words):
+        if w:
+            out.append((times[i], times[i + 1] if i + 1 < len(times) else end, w, True))
+    return out
+
+
+def parse_subs(path: Path) -> list[tuple[float, float, str, bool]]:
+    """Cues (start, end, text, is_word) from .vtt or .srt. Tags and rolling-caption repeats are removed.
+    Lines with inline word timestamps (YouTube auto-captions) become per-word cues."""
     text = path.read_text(encoding="utf-8-sig", errors="replace").replace("\r\n", "\n")
-    cues: list[tuple[float, float, str]] = []
+    cues: list[tuple[float, float, str, bool]] = []
     prev_lines: set[str] = set()
     for block in re.split(r"\n\s*\n", text):
         lines = [l for l in block.split("\n") if l.strip()]
@@ -110,20 +126,35 @@ def parse_subs(path: Path) -> list[tuple[float, float, str]]:
         if not (ma and mb):
             continue
         body = []
-        for l in lines[idx + 1:]:
-            l = re.sub(r"<[^>]+>", "", l).strip()   # <00:00:01.000>, <c>, <i>
+        for raw in lines[idx + 1:]:
+            l = re.sub(r"<[^>]+>", "", raw).strip()   # <00:00:01.000>, <c>, <i>
             if l:
-                body.append(l)
-        new = [l for l in body if l not in prev_lines]   # auto-captions repeat the previous line
-        prev_lines = set(body)
-        if new:
-            cues.append((_sec(ma), _sec(mb), " ".join(new)))
-    return cues
+                body.append((l, raw))
+        new = [(l, raw) for l, raw in body if l not in prev_lines]   # auto-captions repeat the previous line
+        prev_lines = {l for l, _ in body}
+        plain = []
+        for l, raw in new:
+            if WORD_TS.search(raw):
+                cues.extend(_word_cues(raw, _sec(ma), _sec(mb)))
+            else:
+                plain.append(l)
+        if plain:
+            cues.append((_sec(ma), _sec(mb), " ".join(plain), False))
+    # A rolling caption repeats as plain text the line it already gave word by word.
+    words_text = " ".join(t for _, _, t, w in cues if w)
+    if words_text:
+        cues = [c for c in cues if c[3] or c[2] not in words_text]
+    return sorted(cues, key=lambda c: c[0])
 
 
-def text_for(cues: list[tuple[float, float, str]], start: float, end: float) -> str:
+def text_for(cues: list[tuple[float, float, str, bool]], start: float, end: float) -> str:
     out = []
-    for cs, ce, t in cues:
+    for cs, ce, t, is_word in cues:
+        if is_word:
+            # a word belongs to the plan where its middle falls: no duplicates across cuts
+            if start <= (cs + ce) / 2 < end:
+                out.append(t)
+            continue
         ov = min(end, ce) - max(start, cs)
         if ov > 0 and (ov >= 0.3 or ov >= 0.5 * (ce - cs)):
             out.append(t)

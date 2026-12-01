@@ -30,13 +30,13 @@ Outlier = video with views >= median views of the account's fetched videos x --f
 rough estimate: do not treat it as the account's long-term baseline.
 
 Analysing the best videos (frames + transcript) with yt-dlp (not installed by this script;
-install only when needed: python -m pip install -U yt-dlp, or the standalone binary):
-  python -m yt_dlp --version
-  python -m yt_dlp -f "bv*[height<=1080]+ba/b" -o "video.%(ext)s" URL
-  python -m yt_dlp --skip-download --write-subs --write-auto-subs --sub-langs "ru.*,en.*" \\
-      --convert-subs srt -o "subs" URL
-  ffmpeg -i video.mp4 -vf "fps=1/1.5,scale=-2:540" frames/%03d.jpg
-Instagram and TikTok may need cookies: add --cookies-from-browser chrome. Without access,
+install: python -m pip install -U "yt-dlp[default,curl-cffi]"). Details: references/competitors.md.
+  python -m yt_dlp --js-runtimes node -S "res:1080,vcodec:h264,ext:mp4:m4a" \\
+      --merge-output-format mp4 -o "<slug>.%(ext)s" URL
+  python -m yt_dlp --js-runtimes node --skip-download --write-subs --write-auto-subs \\
+      --sub-langs "ru,ru-orig" -o "<slug>" URL        # one language per request (429 otherwise)
+  ffmpeg -i <slug>.mp4 -vf "fps=1/1.5,scale=-2:540" frames/%03d.jpg
+TikTok blocks RU IPs (VPN needed); Instagram Reels have no subtitles (use ASR). Without access,
 write "no access" in research.md, do not invent the content.
 """
 import argparse

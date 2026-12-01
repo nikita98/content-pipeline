@@ -53,15 +53,19 @@ python scripts/competitors.py table --in accounts.json --only-outliers --out tab
 
 ## Разбор лучших роликов (yt-dlp)
 
-yt-dlp скриптом не ставится. Проверка: `python -m yt_dlp --version` или `yt-dlp --version`; на 30.11.2026 на ПК владельца не установлен. Ставить только когда нужен разбор: `python -m pip install -U yt-dlp`.
+yt-dlp скриптом не ставится. Проверка: `python -m yt_dlp --version`. Установка: `python -m pip install -U "yt-dlp[default,curl-cffi]"` (`curl-cffi` — для сайтов, где нужна подмена браузера). На ПК владельца стоит с 01.12.2026, версия 2026.11.23.
 
 ```
-python -m yt_dlp -f "bv*[height<=1080]+ba/b" -o "video.%(ext)s" URL
-python -m yt_dlp --skip-download --write-subs --write-auto-subs --sub-langs "ru.*,en.*" --convert-subs srt -o "subs" URL
-ffmpeg -i video.mp4 -vf "fps=1/1.5,scale=-2:540" frames/%03d.jpg
+python -m yt_dlp --js-runtimes node -S "res:1080,vcodec:h264,ext:mp4:m4a" --merge-output-format mp4 -o "<slug>.%(ext)s" URL
+python -m yt_dlp --js-runtimes node --skip-download --write-subs --write-auto-subs --sub-langs "ru,ru-orig" -o "<slug>" URL
+ffmpeg -i <slug>.mp4 -vf "fps=1/1.5,scale=-2:540" frames/%03d.jpg
 ```
 
-Instagram и TikTok могут требовать вход: добавь `--cookies-from-browser chrome`. Кадры — `references/qa.md`, «Кадры». Нет доступа к видео — так и напиши в `research.md`, содержание не выдумывай.
+- `--js-runtimes node`: YouTube без JS-среды отдаёт не все форматы и пишет предупреждение; по умолчанию yt-dlp ищет только deno, Node 20+ у нас уже есть.
+- Субтитры — одним языком за запрос: несколько языков подряд YouTube режет ошибкой 429 (проверено 01.12.2026). Нет русских — повтори с `en,en-orig`. Шаблон `ru.*` не использовать: он тянет автопереводы (`ru-en`) и ловит 429.
+- Субтитры оставляй в `.vtt`, без `--convert-subs srt`: в автосубтитрах YouTube есть время каждого слова, `rhythm.py` раскладывает слова по планам без повторов; в `.srt` оно теряется.
+- Проверка 01.12.2026 из РФ без VPN и входа: YouTube Shorts — видео 1080×1920 H.264 и русские автосубтитры; Instagram Reels — видео 1080×1920 (VP9, H.264 нет), субтитров нет — текст распознаванием (`asr_run.py`, как для своих роликов); TikTok — `Your IP address is blocked from accessing this post`, нужен VPN.
+- Если площадка требует вход: `--cookies-from-browser chrome` (или `firefox`, `edge`) — только с согласия пользователя, это его сессия. Нет доступа к видео — так и напиши в `research.md`, содержание не выдумывай. Кадры — `references/qa.md`, «Кадры».
 
 ## Формат `research.md`
 
