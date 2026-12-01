@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Настройки роликов</title>
+<!--
+  kp-video setup page. Options come from options.json next to this file
+  (scripts/setup_page.py prepare). The "Готово" button writes the choice into
+  #kp-settings (JSON, data-ready="1") and window.kpSettings: an agent with a
+  browser reads it from there; in an ordinary browser the user copies it to chat.
+-->
+<style>
+  :root {
+    --bg: #f6f5f2; --panel: #ffffff; --ink: #1d1d1f; --muted: #6b6b70; --line: #e3e1dc;
+    --pick: #1d1d1f; --ok: #1f7a4d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #151517; --panel: #1f1f22; --ink: #f1f0ec; --muted: #a2a2a8; --line: #333338; --pick: #f1f0ec; --ok: #4cc38a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 20px 24px 8px; }
+  header h1 { margin: 0 0 4px; font-size: 22px; }
+  header p { margin: 0; color: var(--muted); }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; padding: 16px 24px 40px; max-width: 1200px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .preview-col { order: -1; } }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; }
+  section h2 { margin: 0 0 4px; font-size: 16px; }
+  section .hint { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .card { border: 2px solid var(--line); border-radius: 10px; padding: 10px; cursor: pointer; background: transparent; color: inherit; text-align: left; font: inherit; }
+  .card[aria-pressed="true"] { border-color: var(--pick); box-shadow: 0 0 0 1px var(--pick) inset; }
+  .card .name { font-weight: 600; font-size: 14px; }
+  .card .sub { color: var(--muted); font-size: 12px; }
+  .swatches { display: flex; gap: 4px; margin: 8px 0 6px; }
+  .swatches i { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); }
+  .fontdemo { font-size: 22px; line-height: 1.1; margin: 6px 0 2px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin: 8px 0; }
+  .row label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+  input[type=text] { font: inherit; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; min-width: 220px; }
+  input[type=range] { width: 180px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; background: transparent; color: inherit; font: inherit; padding: 6px 12px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--pick); color: var(--panel); }
+  .preview-col { position: sticky; top: 16px; align-self: start; }
+  .frame { width: 360px; height: 640px; position: relative; overflow: hidden; border-radius: 18px; margin: 0 auto; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+  .frame .safe { position: absolute; left: 6.5%; right: 16.7%; top: 13%; bottom: 34.9%; outline: 1px dashed rgba(255,255,255,.18); }
+  .avatar { position: absolute; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+  .avatar svg { width: 100%; height: 100%; }
+  .hook { position: absolute; left: 6.5%; right: 16.7%; top: 15%; font-size: 34px; line-height: 1.02; font-weight: 700; text-transform: uppercase; }
+  .hand { font-size: 24px; margin-top: 6px; text-transform: none; font-weight: 400; }
+  .caps { position: absolute; left: 6.5%; right: 16.7%; bottom: 37%; text-align: center; font-weight: 700; }
+  .tag { position: absolute; left: 6.5%; top: 6.5%; padding: 6px 10px; border-radius: 8px; font-size: 13px; line-height: 1.15; }
+  .tag b { display: block; font-size: 15px; }
+  .badge { position: absolute; right: 8px; bottom: 8px; font: 11px/1 system-ui; padding: 4px 6px; border-radius: 6px; background: rgba(0,0,0,.45); color: #fff; }
+  .done { margin-top: 14px; }
+  .done button.main { width: 100%; font: 600 16px system-ui; padding: 12px; border-radius: 10px; border: 0; background: var(--pick); color: var(--panel); cursor: pointer; }
+  .result { display: none; margin-top: 10px; }
+  .result.show { display: block; }
+  .result p { margin: 6px 0; font-size: 13px; }
+  .result .ok { color: var(--ok); font-weight: 600; }
+  #kp-settings { max-height: 160px; overflow: auto; font: 11px/1.35 ui-monospace, Consolas, monospace; background: rgba(127,127,127,.12); padding: 8px; border-radius: 8px; white-space: pre-wrap; word-break: break-all; }
+  .copy { margin-top: 6px; font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: inherit; cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Настройки роликов<span id="proj"></span></h1>
+  <p>Выберите стиль и подачу — превью справа меняется сразу. В конце нажмите «Готово».</p>
+</header>
+<main>
+  <div>
+    <section>
+      <h2>Цвета</h2>
+      <p class="hint">Палитра фона, плашек и акцента.</p>
+      <div class="cards" id="palettes"></div>
+    </section>
+    <section>
+      <h2>Шрифты</h2>
+      <p class="hint">Заголовок, рукописный акцент и текст плашек. Все с кириллицей.</p>
+      <div class="cards" id="fonts"></div>
+    </section>
+    <section>
+      <h2>Подача</h2>
+      <p class="hint">Как аватар стоит в кадре, когда он в кадре, и сколько времени он на экране.</p>
+      <div class="cards" id="layouts"></div>
+      <div class="row"><span>Аватар на экране:</span><input type="range" id="share" min="10" max="70" step="5"><b id="shareVal"></b><span class="sub" style="color:var(--muted)">остальное — моушн-дизайн</span></div>
+    </section>
+    <section>
+      <h2>Субтитры</h2>
+      <div class="row"><label><input type="checkbox" id="capOn"> Показывать субтитры</label></div>
+      <div class="row"><span>Размер:</span><span class="seg" id="capSize"></span></div>
+      <div class="row"><span>Показ:</span><span class="seg" id="capMode"></span></div>
+      <div class="row"><label><input type="checkbox" id="capUpper"> Заглавными</label><label><input type="checkbox" id="capHl"> Подсвечивать текущее слово</label></div>
+    </section>
+    <section>
+      <h2>Бренд-кит серии</h2>
+      <p class="hint">Одинаковые элементы в каждом ролике.</p>
+      <div class="row"><label><input type="checkbox" id="tagOn"> Плашка автора в начале</label></div>
+      <div class="row"><input type="text" id="tagName" placeholder="Имя"><input type="text" id="tagRole" placeholder="Кто вы, одной строкой"></div>
+      <div class="row"><label><input type="checkbox" id="trOn"> Фирменный переход между сценами</label></div>
+      <div class="row"><label><input type="checkbox" id="introOn"> Заставка (1 с до хука)</label><label><input type="checkbox" id="outroOn"> Концовка (2 с)</label></div>
+      <div class="row"><input type="text" id="outroTitle" placeholder="Текст концовки, например имя или ник"></div>
+    </section>
+    <section>
+      <h2>Ритм и текст</h2>
+      <div class="row"><span>Ритм монтажа:</span><span class="seg" id="rhythm"></span></div>
+      <div class="row"><label><input type="checkbox" id="retention"> Правила удержания (крючки, смена плана каждые 2–3 с)</label></div>
+      <div class="row"><span>Обращение:</span><span class="seg" id="tone"></span></div>
+      <div class="row"><label><input type="checkbox" id="ctaOn"> Призыв в конце</label><input type="text" id="ctaText" placeholder="Например: «Пиши слово ПЛАН в директ»"></div>
+    </section>
+  </div>
+  <div class="preview-col">
+    <div class="frame" id="frame">
+      <div class="avatar" id="avatar"></div>
+      <div class="hook" id="hook"></div>
+      <div class="tag" id="tag"></div>
+      <div class="caps" id="caps"></div>
+      <div class="safe"></div>
+      <div class="badge" id="badge"></div>
+    </div>
+    <div class="done">
+      <button class="main" id="doneBtn">Готово</button>
+      <div class="result" id="result">
+        <p class="ok">Выбор сохранён на этой странице.</p>
+        <p>Если страницу открыл агент в своём браузере — просто напишите в чате «готово». Если вы открыли её сами — нажмите «Скопировать» и вставьте текст в чат.</p>
+        <pre id="kp-settings" data-ready="0"></pre>
+        <button class="copy" id="copyBtn">Скопировать</button> <span id="copyMsg" class="sub"></span>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+const FALLBACK = {
+  project: "", hook: "Рилс есть, заявок нет.", hand: "проверь шапку", sample_caption: "ЧЕМ ТЫ МОЖЕШЬ ПОМОЧЬ",
+  palettes: [
+    {id: "wine", name: "Бордо", colors: {bg: "#171315", primary: "#450D20", secondary: "#79253F", light: "#F3E8DC", accent: "#FF496C"}},
+    {id: "navy", name: "Ночной синий", colors: {bg: "#0F1B2D", primary: "#1E3A5F", secondary: "#3D6A99", light: "#F4F1EA", accent: "#FFB800"}},
+    {id: "paper", name: "Светлый", colors: {bg: "#F4F0E8", primary: "#E6DDCC", secondary: "#C9BFAE", light: "#1C1C1C", accent: "#E4572E"}},
+    {id: "graphite", name: "Графит", colors: {bg: "#121212", primary: "#262626", secondary: "#3A3A3A", light: "#F2F2F2", accent: "#2EE6A6"}}
+  ],
+  font_pairs: [
+    {id: "oswald", name: "Oswald + Caveat", fonts: {display: "Oswald", hand: "Caveat", body: "Montserrat", mono: "JetBrains Mono"}},
+    {id: "unbounded", name: "Unbounded + Marck Script", fonts: {display: "Unbounded", hand: "Marck Script", body: "Manrope", mono: "JetBrains Mono"}},
+    {id: "russo", name: "Russo One + Bad Script", fonts: {display: "Russo One", hand: "Bad Script", body: "Golos Text", mono: "IBM Plex Mono"}},
+    {id: "yanone", name: "Yanone Kaffeesatz + Neucha", fonts: {display: "Yanone Kaffeesatz", hand: "Neucha", body: "Onest", mono: "JetBrains Mono"}}
+  ],
+  current: null
+};
+const LAYOUTS = [
+  {id: "full", name: "Во весь кадр", sub: "классика рилс"},
+  {id: "bottom", name: "Снизу", sub: "графика сверху"},
+  {id: "circle", name: "В круге", sub: "поверх графики"},
+  {id: "card", name: "Карточка", sub: "окно в верхней части"},
+  {id: "hidden", name: "Без аватара", sub: "только голос и графика"}
+];
+const SIZES = [{id: 64, name: "Мелкие"}, {id: 76, name: "Средние"}, {id: 84, name: "Крупные"}, {id: 96, name: "Очень крупные"}];
+const MODES = [{id: "phrase", name: "Фразой"}, {id: "word", name: "По слову"}];
+const RHYTHMS = [{id: "обычный", name: "Обычный"}, {id: "быстрый", name: "Быстрый"}];
+const TONES = [{id: "ты", name: "На «ты»"}, {id: "вы", name: "На «вы»"}];
+
+let O = FALLBACK;
+const S = {
+  palette: null, fonts: null, layout: "full", share: 30,
+  captions: {enabled: true, size: 84, mode: "phrase", uppercase: true, highlight: true},
+  tag: {enabled: false, name: "", role: ""}, transition: true, intro: false, outro: false, outroTitle: "",
+  rhythm: "обычный", retention: false, tone: "ты", cta: {enabled: false, text: ""}
+};
+const $ = (id) => document.getElementById(id);
+
+function loadFonts() {
+  const names = new Set();
+  O.font_pairs.forEach(p => Object.values(p.fonts).forEach(n => names.add(n)));
+  const fam = [...names].map(n => "family=" + n.replace(/ /g, "+") + ":wght@400;700").join("&");
+  const l = document.createElement("link");
+  l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?" + fam + "&display=swap";
+  document.head.appendChild(l);
+}
+
+function cardGroup(el, items, render, isOn, onPick) {
+  el.innerHTML = "";
+  items.forEach(it => {
+    const b = document.createElement("button");
+    b.className = "card"; b.type = "button"; b.innerHTML = render(it);
+    b.setAttribute("aria-pressed", String(isOn(it)));
+    b.onclick = () => { onPick(it); update(); };
+    el.appendChild(b);
+  });
+}
+function seg(el, items, get, set) {
+  el.innerHTML = "";
+  items.forEach(it => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = it.name;
+    b.setAttribute("aria-pressed", String(get() === it.id));
+    b.onclick = () => { set(it.id); update(); };
+    el.appendChild(b);
+  });
+}
+
+function avatarSvg(c, fit) {
+  return `<svg viewBox="0 0 100 120" preserveAspectRatio="xMidYMax ${fit}"><rect width="100" height="120" fill="${c.secondary}"/>`
+    + `<circle cx="50" cy="48" r="20" fill="${c.light}" opacity=".85"/><path d="M14 120 C14 84 86 84 86 120 Z" fill="${c.light}" opacity=".85"/></svg>`;
+}
+
+function update() {
+  const pal = S.palette.colors, f = S.fonts.fonts;
+  cardGroup($("palettes"), O.palettes,
+    p => `<div class="name">${p.name}</div><div class="swatches">${["bg","primary","secondary","light","accent"].map(k => `<i style="background:${p.colors[k]}"></i>`).join("")}</div>`,
+    p => p.id === S.palette.id, p => S.palette = p);
+  cardGroup($("fonts"), O.font_pairs,
+    p => `<div class="name">${p.name}</div><div class="fontdemo" style="font-family:'${p.fonts.display}'">ЗАГОЛОВОК</div><div style="font-family:'${p.fonts.hand}';font-size:18px">рукописная подпись</div>`,
+    p => p.id === S.fonts.id, p => S.fonts = p);
+  cardGroup($("layouts"), LAYOUTS, l => `<div class="name">${l.name}</div><div class="sub">${l.sub}</div>`,
+    l => l.id === S.layout, l => S.layout = l.id);
+  seg($("capSize"), SIZES, () => S.captions.size, v => S.captions.size = v);
+  seg($("capMode"), MODES, () => S.captions.mode, v => S.captions.mode = v);
+  seg($("rhythm"), RHYTHMS, () => S.rhythm, v => S.rhythm = v);
+  seg($("tone"), TONES, () => S.tone, v => S.tone = v);
+  $("shareVal").textContent = S.layout === "hidden" ? "—" : S.share + "%";
+  $("share").disabled = S.layout === "hidden";
+
+  // preview (frame is 1080x1920 scaled by 1/3)
+  const fr = $("frame"); fr.style.background = pal.bg;
+  const av = $("avatar"), k = 1 / 3, W = 1080, H = 1920;
+  const box = {full: [0, 0, W, H, 0], bottom: [0, H * .45, W, H * .55, 0], circle: [70 + (830 - 560) / 2, 290, 560, 560, "50%"],
+               card: [70, 250, 830, 700, "36px"], hidden: null}[S.layout];
+  if (box) {
+    av.style.display = "flex";
+    av.style.left = box[0] * k + "px"; av.style.top = box[1] * k + "px";
+    av.style.width = box[2] * k + "px"; av.style.height = box[3] * k + "px";
+    av.style.borderRadius = typeof box[4] === "string" ? box[4] : "0";
+    av.style.border = (S.layout === "circle" || S.layout === "card") ? `3px solid ${pal.light}` : "0";
+    av.style.background = pal.secondary;
+    av.innerHTML = avatarSvg(pal, (S.layout === "full" || S.layout === "bottom") ? "meet" : "slice");
+  } else { av.style.display = "none"; }
+  const hook = $("hook");
+  hook.style.fontFamily = `'${f.display}'`; hook.style.color = pal.light;
+  const below = S.layout === "circle" || S.layout === "card";
+  // with the avatar at the top of the frame the hook lives in scenes, the preview shows only captions
+  hook.style.display = below ? "none" : "block";
+  hook.style.top = "15%";
+  hook.innerHTML = esc(O.hook) + (`<div class="hand" style="font-family:'${f.hand}';color:${pal.accent}">${esc(O.hand || "")}</div>`);
+  const caps = $("caps");
+  caps.style.display = S.captions.enabled ? "block" : "none";
+  caps.style.fontFamily = `'${f.display}'`;
+  caps.style.fontSize = Math.round(S.captions.size * k) + "px";
+  caps.style.color = pal.light;
+  caps.style.webkitTextStroke = `1px ${pal.bg}`;
+  const words = (O.sample_caption || "").split(/\s+/);
+  const shown = S.captions.mode === "word" ? [words[words.length - 1]] : words;
+  caps.innerHTML = shown.map((w, i) => {
+    const txt = S.captions.uppercase ? w.toUpperCase() : w.toLowerCase();
+    const hl = S.captions.highlight && i === shown.length - 1;
+    return `<span style="color:${hl ? pal.accent : pal.light}">${esc(txt)}</span>`;
+  }).join(" ");
+  const tag = $("tag");
+  tag.style.display = S.tag.enabled ? "block" : "none";
+  tag.style.background = pal.primary; tag.style.color = pal.light; tag.style.fontFamily = `'${f.body}'`;
+  tag.style.borderLeft = `4px solid ${pal.accent}`;
+  tag.innerHTML = `<b>${esc(S.tag.name || "Имя автора")}</b>${esc(S.tag.role || "кто вы")}`;
+  $("badge").textContent = [S.intro && "заставка", S.transition && "переходы", S.outro && "концовка"].filter(Boolean).join(" · ") || "без бренд-кита";
+}
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+
+function settings() {
+  return {
+    kp_settings: 1,
+    project: O.project || "",
+    style: {palette_id: S.palette.id, palette: S.palette.colors, fonts_id: S.fonts.id, fonts: S.fonts.fonts},
+    delivery: {avatar_layout: S.layout, avatar_share: S.layout === "hidden" ? 0 : S.share},
+    captions: {...S.captions},
+    kit: {
+      author_tag: {...S.tag},
+      transition: {enabled: S.transition},
+      intro: {enabled: S.intro},
+      outro: {enabled: S.outro, title: S.outroTitle}
+    },
+    brief: {rhythm: S.rhythm, retention: S.retention, tone: S.tone, cta: S.cta.enabled ? (S.cta.text || "да, текст уточнить") : "нет"}
+  };
+}
+
+function bind() {
+  const chk = (id, get, set) => { $(id).checked = get(); $(id).onchange = e => { set(e.target.checked); update(); }; };
+  const txt = (id, get, set) => { $(id).value = get(); $(id).oninput = e => { set(e.target.value); update(); }; };
+  $("share").value = S.share; $("share").oninput = e => { S.share = +e.target.value; update(); };
+  chk("capOn", () => S.captions.enabled, v => S.captions.enabled = v);
+  chk("capUpper", () => S.captions.uppercase, v => S.captions.uppercase = v);
+  chk("capHl", () => S.captions.highlight, v => S.captions.highlight = v);
+  chk("tagOn", () => S.tag.enabled, v => S.tag.enabled = v);
+  txt("tagName", () => S.tag.name, v => S.tag.name = v);
+  txt("tagRole", () => S.tag.role, v => S.tag.role = v);
+  chk("trOn", () => S.transition, v => S.transition = v);
+  chk("introOn", () => S.intro, v => S.intro = v);
+  chk("outroOn", () => S.outro, v => S.outro = v);
+  txt("outroTitle", () => S.outroTitle, v => S.outroTitle = v);
+  chk("retention", () => S.retention, v => S.retention = v);
+  chk("ctaOn", () => S.cta.enabled, v => S.cta.enabled = v);
+  txt("ctaText", () => S.cta.text, v => S.cta.text = v);
+  $("doneBtn").onclick = () => {
+    const json = JSON.stringify(settings(), null, 1);
+    const pre = $("kp-settings");
+    pre.textContent = json; pre.dataset.ready = "1";
+    window.kpSettings = settings();
+    $("result").classList.add("show");
+    document.title = "Настройки роликов — готово";
+  };
+  $("copyBtn").onclick = async () => {
+    const text = $("kp-settings").textContent;
+    try { await navigator.clipboard.writeText(text); $("copyMsg").textContent = "Скопировано"; }
+    catch (e) {
+      const r = document.createRange(); r.selectNodeContents($("kp-settings"));
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      $("copyMsg").textContent = "Текст выделен — нажмите Ctrl+C";
+    }
+  };
+}
+
+function applyCurrent(c) {
+  if (!c) return;
+  if (c.style) {
+    S.palette = O.palettes.find(p => p.id === c.style.palette_id) || S.palette;
+    S.fonts = O.font_pairs.find(p => p.id === c.style.fonts_id) || S.fonts;
+  }
+  if (c.delivery) { S.layout = c.delivery.avatar_layout || S.layout; S.share = c.delivery.avatar_share || S.share; }
+  if (c.captions) Object.assign(S.captions, c.captions);
+  if (c.kit) {
+    if (c.kit.author_tag) Object.assign(S.tag, c.kit.author_tag);
+    if (c.kit.transition) S.transition = !!c.kit.transition.enabled;
+    if (c.kit.intro) S.intro = !!c.kit.intro.enabled;
+    if (c.kit.outro) { S.outro = !!c.kit.outro.enabled; S.outroTitle = c.kit.outro.title || ""; }
+  }
+  if (c.brief) {
+    S.rhythm = c.brief.rhythm || S.rhythm; S.retention = !!c.brief.retention; S.tone = c.brief.tone || S.tone;
+    if (c.brief.cta && c.brief.cta !== "нет") S.cta = {enabled: true, text: c.brief.cta};
+  }
+}
+
+async function init() {
+  try {
+    const r = await fetch("options.json", {cache: "no-store"});
+    if (r.ok) O = Object.assign({}, FALLBACK, await r.json());
+  } catch (e) { /* opened without options.json: defaults */ }
+  S.palette = O.palettes[0]; S.fonts = O.font_pairs[0];
+  applyCurrent(O.current);
+  if (O.project) $("proj").textContent = " · " + O.project;
+  loadFonts(); bind(); update();
+}
+init();
+</script>
+</body>
+</html>

@@ -9,6 +9,7 @@
                          строка «Правила удержания: да|нет»
   preferences.md         память о правках пользователя
   brand.json             визуальная система
+  setup/                 страница настроек (setup_page.py prepare): index.html, options.json; settings.json — последний выбор
   pronunciation.json     словарь произношения брендов: {"HeyGen": "Хэйджен"}
   research.md            разбор конкурентов и референсов (таблица выбросов — competitors.md)
   refs/<slug>/           ролик-образец, rhythm.json, rhythm.md, frames/
