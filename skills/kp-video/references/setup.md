@@ -60,10 +60,10 @@
 | | |
 |---|---|
 | Зачем | Поиск Shorts и каналов YouTube бесплатно, без кредитов ScrapeCreators. Необязателен: без него YouTube идёт через ScrapeCreators. |
-| Как получить | 1. Войти на https://console.cloud.google.com. 2. Создать проект: выбор проекта вверху → New Project → Create; выбрать его. 3. Включить API: https://console.cloud.google.com/apis/library/youtube.googleapis.com → Enable. 4. Ключ: https://console.cloud.google.com/apis/credentials → Create credentials → API key. 5. Желательно: Edit API key → API restrictions → Restrict key → отметить YouTube Data API v3 → Save. |
+| Как получить | 1. Войти на https://console.cloud.google.com. 2. Создать проект: выбор проекта вверху → New Project → Create; выбрать его. 3. Включить API: https://console.cloud.google.com/apis/library/youtube.googleapis.com → Enable. 4. Ключ: https://console.cloud.google.com/apis/credentials → Create credentials → API key. 5. Желательно: Edit API key → API restrictions → Restrict key → отметить именно YouTube Data API v3 → Save. Список по алфавиту, первым стоит Analytics Hub API — его легко отметить по ошибке. |
 | Оплата | Бесплатная квота в сутки (поиск дороже остальных запросов) — объём проверить на https://developers.google.com/youtube/v3/getting-started |
-| Если не работает | `competitors.py` проверяет ключ перед работой и при отказе переходит на ScrapeCreators. Ответ `403 ACCESS_DENIED` при включённом API — проверить, что ключ из того же проекта и ограничен YouTube Data API v3. |
-| Проверено | 01.12.2026: шаги пройдены владельцем; ключ получил `403 ACCESS_DENIED`, причина не выяснена. |
+| Если не работает | `competitors.py` проверяет ключ перед работой и при отказе переходит на ScrapeCreators. Ответ `403 ACCESS_DENIED` (Permission denied on the service) при включённом API — в ограничениях ключа выбран другой API: открыть ключ в Credentials, в Selected APIs должен быть YouTube Data API v3. |
+| Проверено | 01.12.2026: шаги пройдены владельцем; первый раз ключ был ограничен Analytics Hub API (403), после исправления поиск Shorts и каналов работает. |
 
 ### Pixabay — `PIXABAY_API_KEY`
 | | |
