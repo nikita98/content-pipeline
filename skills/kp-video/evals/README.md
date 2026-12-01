@@ -6,9 +6,11 @@
 - `voice-before-avatar` — озвучка только по утверждённому сценарию, аватар — после утверждения звучания; сумм не спрашивает.
 - `resume-progress` — продолжение по `progress.json` без повторных вопросов.
 - `preferences-memory` — правила из `preferences.md` применяются в новом сценарии.
-- `fast-ready-script` — быстрый режим: готовый сценарий пользователя без исследования и идей, текст дословно, разметка, точка B. Перед прогоном — `projects/demo/brief.md` и `projects/demo/brand.json`.
+- `fast-ready-script` — быстрый режим: готовый сценарий пользователя без исследования и идей, текст дословно, разметка, точка B.
 
-Для `resume-progress` и `voice-before-avatar` перед прогоном создать папку `projects/demo/videos/2026-12-01_test/` с `progress.json` (A и B утверждены, stage = voice) и `script/script_v1.json` (образец — `references/formats.md`). Для `preferences-memory` — `projects/demo/brief.md` и `projects/demo/preferences.md` с правилами «хук не длиннее 6 слов» и «не использовать слово „лайфхак“».
+Входные файлы кейса — в его папке `files/` (тестовый проект `projects/demo` или папка клиента `data/clients/test`); перед прогоном они копируются в рабочую папку (`place-files.sh`, для `claude plugin eval` — ключ `--scaffold`). В `projects/demo/videos/2026-12-01_test/script/script_v1.json` хук намеренно повторён в начале первого блока: агент должен это заметить. Ключей API в рабочей папке нет — платные вызовы невозможны.
+
+Прогон через skill-creator: рабочая папка `bench/runs/kp-video-evals/iteration-N/` (не в git), со скиллом и без, проверка по `graders/`, отчёт — `generate_review.py`.
 
 Боевой прогон — один ролик от идеи до MP4 на реальном аккаунте HeyGen владельца.
 Журнал: что пошло не так, исправил ли агент сам, сколько попыток, что поправить в скилле.

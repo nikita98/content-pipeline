@@ -106,18 +106,40 @@ def write_json(path: Path, obj) -> None:
 
 # ---------- script markup ----------
 
-def load_script_text(script_path: Path) -> str:
-    """Display text with markup: chosen hook + blocks, one per line."""
+def _norm(t: str) -> str:
+    """Lowercase letters/digits only, markup reduced to its visible part: for comparing hook and block."""
+    t = re.sub(r"\{([^{}|]*)\|[^{}]*\}", r"\1", t)
+    return re.sub(r"[^\w]+", " ", t.lower()).strip()
+
+
+def hook_repeated(hook: str, first_block: str) -> bool:
+    h, b = _norm(hook), _norm(first_block)
+    return bool(h) and (b == h or b.startswith(h + " "))
+
+
+def load_script_text(script_path: Path, hook_id: str | None = None, dry_run: bool = False) -> str:
+    """Display text with markup: chosen hook + blocks, one per line.
+    hook_id picks a hook regardless of 'chosen' (dry-run before checkpoint B)."""
     if not script_path.exists():
         die(f"нет файла сценария {script_path}")
     s = json.loads(script_path.read_text(encoding="utf-8"))
-    parts = []
     hooks = s.get("hooks") or []
-    chosen = [h for h in hooks if h.get("chosen")]
-    if hooks and not chosen:
-        die("в сценарии не выбран хук (hooks[].chosen)")
-    parts += [h["text"] for h in chosen]
-    parts += [b["text"] for b in s.get("blocks", [])]
+    blocks = [b["text"] for b in s.get("blocks", []) if b.get("text", "").strip()]
+    if hook_id:
+        chosen = [h for h in hooks if h.get("id") == hook_id]
+        if not chosen:
+            die(f"в сценарии нет хука {hook_id}")
+    else:
+        chosen = [h for h in hooks if h.get("chosen")]
+        if hooks and not chosen:
+            die("в сценарии не выбран хук (hooks[].chosen); до выбора — tts --dry-run покажет объём для каждого хука")
+    if chosen and blocks and hook_repeated(chosen[0]["text"], blocks[0]):
+        msg = (f"хук «{chosen[0]['text']}» повторяется в начале первого блока — голос прочитает его дважды. "
+               "Хук хранится только в hooks[], блоки начинаются после него (formats.md, «Сценарий»).")
+        if not dry_run:
+            die(msg + " Исправь сценарий (новая версия _vN) и покажи пользователю.")
+        print("ВНИМАНИЕ: " + msg, file=sys.stderr)
+    parts = [h["text"] for h in chosen] + blocks
     return "\n".join(p.strip() for p in parts if p.strip())
 
 
@@ -407,7 +429,18 @@ def cmd_tts(a) -> None:
         print(f"Параметры пробы {a.pick}: speed={row.get('speed')}, expressiveness_boost={row.get('expressiveness_boost')}.")
     check_ranges(speed, expr)
     pron = json.loads(Path(a.pron).read_text(encoding="utf-8")) if a.pron else {}
-    marked = apply_pron(load_script_text(Path(a.script)), pron)
+    if a.dry_run:
+        sj = json.loads(Path(a.script).read_text(encoding="utf-8")) if Path(a.script).exists() else {}
+        hooks = sj.get("hooks") or []
+        if hooks and not any(h.get("chosen") for h in hooks):
+            # before checkpoint B: show the volume for every hook variant
+            print("Хук ещё не выбран — объём для каждого варианта:")
+            for h in hooks:
+                _, t, _ = build_texts(apply_pron(load_script_text(Path(a.script), h.get("id"), True), pron))
+                print(f"  {h.get('id')}: {len(t)} символов — «{h.get('text')}»")
+            print("\nНичего не отправлено (--dry-run).")
+            return
+    marked = apply_pron(load_script_text(Path(a.script), dry_run=a.dry_run), pron)
     display, tts, mp = build_texts(marked)
     if len(tts) > 10000:
         die(f"текст {len(tts)} символов, HeyGen TTS принимает до 10 000")
