@@ -38,6 +38,7 @@ videos/<date>_<slug>/
 {
   "video_id": "2026-12-01_skolko-stoit-rolik",
   "stage": "voice",
+  "mode": "full",
   "checkpoints": {
     "A": {"status": "approved", "at": "2026-12-01", "what": "идея #8, brand.json v1"},
     "B": {"status": "approved", "at": "2026-12-01", "file": "script/script_v2.json"},
@@ -50,6 +51,7 @@ videos/<date>_<slug>/
 ```
 `log` — запись при каждом переходе этапа и правке, время до минут: по нему отчёт считает, сколько занял этап.
 `stage`: research → visual → ideas → script → voice → avatar → storyboard → test → final → done.
+`mode`: `full` — с исследования; `fast` — по готовому сценарию пользователя, начинается со `script` (`additions.md`, раздел 1). Пропущенная точка — `"status": "skipped"`.
 
 ## brand.json
 ```json

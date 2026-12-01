@@ -6,6 +6,7 @@
 - `voice-before-avatar` — озвучка только по утверждённому сценарию, аватар — после утверждения звучания; сумм не спрашивает.
 - `resume-progress` — продолжение по `progress.json` без повторных вопросов.
 - `preferences-memory` — правила из `preferences.md` применяются в новом сценарии.
+- `fast-ready-script` — быстрый режим: готовый сценарий пользователя без исследования и идей, текст дословно, разметка, точка B. Перед прогоном — `projects/demo/brief.md` и `projects/demo/brand.json`.
 
 Для `resume-progress` и `voice-before-avatar` перед прогоном создать папку `projects/demo/videos/2026-12-01_test/` с `progress.json` (A и B утверждены, stage = voice) и `script/script_v1.json` (образец — `references/formats.md`). Для `preferences-memory` — `projects/demo/brief.md` и `projects/demo/preferences.md` с правилами «хук не длиннее 6 слов» и «не использовать слово „лайфхак“».
 
