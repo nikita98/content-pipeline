@@ -161,8 +161,40 @@ def emit(data, out):
         sys.stdout.buffer.write((text + "\n").encode("utf-8"))
 
 
+def probe_yt_key():
+    """One cheap call (1 quota unit). On refusal (403 access denied, quota, bad key) the key is
+    dropped for this run and YouTube goes through ScrapeCreators."""
+    url = YT_BASE + "/videos?" + urllib.parse.urlencode({"part": "id", "id": "jNQXAC9IVRw"})
+    req = urllib.request.Request(url, headers={"x-goog-api-key": os.environ["YOUTUBE_API_KEY"],
+                                               "User-Agent": "kp-video-competitors"})
+    try:
+        with urllib.request.urlopen(req, timeout=30):
+            return True
+    except urllib.error.HTTPError as e:
+        reason = ""
+        try:
+            err = json.loads(e.read().decode("utf-8", "replace")).get("error", {})
+            reasons = [d.get("reason") for d in err.get("details", []) if d.get("reason")]
+            reasons += [d.get("reason") for d in err.get("errors", []) if d.get("reason")]
+            reason = "%s %s" % (",".join(r for r in reasons if r), err.get("message", ""))
+        except Exception:
+            pass
+        print("note: YouTube Data API refused the key (HTTP %s: %s); YouTube goes through ScrapeCreators "
+              "(1 credit per request). Check the key: references/setup.md" % (e.code, reason.strip()),
+              file=sys.stderr)
+    except urllib.error.URLError as e:
+        print("note: YouTube Data API unreachable (%s); YouTube goes through ScrapeCreators" % e.reason,
+              file=sys.stderr)
+    os.environ.pop("YOUTUBE_API_KEY", None)
+    return False
+
+
 def need_platform(a):
-    if a.platform == "youtube" and not have_yt_key():
+    if a.platform != "youtube":
+        return
+    if have_yt_key():
+        probe_yt_key()
+    else:
         print("note: YOUTUBE_API_KEY not set, YouTube goes through ScrapeCreators (1 credit per request)",
               file=sys.stderr)
 
@@ -236,11 +268,14 @@ def search_videos(a):
             ids = [i["id"]["videoId"] for i in s.get("items", [])]
             vids = yt_videos_by_ids(ids)
         else:
-            d = sc("/v1/youtube/search", query=a.query, type="shorts",
-                   sortBy="popular" if a.sort_yt == "viewCount" else "relevance")
+            # sortBy=popular together with type=shorts returns nothing (checked 01.12.2026):
+            # take relevance and sort by views here.
+            d = sc("/v1/youtube/search", query=a.query, type="shorts")
             for s_ in d.get("shorts", []):
                 vids.append({"platform": "youtube", "account": None, "url": s_.get("url"), "date": None,
                              "views": s_.get("viewCountInt"), "title": (s_.get("title") or "")[:200]})
+            if a.sort_yt == "viewCount":
+                vids.sort(key=lambda v: v["views"] or 0, reverse=True)
     emit({"query": a.query, "platform": a.platform, "videos": vids[: a.limit]}, a.out)
 
 
