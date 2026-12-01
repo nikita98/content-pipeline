@@ -110,6 +110,13 @@
       <div class="row"><span>Обращение:</span><span class="seg" id="tone"></span></div>
       <div class="row"><label><input type="checkbox" id="ctaOn"> Призыв в конце</label><input type="text" id="ctaText" placeholder="Например: «Пиши слово ПЛАН в директ»"></div>
     </section>
+    <section>
+      <h2>Монтаж</h2>
+      <div class="row"><label><input type="checkbox" id="rmSkills"> Подключить скиллы Remotion (remotion-dev/skills)</label></div>
+      <p class="hint">Официальные подсказки Remotion для агента.<br>
+        <b>Плюсы:</b> агенту проще делать нестандартные сцены моушн-дизайна, меньше ошибок в коде Remotion; бесплатно.<br>
+        <b>Минусы:</b> ставится отдельно (<code>npx remotion skills add</code>); лицензия у репозитория не указана; больше текста в работе агента — дольше и дороже; при расхождении главным остаётся наш шаблон.</p>
+    </section>
   </div>
   <div class="preview-col">
     <div class="frame" id="frame">
@@ -165,7 +172,7 @@ const S = {
   palette: null, fonts: null, layout: "full", share: 30,
   captions: {enabled: true, size: 84, mode: "phrase", uppercase: true, highlight: true},
   tag: {enabled: false, name: "", role: ""}, transition: true, intro: false, outro: false, outroTitle: "",
-  rhythm: "обычный", retention: false, tone: "ты", cta: {enabled: false, text: ""}
+  rhythm: "обычный", retention: false, tone: "ты", cta: {enabled: false, text: ""}, remotionSkills: false
 };
 const $ = (id) => document.getElementById(id);
 
@@ -277,7 +284,7 @@ function settings() {
       intro: {enabled: S.intro},
       outro: {enabled: S.outro, title: S.outroTitle}
     },
-    brief: {rhythm: S.rhythm, retention: S.retention, tone: S.tone, cta: S.cta.enabled ? (S.cta.text || "да, текст уточнить") : "нет"}
+    brief: {rhythm: S.rhythm, retention: S.retention, tone: S.tone, cta: S.cta.enabled ? (S.cta.text || "да, текст уточнить") : "нет", remotion_skills: S.remotionSkills}
   };
 }
 
@@ -298,6 +305,7 @@ function bind() {
   chk("retention", () => S.retention, v => S.retention = v);
   chk("ctaOn", () => S.cta.enabled, v => S.cta.enabled = v);
   txt("ctaText", () => S.cta.text, v => S.cta.text = v);
+  chk("rmSkills", () => S.remotionSkills, v => S.remotionSkills = v);
   $("doneBtn").onclick = () => {
     const json = JSON.stringify(settings(), null, 1);
     const pre = $("kp-settings");
@@ -334,6 +342,7 @@ function applyCurrent(c) {
   if (c.brief) {
     S.rhythm = c.brief.rhythm || S.rhythm; S.retention = !!c.brief.retention; S.tone = c.brief.tone || S.tone;
     if (c.brief.cta && c.brief.cta !== "нет") S.cta = {enabled: true, text: c.brief.cta};
+    S.remotionSkills = !!c.brief.remotion_skills;
   }
 }
 
