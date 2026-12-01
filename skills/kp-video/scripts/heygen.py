@@ -48,7 +48,7 @@ def die(msg: str) -> None:
 def key() -> str:
     k = os.environ.get("HEYGEN_API_KEY", "").strip()
     if not k:
-        die("не задан HEYGEN_API_KEY (ключ: app.heygen.com → Settings → API, https://developers.heygen.com/docs/api-key)")
+        die("не задан HEYGEN_API_KEY (ключ: https://platform.heygen.com/api-keys, подробно — references/setup.md)")
     return k
 
 
@@ -229,7 +229,7 @@ def cmd_check(a) -> None:
         print(f"  {'OK ' if p else 'НЕТ'} {name}" + (f"  {p}" if p else ""))
         ok &= bool(p)
     if not os.environ.get("HEYGEN_API_KEY", "").strip():
-        print("  НЕТ HEYGEN_API_KEY: ключ создаётся в app.heygen.com → Settings → API (https://developers.heygen.com/docs/api-key); задать переменную окружения "
+        print("  НЕТ HEYGEN_API_KEY: ключ создаётся на https://platform.heygen.com/api-keys (подробно — references/setup.md); задать переменную окружения "
               "(PowerShell: $env:HEYGEN_API_KEY = '<ключ>'; постоянно: setx HEYGEN_API_KEY <ключ>). "
               "Без ключа работают --dry-run и segments.")
         ok = False
