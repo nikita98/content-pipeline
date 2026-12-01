@@ -2,7 +2,10 @@
 // Two-pass loudness normalization of a rendered video (ffmpeg loudnorm, EBU R128).
 // Video is copied without re-encoding, audio -> AAC 48 kHz.
 //
-//   node scripts/loudnorm.mjs <input.mp4> <output.mp4> [--i -14] [--tp -1] [--lra 11] [--bitrate 192k]
+//   node scripts/loudnorm.mjs <input.mp4> <output.mp4> [--i -14] [--tp -1] [--lra 11] [--bitrate 192k] [--audio <file>]
+//
+// --audio <file>: take the sound from this file instead of <input> (video still comes from <input>);
+// used by remix.mjs to put a new mix onto an already rendered picture.
 //
 // Paths may contain spaces and non-latin characters (arguments are passed without a shell).
 // Prints the measurement, the normalization type and the result of a check pass.
@@ -15,15 +18,15 @@ const die = (msg) => {
   process.exit(1);
 };
 
-const opts = {i: '-14', tp: '-1', lra: '11', bitrate: '192k'};
+const opts = {i: '-14', tp: '-1', lra: '11', bitrate: '192k', audio: null};
 const positional = [];
 const argv = process.argv.slice(2);
 for (let k = 0; k < argv.length; k++) {
   const a = argv[k];
-  const m = a.match(/^--(i|tp|lra|bitrate)(?:=(.*))?$/);
+  const m = a.match(/^--(i|tp|lra|bitrate|audio)(?:=(.*))?$/);
   if (m) opts[m[1]] = m[2] ?? argv[++k];
   else if (a === '-h' || a === '--help') {
-    console.log('Usage: node scripts/loudnorm.mjs <input.mp4> <output.mp4> [--i -14] [--tp -1] [--lra 11] [--bitrate 192k]');
+    console.log('Usage: node scripts/loudnorm.mjs <input.mp4> <output.mp4> [--i -14] [--tp -1] [--lra 11] [--bitrate 192k] [--audio <file>]');
     process.exit(0);
   } else positional.push(a);
 }
@@ -31,6 +34,8 @@ if (positional.length !== 2) die('need <input> and <output>; see --help');
 const [input, output] = positional.map((p) => path.resolve(p));
 if (!fs.existsSync(input)) die(`not found: ${input}`);
 if (input === output) die('output must differ from input');
+const audioSrc = opts.audio ? path.resolve(opts.audio) : input;
+if (!fs.existsSync(audioSrc)) die(`not found: ${audioSrc}`);
 
 const ffmpeg = (args) => {
   const r = spawnSync('ffmpeg', ['-hide_banner', '-nostats', ...args], {
@@ -53,7 +58,7 @@ const lastJson = (text) => {
 const target = `I=${opts.i}:TP=${opts.tp}:LRA=${opts.lra}`;
 
 // Pass 1: measure.
-const m = lastJson(ffmpeg(['-i', input, '-vn', '-af', `loudnorm=${target}:print_format=json`, '-f', 'null', '-']));
+const m = lastJson(ffmpeg(['-i', audioSrc, '-vn', '-af', `loudnorm=${target}:print_format=json`, '-f', 'null', '-']));
 console.log(`Input:  I ${m.input_i} LUFS, TP ${m.input_tp} dBTP, LRA ${m.input_lra} LU`);
 
 // Pass 2: apply with measured values.
@@ -64,7 +69,7 @@ fs.mkdirSync(path.dirname(output), {recursive: true});
 const p2 = lastJson(
   ffmpeg([
     '-y', '-i', input,
-    '-map', '0:v?', '-map', '0:a',
+    ...(opts.audio ? ['-i', audioSrc, '-map', '0:v', '-map', '1:a'] : ['-map', '0:v?', '-map', '0:a']),
     '-c:v', 'copy',
     '-af', filter,
     '-ar', '48000',

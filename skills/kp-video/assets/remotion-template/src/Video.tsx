@@ -57,7 +57,7 @@ const TransitionsLayer: React.FC = () => {
   );
 };
 
-const Timeline: React.FC<{showSafeZone: boolean}> = ({showSafeZone}) => {
+const Timeline: React.FC<{showSafeZone: boolean; audioOnly: boolean}> = ({showSafeZone, audioOnly}) => {
   const {data, c, f} = useVideo();
   const {durationInFrames} = useVideoConfig();
   const voiceFrames = durationInFrames - data.introFrames - data.outroFrames;
@@ -65,16 +65,20 @@ const Timeline: React.FC<{showSafeZone: boolean}> = ({showSafeZone}) => {
   return (
     <AbsoluteFill style={{background: c('bg')}}>
       <Sequence name="voice" from={data.introFrames} durationInFrames={voiceFrames}>
-        <ScenesLayer part="Back" />
-        <AvatarLayer />
-        <ScenesLayer part="Front" />
+        {audioOnly ? null : (
+          <>
+            <ScenesLayer part="Back" />
+            <AvatarLayer />
+            <ScenesLayer part="Front" />
+          </>
+        )}
         <TransitionsLayer />
-        {tag.enabled ? (
+        {tag.enabled && !audioOnly ? (
           <Sequence name="author tag" from={f(tag.from ?? 0.5)} durationInFrames={Math.max(1, f(tag.duration ?? 3.5))}>
             <AuthorTag durationInFrames={Math.max(1, f(tag.duration ?? 3.5))} />
           </Sequence>
         ) : null}
-        <CaptionsLayer />
+        {audioOnly ? null : <CaptionsLayer />}
         <VoiceTrack />
         <SfxTracks />
       </Sequence>
@@ -98,13 +102,13 @@ const Timeline: React.FC<{showSafeZone: boolean}> = ({showSafeZone}) => {
 export const useShowSafeZone = (prop: boolean | undefined): boolean =>
   prop ?? getRemotionEnvironment().isStudio;
 
-export const VideoComposition: React.FC<VideoProps> = ({data, showSafeZone}) => {
+export const VideoComposition: React.FC<VideoProps> = ({data, showSafeZone, audioOnly}) => {
   const fonts = useBrandFonts(data?.brand);
   const show = useShowSafeZone(showSafeZone);
   if (!data) return null;
   return (
     <VideoProvider data={data} fonts={fonts}>
-      <Timeline showSafeZone={show} />
+      <Timeline showSafeZone={show && !audioOnly} audioOnly={audioOnly === true} />
     </VideoProvider>
   );
 };

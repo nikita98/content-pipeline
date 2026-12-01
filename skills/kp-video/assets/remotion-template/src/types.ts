@@ -207,5 +207,7 @@ export type VideoData = {
 export type VideoProps = {
   videoId: string;
   showSafeZone?: boolean;
+  // Sound-only pass (scripts/remix.mjs): scenes, avatar and captions are not mounted.
+  audioOnly?: boolean;
   data?: VideoData;
 };

@@ -75,12 +75,19 @@ npm run render       -- <comp_id> ../videos/<video_id>/out/render_v1.mp4  # по
 npm run render:draft -- <comp_id> ../videos/<video_id>/out/draft_v1.mp4   # черновик 540x960
 npm run cover        -- <comp_id>-cover ../videos/<video_id>/out/cover_v1.png
 npm run loudnorm     -- ../videos/<video_id>/out/render_v1.mp4 ../videos/<video_id>/out/final_v1.mp4
+npm run remix        -- <comp_id> ../videos/<video_id>/out/final_v1.mp4 ../videos/<video_id>/out/final_v2.mp4   # только звук
+npm run patch        -- <comp_id> ../videos/<video_id>/out/final_v1.mp4 ../videos/<video_id>/out/final_v2.mp4 --scene s08
 npm run typecheck
 ```
 - Studio: пользователь смотрит ролик, называет правки по секундам (таймлайн внизу, текущее время — слева над ним). После правки файлов ролика — `npm run sync`, studio подхватывает изменения кода и `videos.json` сам; данные из `public/` — после обновления страницы (проверить).
 - Сетка safe zone (слева 70, справа 180, сверху 250, снизу 670 px) видна в studio и не попадает в рендер. Выключить в studio — справа Props → JSON → `{"videoId": "<video_id>", "showSafeZone": false}`; предупреждение «Can't save default props» — норма. Кадр с сеткой из рендера: `npx remotion still <comp_id> out/grid.png --frame=60 --props=props/safezone.json`.
 - Параллельность рендера — `--concurrency=N` после `--` (N = число потоков процессора; по умолчанию половина). Время и рекомендации — `references/montage.md` скилла, «Рендер»: на i5-4430 (4 потока) ролик 46 с — тест 10 с ~35 с, полный ~2 мин, черновик ~1,3 мин.
-- `loudnorm` — два прохода ffmpeg loudnorm (−14 LUFS, −1 dBTP, LRA 11), видео копируется без перекодирования, звук AAC 192k 48 кГц; третий проход проверяет результат. Ключи `--i`, `--tp`, `--lra`, `--bitrate`.
+- `loudnorm` — два прохода ffmpeg loudnorm (−14 LUFS, −1 dBTP, LRA 11), видео копируется без перекодирования, звук AAC 192k 48 кГц; третий проход проверяет результат. Ключи `--i`, `--tp`, `--lra`, `--bitrate`, `--audio <файл>` (звук из другого файла, видео из первого).
+
+### Правки без полного рендера
+- `remix` — только звук: музыка, эффекты, громкости из `storyboard.json` и звуки бренд-кита. Remotion рендерит одну звуковую дорожку с `--props={"audioOnly":true}` (сцены, аватар и субтитры не монтируются), `loudnorm --audio` кладёт её на готовую картинку без перекодирования видео. Ролик 52 с — 26 с вместо ~3 мин. Длительность ролика должна совпасть, иначе ошибка.
+- `patch` — одна сцена или отрезок: `--scene s08` (несколько — `--scene s07,s08`) или `--from 28.7 --to 34.9` (секунды как в `storyboard.json`, интро бренда учитывается само). Перерисовываются кадры между ближайшими ключевыми кадрами вокруг отрезка (+15 кадров запаса, `--margin`), остальное видео и звук копируются; проверяются число кадров и декодирование. `--crf` должен совпадать с базовым рендером (по умолчанию 18). Сцена 6 с в ролике 52 с — около 1 мин. Ключевые кадры — не реже раза в 2 с (`setGopSize(60)` в `remotion.config.ts`); в рендерах до этой настройки отрезок шире.
+- Когда нужен полный рендер: сдвинулись тайминги сцен или слов, изменились субтитры по всему ролику, бренд-кит (шрифты, цвета), длительность. Правка картинки и звука сразу — `patch`, потом `remix`.
 
 ## Файлы
 ```
@@ -89,6 +96,9 @@ videos.json                реестр роликов
 props/safezone.json        {"showSafeZone": true} для --props
 scripts/sync-video.mjs     данные ролика -> public/, meta.json, videos.json
 scripts/loudnorm.mjs       нормализация громкости в два прохода
+scripts/remix.mjs          пересборка только звука на готовой картинке
+scripts/patch.mjs          перерендер сцены и вклейка в готовый ролик
+scripts/util.mjs           общие функции скриптов (ffmpeg, ffprobe, Remotion)
 src/Root.tsx               композиции по реестру
 src/Video.tsx              слои ролика
 src/Cover.tsx              обложка
