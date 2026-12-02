@@ -1,0 +1,64 @@
+{
+ "source": "voice.wav",
+ "tts": "heygen-voice-1",
+ "voice_id": "demo",
+ "duration": 6.2,
+ "speed": 1.0,
+ "expressiveness_boost": 1.0,
+ "words": [
+  {
+   "i": 0,
+   "text": "Три",
+   "start": 0.1,
+   "end": 0.55
+  },
+  {
+   "i": 1,
+   "text": "ошибки",
+   "start": 0.65,
+   "end": 1.1
+  },
+  {
+   "i": 2,
+   "text": "в",
+   "start": 1.2,
+   "end": 1.65
+  },
+  {
+   "i": 3,
+   "text": "сторис,",
+   "start": 1.75,
+   "end": 2.2
+  },
+  {
+   "i": 4,
+   "text": "из-за",
+   "start": 2.3,
+   "end": 2.75
+  },
+  {
+   "i": 5,
+   "text": "которых",
+   "start": 2.85,
+   "end": 3.3
+  },
+  {
+   "i": 6,
+   "text": "вас",
+   "start": 3.4,
+   "end": 3.85
+  },
+  {
+   "i": 7,
+   "text": "не",
+   "start": 3.95,
+   "end": 4.4
+  },
+  {
+   "i": 8,
+   "text": "смотрят.",
+   "start": 4.5,
+   "end": 4.95
+  }
+ ]
+}

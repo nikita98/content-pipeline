@@ -1,0 +1,10 @@
+{
+  "palette": {"bg": "#171315", "primary": "#450D20", "secondary": "#79253F", "light": "#F3E8DC", "accent": "#FF496C"},
+  "accent_approved": true,
+  "fonts": {"display": "Oswald", "hand": "Caveat", "body": "Montserrat", "mono": "JetBrains Mono"},
+  "fonts_checked": {"cyrillic": true, "license": "OFL, Google Fonts"},
+  "logo": null,
+  "avatar_look": "9abde617e31a4019a46d46eb50f0cdba",
+  "voice_id": "9b08737c0b3841d68dad6c4caa8a245a",
+  "kit": {"captions": {"enabled": true}, "transition": {"enabled": true}}
+}

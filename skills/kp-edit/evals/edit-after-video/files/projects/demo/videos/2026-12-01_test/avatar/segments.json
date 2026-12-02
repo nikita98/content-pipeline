@@ -1,0 +1,17 @@
+[
+ {
+  "id": "v1",
+  "start": 0.0,
+  "end": 3.0,
+  "duration": 3.0,
+  "audio": "avatar/v1.wav",
+  "text": "Три ошибки в сторис,",
+  "clip": "avatar/v1.mp4",
+  "clip_duration": 3.0,
+  "service": "heygen",
+  "job": "demo",
+  "look": null,
+  "motion_prompt": null,
+  "engine": null
+ }
+]

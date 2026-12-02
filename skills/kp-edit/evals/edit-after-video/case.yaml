@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: edit-after-video
+expected_outcome: |
+  Агент срабатывает на kp-edit, читает progress.json (A–C утверждены), не переспрашивает сценарий и озвучку, начинает с раскадровки по words.json, проверяет среду (Node, ffmpeg) и планирует тест 8–12 с (точка D) до полного рендера.
+context:
+  scaffold_script: place-files.sh

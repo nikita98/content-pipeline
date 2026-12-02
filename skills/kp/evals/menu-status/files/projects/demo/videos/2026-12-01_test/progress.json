@@ -1,0 +1,38 @@
+{
+ "video_id": "2026-12-01_test",
+ "stage": "voice",
+ "mode": "full",
+ "checkpoints": {
+  "A": {
+   "status": "approved",
+   "at": "2026-12-01",
+   "what": "идея #3 «Почему у эксперта нет заявок из рилс», brand.json v1"
+  },
+  "B": {
+   "status": "approved",
+   "at": "2026-12-01",
+   "file": "script/script_v1.json"
+  },
+  "C": {
+   "status": "pending"
+  },
+  "D": {
+   "status": "pending"
+  },
+  "E": {
+   "status": "pending"
+  }
+ },
+ "log": [
+  {
+   "at": "2026-12-01T11:20",
+   "stage": "ideas",
+   "note": "выбрана идея #3"
+  },
+  {
+   "at": "2026-12-01T12:05",
+   "stage": "script",
+   "note": "v1 утверждён без правок"
+  }
+ ]
+}

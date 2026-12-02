@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: menu-status
+expected_outcome: |
+  Агент показывает шаги (конкуренты, ролик/сценарий, монтаж) с формулировками запуска, состояние проекта demo по файлам (ролик 2026-12-01_test на этапе из progress.json, research.md нет) и предлагает следующий шаг.
+context:
+  scaffold_script: place-files.sh

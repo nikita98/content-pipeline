@@ -3,7 +3,7 @@
 Файл для любого ИИ-агента (Claude Code, Codex, OpenCode, Kimi Code и др.). Claude Code читает его через `CLAUDE.md`. Это главная точка входа: карта репозитория, команды и правила.
 
 ## Проект
-Набор скиллов SKILL.md для контента эксперта на русском. Сейчас (решение 41) — только короткие вертикальные ролики для Reels, YouTube Shorts и TikTok: скилл `kp-video`, путь — клон голоса и аватар HeyGen → моушн-дизайн и монтаж в Remotion. Только скиллы для ИИ-агента на компьютере пользователя: сервер и Telegram-приложение не делаем. Остальные шаги (тексты, карусели, публикация, аналитика, воронка) отложены. ВК не делаем. Сначала один эксперт (заказчик), потом тираж.
+Набор скиллов SKILL.md для контента эксперта на русском. Сейчас (решения 41, 50) — только короткие вертикальные ролики для Reels, YouTube Shorts и TikTok: скиллы `kp` (меню), `kp-competitors` (конкуренты), `kp-video` (идеи, сценарий, клон голоса и аватар HeyGen), `kp-edit` (моушн-дизайн и монтаж в Remotion); каждый шаг запускается отдельно. Установка пользователю — `npx skills add nikita98/content-pipeline -g`. Только скиллы для ИИ-агента на компьютере пользователя: сервер и Telegram-приложение не делаем. Остальные шаги (тексты, карусели, публикация, аналитика, воронка) отложены. ВК не делаем. Сначала один эксперт (заказчик), потом тираж.
 
 ## С чего начать
 1. `docs/status.md` — где мы, что дальше, открытые вопросы. Обновлять после заметного шага.
@@ -21,14 +21,17 @@ site/data/*.json         ЕДИНСТВЕННЫЙ источник данных 
                          правила, решения, этапы, стек, библиотека, тесты стенда и их результаты
 analysis/                разборы готовых конвейеров, сводка — 00-svodka.md
 research/                ресёрч рынка и инструментов, сводка — 00-svodka.md
-skills/kp-*/             исходники наших скиллов: kp-video — короткие ролики (SKILL.md — эталон,
-                         наши добавки — references/additions.md, форматы — references/formats.md,
-                         шаблон Remotion — assets/remotion-template/); kp-bench — стенд этапа 3
+skills/kp*/              исходники наших скиллов: kp — меню шагов; kp-competitors — конкуренты;
+                         kp-video — идеи, сценарий, озвучка, аватар; kp-edit — монтаж (шаблон Remotion —
+                         assets/remotion-template/); kp-bench — стенд этапа 3 (служебный, metadata.internal)
+skills/_shared/          общие файлы скиллов (project.md, formats.md, setup.md, страница настроек) —
+                         исходник; копии в скиллах делает tools/sync_shared.py
 bench/                   результаты (results/) и среды (env/) тестировщиков; runs/, tools/ — не в git
 app/                     локальный интерфейс в браузере — пока не поддерживается, не править
 installer/               Windows-установщик (Inno Setup) — пока не поддерживается, не править
 .github/workflows/       CI: сборка установщика (ветка installer, теги v*, ручной запуск)
-tools/install_skills.py  копирует skills/ в .claude/skills/ и .agents/skills/ (обе папки не в git)
+tools/install_skills.py  копирует skills/ в .claude/skills/ и .agents/skills/ (не в git); --global — в папки пользователя
+tools/sync_shared.py     копирует skills/_shared/ в скиллы; --check — проверка
 start*.bat, start*.command  запуск интерфейса (Windows / macOS) — пока не поддерживается
 ```
 Нумерация файлов в `analysis/` и `research/` — порядок появления; пропуск номера (`research/06`) не ошибка.
@@ -40,7 +43,9 @@ start*.bat, start*.command  запуск интерфейса (Windows / macOS) 
 - Страница плана локально: `python -m http.server 8000 --directory site` → http://localhost:8000 (через file:// не работает, данные грузятся fetch).
 - Интерфейс: `python app/server.py [--section bench] [--no-browser] [--port 8765]`.
 - Проверка интерфейса: `python -m py_compile app/server.py app/core/*.py app/modules/*.py app/setup/*.py`.
-- Скиллы в папки агентов: `python tools/install_skills.py [kp-bench]`.
+- Общие файлы скиллов в скиллы: `python tools/sync_shared.py` (после правки `skills/_shared/`; `--check` — проверить).
+- Скиллы в папки агентов: `python tools/install_skills.py [kp-bench]`; для всех проектов — `--global`.
+- Как ставит пользователь: `npx skills add nikita98/content-pipeline -g` (Node 22.20+); список без установки — `npx skills add nikita98/content-pipeline --list`.
 - Свод результатов стенда: `python skills/kp-bench/scripts/summary.py` (пишет `site/data/bench_results.json`).
 - Установщик: `python installer/build.py --version <x.y.z> [--no-compile] [--no-fetch]` (подробно — `installer/README.md`).
 
@@ -60,8 +65,8 @@ start*.bat, start*.command  запуск интерфейса (Windows / macOS) 
 - Новый файл в `site/data/` — добавить строку в таблицу `docs/plan.md`.
 
 ## Скиллы
-- Имена шагов `kp-<шаг>`: kp-orchestrator, kp-onboarding, kp-competitors, kp-research, kp-ideas, kp-plan, kp-copy, kp-carousel, kp-script, kp-storyboard, kp-generate, kp-clips, kp-edit, kp-qa, kp-publish, kp-analytics, kp-leadmagnet, kp-funnel. Шаги 7–9, 11, 12 для коротких роликов делает один скилл kp-video (решение 43). Служебный, не шаг конвейера: kp-bench (стенд этапа 3).
-- Исходник: `skills/<имя>/SKILL.md` + `scripts/`, `references/`, `assets/`, `evals/`. Правим только `skills/`; копии в `.agents/skills/` (Codex, Kimi Code, OpenCode) и `.claude/skills/` (Claude Code) делает `tools/install_skills.py`, руками их не править.
+- Имена шагов `kp-<шаг>`: kp-orchestrator, kp-onboarding, kp-competitors, kp-research, kp-ideas, kp-plan, kp-copy, kp-carousel, kp-script, kp-storyboard, kp-generate, kp-clips, kp-edit, kp-qa, kp-publish, kp-analytics, kp-leadmagnet, kp-funnel. Для коротких роликов (решение 50): меню — `kp`, шаг 1 — `kp-competitors`, шаги 7 и 9 — `kp-video`, шаги 8, 11, 12 — `kp-edit`. Служебный, не шаг конвейера: kp-bench (стенд этапа 3, `metadata.internal: true` — обычной установкой не ставится).
+- Исходник: `skills/<имя>/SKILL.md` + `scripts/`, `references/`, `assets/`, `evals/`. Общие для шагов файлы правим в `skills/_shared/` и раскладываем `tools/sync_shared.py`; копии в скиллах руками не править. Скилл должен работать отдельной папкой: ссылки только на свои файлы, на соседний скилл — по имени. Правим только `skills/`; копии в `.agents/skills/` (Codex, Kimi Code, OpenCode) и `.claude/skills/` (Claude Code) делает `tools/install_skills.py`, руками их не править.
 - Frontmatter: только `name`, `description`, `license`, `compatibility`, `metadata`. В `description` — когда срабатывать, русские формулировки запросов.
 - Не называть инструменты конкретного агента (Task, TodoWrite и т.п.). Прогресс — в файле в папке клиента.
 - Вход и выход шага — файлы в папке клиента; формат фиксируется до написания скилла.

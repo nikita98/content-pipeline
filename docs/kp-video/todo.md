@@ -3,7 +3,7 @@
 Собрано 30.11.2026, правки внесены 01.12.2026.
 
 ## Где мы
-- Скилл: `skills/kp-video/` v2 — `SKILL.md`, `references/` (formats, heygen, montage, qa), `scripts/heygen.py`, `scripts/qa.py`, `evals/`.
+- Скиллы (решение 50, 02.12.2026): `skills/kp-video/` v4 — идеи, сценарий, озвучка, аватар (`references/` heygen, additions; `scripts/heygen.py`); `skills/kp-edit/` — монтаж (montage, qa, stock; `scripts/qa.py`, `stock.py`; шаблон Remotion); `skills/kp-competitors/` — конкуренты (`competitors.py`, `rhythm.py`); `skills/kp/` — меню; общие файлы — `skills/_shared/`.
 - Эталон владельца: `docs/kp-video/etalon-REELS_MOTION_STUDIO_V1.md` (оригинал — его скилл REELS_MOTION_STUDIO_V1).
 - Решение 41 (`site/data/decisions.json`): эталон — основа; путь HeyGen (клон голоса одним вызовом TTS → аватар по готовому аудио) → моушн-дизайн в Remotion; своя запись эксперта убрана; только скилл для ИИ-агента на ПК пользователя, без сервера и Telegram.
 - Факты HeyGen API v3 — `skills/kp-video/references/heygen.md` (TTS возвращает `original_characters` и `original_words`; аватар по `audio_asset_id`; WebM с прозрачным фоном у аватаров с matting).
@@ -34,7 +34,7 @@
 - Шаблон Remotion: macOS, проект в папке с кириллицей, реальные тяжёлые сцены, звук на слух.
 
 ## Решено 30.11.2026
-- kp-video на шаги не делим — один скилл.
+- ~~kp-video на шаги не делим — один скилл.~~ Отменено решением 50: шаги — kp-competitors, kp-video, kp-edit, меню kp.
 
 ## Обсудить позже
 - **Уборка репозитория:** закоммитить `bench/results/kp-competitors/` и `bench/env/nikita.json`; убрать ли в `archive/` стенд (`skills/kp-bench/`, `bench/`, `site/bench.html`, `site/data/bench*.json`) и `analysis/`, `research/`.

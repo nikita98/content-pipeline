@@ -1,0 +1,35 @@
+{
+ "video_id": "2026-12-01_test",
+ "stage": "storyboard",
+ "mode": "full",
+ "checkpoints": {
+  "A": {
+   "status": "approved",
+   "at": "2026-12-01",
+   "what": "идея #1, brand.json v1"
+  },
+  "B": {
+   "status": "approved",
+   "at": "2026-12-01",
+   "file": "script/script_v1.json"
+  },
+  "C": {
+   "status": "approved",
+   "at": "2026-12-01",
+   "file": "audio/voice.wav"
+  },
+  "D": {
+   "status": "pending"
+  },
+  "E": {
+   "status": "pending"
+  }
+ },
+ "log": [
+  {
+   "at": "2026-12-01T15:10",
+   "stage": "avatar",
+   "note": "клипы v1, v2 готовы"
+  }
+ ]
+}

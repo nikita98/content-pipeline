@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: topic-short
+expected_outcome: |
+  Агент выбирает короткий режим по теме: без списка конкурентов и остановки на нём, search-videos по теме на 1–2 площадках, 3–5 роликов, итог — раздел «Тема» в research.md; объём кредитов называет до запуска.
+context:
+  scaffold_script: place-files.sh

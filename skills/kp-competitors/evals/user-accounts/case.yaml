@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: user-accounts
+expected_outcome: |
+  Агент добавляет аккаунты пользователя в competitors.json как утверждённые (source: пользователь), не просит их утвердить повторно, называет объём кредитов перед account-videos и без ключа не выдумывает просмотры.
+context:
+  scaffold_script: place-files.sh

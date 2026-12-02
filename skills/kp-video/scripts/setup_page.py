@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Settings page for a kp-video project: style, avatar layout, captions, brand kit, rhythm, tone.
+"""Settings page for a kp project: style, avatar layout, captions, brand kit, rhythm, tone.
 
   prepare  copy assets/setup-page/index.html to <project>/setup/ and write options.json
            (palettes and font pairs, the hook for the preview, current choice from brand.json/brief.md)

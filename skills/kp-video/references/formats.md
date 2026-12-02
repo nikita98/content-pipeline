@@ -1,5 +1,7 @@
 # Файлы проекта и ролика
 
+Общий файл всех скиллов `kp-*` (исходник — `skills/_shared/references/`, копии делает `tools/sync_shared.py`). Какой скилл пишет какой файл — `project.md`, «Шаги и скиллы».
+
 Имена папок и файлов — латиницей без пробелов (их читают ffmpeg, Remotion и скрипты). Тексты — UTF-8. Время — секунды с тремя знаками от начала `voice.wav`. Версии не перезаписываются: `_v1`, `_v2`.
 
 ## Папка проекта
@@ -11,10 +13,11 @@
   brand.json             визуальная система
   setup/                 страница настроек (setup_page.py prepare): index.html, options.json; settings.json — последний выбор
   pronunciation.json     словарь произношения брендов: {"HeyGen": "Хэйджен"}
-  research.md            разбор конкурентов и референсов (таблица выбросов — competitors.md)
-  refs/<slug>/           ролик-образец, rhythm.json, rhythm.md, frames/
+  competitors.json       утверждённый список конкурентов (kp-competitors)
+  research.md            разбор конкурентов и референсов (kp-competitors; таблица выбросов — его competitors.md)
+  refs/<slug>/           ролик-образец, rhythm.json, rhythm.md, frames/ (kp-competitors)
   ideas.json             банк идей с отзывами пользователя
-  remotion/              один проект Remotion на все ролики (копия assets/remotion-template):
+  remotion/              один проект Remotion на все ролики (копия assets/remotion-template из kp-edit):
                          videos.json — реестр роликов, public/<video_id>/ — данные ролика (кладёт npm run sync)
   videos/<YYYY-MM-DD>_<slug>/
 ```
@@ -52,7 +55,7 @@ videos/<date>_<slug>/
 ```
 `log` — запись при каждом переходе этапа и правке, время до минут: по нему отчёт считает, сколько занял этап.
 `stage`: research → visual → ideas → script → voice → avatar → storyboard → test → final → done.
-`mode`: `full` — с исследования; `topic` — тема задана пользователем, без банка идей; `fast` — по готовому сценарию пользователя, начинается со `script` (`additions.md`, раздел 1). Пропущенная точка — `"status": "skipped"`.
+`mode`: `full` — с исследования; `topic` — тема задана пользователем, без банка идей; `fast` — по готовому сценарию пользователя, начинается со `script` (`additions.md` скилла kp-video, раздел 1); `edit` — монтаж запущен отдельно по материалам пользователя (`kp-edit`), начинается со `storyboard`. Пропущенная точка — `"status": "skipped"`.
 
 ## brand.json
 ```json
@@ -76,6 +79,15 @@ videos/<date>_<slug>/
 }
 ```
 `kit` — бренд-кит серии; все поля необязательные, выше — значения по умолчанию. Цвета — роль из `palette` или HEX; пути `logo` и `sfx` — от папки `brand.json`. Переопределение для одного ролика — `kit` в записи ролика в `remotion/videos.json`.
+
+## competitors.json
+```json
+{"niche": "…", "queries": ["нейросети для контента"], "updated": "2026-12-02",
+ "accounts": [{"platform": "instagram|tiktok|youtube", "handle": "oireels", "url": "https://…",
+   "followers": 120000, "lang": "ru", "why": "та же аудитория, ролики про …",
+   "source": "search-accounts|search-videos|пользователь", "status": "proposed|approved|rejected"}]}
+```
+`status: approved` — аккаунт утвердил пользователь; по ним `account-videos` и таблица выбросов. Аккаунты, которые назвал пользователь, — `source: "пользователь"`, утверждены сразу.
 
 ## ideas.json
 ```json

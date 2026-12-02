@@ -7,6 +7,7 @@ metadata:
   project: content-pipeline
   stage: "3"
   catalog: site/data/bench.json
+  internal: true
 ---
 
 # kp-bench — тестовый стенд
