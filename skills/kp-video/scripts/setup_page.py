@@ -39,7 +39,8 @@ FONT_PAIRS = [
 ]
 ROLES = ("bg", "primary", "secondary", "light", "accent")
 BRIEF_KEYS = {"tone": "Обращение", "cta": "CTA", "retention": "Правила удержания", "rhythm": "Ритм монтажа",
-              "avatar_share": "Аватар на экране", "remotion_skills": "Скиллы Remotion"}
+              "avatar_share": "Аватар на экране", "remotion_skills": "Скиллы Remotion", "style_words": "Стиль"}
+STYLE_DEFAULT = "по умолчанию — эталон (раздел 9) и приёмы конкурентов"
 
 
 def die(msg: str) -> None:
@@ -90,6 +91,9 @@ def current_from_project(project: Path, palettes: list, pairs: list) -> dict | N
             cur["brief"]["cta"] = "нет" if re.match(r"(нет|не\s|без)", v.strip().lower()) else v
         elif v:
             cur["brief"][key] = v
+    sw = brief_value(brief, BRIEF_KEYS["style_words"])
+    if sw and not sw.startswith("по умолчанию"):
+        cur["brief"]["style_words"] = sw
     rs = brief_value(brief, BRIEF_KEYS["remotion_skills"])
     if rs:
         cur["brief"]["remotion_skills"] = rs.lower().startswith("да")
@@ -164,7 +168,8 @@ def cmd_apply(a) -> None:
     values = {"tone": f"на «{b.get('tone', 'ты')}»", "cta": b.get("cta", "нет"),
               "retention": "да" if b.get("retention") else "нет", "rhythm": b.get("rhythm", "обычный"),
               "avatar_share": f"{d.get('avatar_share', 30)}% экранного времени" if d.get("avatar_layout") != "hidden" else "нет, ролик без аватара",
-              "remotion_skills": "да" if b.get("remotion_skills") else "нет"}
+              "remotion_skills": "да" if b.get("remotion_skills") else "нет",
+              "style_words": (b.get("style_words") or "").strip() or STYLE_DEFAULT}
     brp = project / "brief.md"
     text = brp.read_text(encoding="utf-8") if brp.exists() else f"# Бриф: {project.name}\n"
     for key, val in values.items():

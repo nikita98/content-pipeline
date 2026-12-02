@@ -6,13 +6,16 @@
 ```
 <project>/
   brief.md               ниша, аудитория, цель роликов, площадки, ограничения, id голоса и аватара HeyGen,
-                         строка «Правила удержания: да|нет»
+                         строки «Правила удержания: да|нет», «Стиль: <слова пользователя>»,
+                         «Монтаж по образцу: refs/<slug>/montage.md» (если серия по образцу)
+  inbox/                 файлы, которые пользователь положил сам (агент не смог взять их из чата)
   preferences.md         память о правках пользователя
   brand.json             визуальная система
   setup/                 страница настроек (setup_page.py prepare): index.html, options.json; settings.json — последний выбор
   pronunciation.json     словарь произношения брендов: {"HeyGen": "Хэйджен"}
   research.md            разбор конкурентов и референсов (таблица выбросов — competitors.md)
-  refs/<slug>/           ролик-образец, rhythm.json, rhythm.md, frames/
+  refs/<slug>/           ролик-образец ref.mp4, rhythm.json, rhythm.md, frames/; rea/ — разбор rea-video;
+                         montage.md — монтаж образца по планам (copy-montage.md)
   ideas.json             банк идей с отзывами пользователя
   remotion/              один проект Remotion на все ролики (копия assets/remotion-template):
                          videos.json — реестр роликов, public/<video_id>/ — данные ролика (кладёт npm run sync)
@@ -23,11 +26,12 @@
 ```
 videos/<date>_<slug>/
   progress.json          этап, контрольные точки A–E, утверждённые версии, журнал
+  raw/                   своя запись пользователя (режим own): take1.mp4 …
   report.md              отчёт по итогам ролика
   script/                script_vN.md, script_vN.json
   audio/                 voice.wav, tts_request.json, tts_response.json, words.json, captions.json,
-                         probe.json, probe_N.wav
-  avatar/                segments.json, v1.wav, v1.mp4|webm …
+                         probe.json, probe_N.wav; режим own: words_raw.json (распознавание), cut.json
+  avatar/                segments.json, v1.wav, v1.mp4|webm …; режим own: own.mp4
   storyboard/            storyboard.md, storyboard.json
   assets/                материалы, assets.json, stock_candidates.json
   out/                   test_vN.mp4, final_vN.mp4
@@ -52,7 +56,7 @@ videos/<date>_<slug>/
 ```
 `log` — запись при каждом переходе этапа и правке, время до минут: по нему отчёт считает, сколько занял этап.
 `stage`: research → visual → ideas → script → voice → avatar → storyboard → test → final → done.
-`mode`: `full` — с исследования; `topic` — тема задана пользователем, без банка идей; `fast` — по готовому сценарию пользователя, начинается со `script` (`additions.md`, раздел 1). Пропущенная точка — `"status": "skipped"`.
+`mode`: `full` — с исследования; `topic` — тема задана пользователем, без банка идей; `fast` — по готовому сценарию пользователя, начинается со `script` (`additions.md`, раздел 1); `own` — своя запись пользователя, этапы `record` (ждём файл) → `transcript` → `cut` вместо `voice` и `avatar` (`own.md`). Пропущенная точка — `"status": "skipped"`.
 
 ## brand.json
 ```json
@@ -134,14 +138,15 @@ videos/<date>_<slug>/
    "avatar": "v1", "layout": "…", "assets": ["a03"], "motion": "mask reveal, stagger 40ms",
    "transition_in": "cut|wipe|zoom", "on_screen": [{"text": "29 $", "at_word": 18}],
    "sfx": [{"asset": "a10", "at": 3.6, "gain_db": -10}], "notes": "",
-   "avatar_layout": "full|bottom|circle|card|hidden", "captions": true}]}
+   "avatar_layout": "full|bottom|circle|card|hidden", "captions": true, "ref_plan": 3}]}
 ```
-Уровни в дБ — относительно голоса. `transition_in: "brand"` — фирменный переход из `kit`. `captions: false` скрывает субтитры в сцене. `cover` — обложка (`npm run cover`): текст хука, `*слово*` — акцентом, кадр аватара на секунде `at`.
+Уровни в дБ — относительно голоса. `transition_in: "brand"` — фирменный переход из `kit`. `captions: false` скрывает субтитры в сцене. `ref_plan` — номер плана ролика-образца, по которому сделана сцена (`copy-montage.md`), необязательно. `cover` — обложка (`npm run cover`): текст хука, `*слово*` — акцентом, кадр аватара на секунде `at`.
 
 ## assets/assets.json
 ```json
 [{"id": "a03", "file": "assets/heygen_logo.svg", "kind": "logo|photo|video|music|sfx|font",
-  "source": "https://…", "license": "…", "attribution": "…", "real": true}]
+  "source": "https://…|чат|inbox/…", "license": "…|материал пользователя", "attribution": "…", "real": true,
+  "what": "что на материале, ориентация и размер: «фото товара на белом, 1200x1600»"}]
 ```
 Без источника и лицензии материал в монтаж не идёт. Сток пишет сюда `stock.py download`; кандидаты поиска — `assets/stock_candidates.json`. `real: false` — сгенерированное изображение, не выдавать за реальное.
 

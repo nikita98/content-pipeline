@@ -50,6 +50,7 @@ export type Scene = {
   sfx?: Sfx[];
   captions?: boolean;
   notes?: string;
+  ref_plan?: number; // plan of the reference video this scene follows (copy-montage.md)
 };
 
 export type MusicSpec = {
@@ -83,6 +84,7 @@ export type Asset = {
   kind?: string;
   source?: string;
   license?: string;
+  what?: string;
 };
 
 // ---------- brand.json ----------

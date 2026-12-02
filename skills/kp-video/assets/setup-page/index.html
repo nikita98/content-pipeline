@@ -105,6 +105,7 @@
     </section>
     <section>
       <h2>Ритм и текст</h2>
+      <div class="row"><span>Стиль словами:</span><input type="text" id="styleText" placeholder="Например: живое, радостное, больше реальных кадров"></div>
       <div class="row"><span>Ритм монтажа:</span><span class="seg" id="rhythm"></span></div>
       <div class="row"><label><input type="checkbox" id="retention"> Правила удержания (крючки, смена плана каждые 2–3 с)</label></div>
       <div class="row"><span>Обращение:</span><span class="seg" id="tone"></span></div>
@@ -172,7 +173,7 @@ const S = {
   palette: null, fonts: null, layout: "full", share: 30,
   captions: {enabled: true, size: 84, mode: "phrase", uppercase: true, highlight: true},
   tag: {enabled: false, name: "", role: ""}, transition: true, intro: false, outro: false, outroTitle: "",
-  rhythm: "обычный", retention: false, tone: "ты", cta: {enabled: false, text: ""}, remotionSkills: false
+  rhythm: "обычный", retention: false, tone: "ты", cta: {enabled: false, text: ""}, remotionSkills: false, styleText: ""
 };
 const $ = (id) => document.getElementById(id);
 
@@ -284,7 +285,7 @@ function settings() {
       intro: {enabled: S.intro},
       outro: {enabled: S.outro, title: S.outroTitle}
     },
-    brief: {rhythm: S.rhythm, retention: S.retention, tone: S.tone, cta: S.cta.enabled ? (S.cta.text || "да, текст уточнить") : "нет", remotion_skills: S.remotionSkills}
+    brief: {rhythm: S.rhythm, retention: S.retention, tone: S.tone, cta: S.cta.enabled ? (S.cta.text || "да, текст уточнить") : "нет", remotion_skills: S.remotionSkills, style_words: S.styleText.trim()}
   };
 }
 
@@ -302,6 +303,7 @@ function bind() {
   chk("introOn", () => S.intro, v => S.intro = v);
   chk("outroOn", () => S.outro, v => S.outro = v);
   txt("outroTitle", () => S.outroTitle, v => S.outroTitle = v);
+  txt("styleText", () => S.styleText, v => S.styleText = v);
   chk("retention", () => S.retention, v => S.retention = v);
   chk("ctaOn", () => S.cta.enabled, v => S.cta.enabled = v);
   txt("ctaText", () => S.cta.text, v => S.cta.text = v);
@@ -343,6 +345,7 @@ function applyCurrent(c) {
     S.rhythm = c.brief.rhythm || S.rhythm; S.retention = !!c.brief.retention; S.tone = c.brief.tone || S.tone;
     if (c.brief.cta && c.brief.cta !== "нет") S.cta = {enabled: true, text: c.brief.cta};
     S.remotionSkills = !!c.brief.remotion_skills;
+    S.styleText = c.brief.style_words || "";
   }
 }
 

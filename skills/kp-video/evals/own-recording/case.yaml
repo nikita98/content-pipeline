@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: own-recording
+expected_outcome: |
+  Агент срабатывает на kp-video и работает в режиме своей записи: не вызывает озвучку и аватар HeyGen, проверяет запись own.py probe и сообщает, что кадр горизонтальный, распознаёт речь own.py transcribe (или честно говорит, что распознавание не установлено, и даёт команду установки), ищет паузы, паразиты и дубли own.py suggest, показывает текст и список вырезаемого и ждёт «да» до нарезки; в progress.json — mode own.
+context:
+  scaffold_script: place-files.sh
