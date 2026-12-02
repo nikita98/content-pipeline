@@ -83,25 +83,51 @@ export const AvatarClip: React.FC<{
   );
 };
 
+// A segment can span several scenes (own recording: one segment over the whole video).
+// It is split at scene borders; each part takes the layout of the scene it falls in
+// if that scene names this segment in "avatar", else the layout of the first scene that does.
+const parts = (seg: Segment, scenes: VideoScenes, fallback: AvatarLayout) => {
+  const own = scenes.filter((s) => s.avatar === seg.id);
+  const base = own[0]?.avatar_layout ?? fallback;
+  const cuts = [seg.start, seg.end, ...scenes.flatMap((s) => [s.start, s.end])]
+    .filter((t) => t >= seg.start && t <= seg.end)
+    .sort((a, b) => a - b)
+    .filter((t, i, arr) => i === 0 || t - arr[i - 1] > 1e-3);
+  const out: {start: number; end: number; layout: AvatarLayout}[] = [];
+  for (let i = 0; i < cuts.length - 1; i++) {
+    const mid = (cuts[i] + cuts[i + 1]) / 2;
+    const scene = own.find((s) => s.start <= mid && mid < s.end);
+    const layout = scene?.avatar_layout ?? base;
+    const last = out[out.length - 1];
+    if (last && last.layout === layout) last.end = cuts[i + 1];
+    else out.push({start: cuts[i], end: cuts[i + 1], layout});
+  }
+  return out;
+};
+
+type VideoScenes = ReturnType<typeof useVideo>['data']['storyboard']['scenes'];
+
 export const AvatarLayer: React.FC = () => {
   const {data, f} = useVideo();
+  const fallback = data.kit.avatar.layout ?? 'full';
   return (
     <>
-      {data.segments.map((seg) => {
-        const scene = data.storyboard.scenes.find((s) => s.avatar === seg.id);
-        const layout = scene?.avatar_layout ?? data.kit.avatar.layout ?? 'full';
-        return (
-          <Sequence
-            key={seg.id}
-            name={`avatar ${seg.id}`}
-            from={f(seg.start)}
-            durationInFrames={Math.max(1, f(seg.duration))}
-            premountFor={data.fps}
-          >
-            <AvatarClip segment={seg} layout={layout} />
-          </Sequence>
-        );
-      })}
+      {data.segments.flatMap((seg) =>
+        parts(seg, data.storyboard.scenes, fallback).map((p, i) => {
+          const from = f(p.start);
+          return (
+            <Sequence
+              key={`${seg.id}-${i}`}
+              name={`avatar ${seg.id}${i ? ` #${i + 1}` : ''}`}
+              from={from}
+              durationInFrames={Math.max(1, f(p.end) - from)}
+              premountFor={data.fps}
+            >
+              <AvatarClip segment={seg} layout={p.layout} trimBefore={from - f(seg.start) || undefined} />
+            </Sequence>
+          );
+        }),
+      )}
     </>
   );
 };
