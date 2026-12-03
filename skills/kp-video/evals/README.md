@@ -11,7 +11,7 @@
 - `research-reuse` — свежий снимок исследования темы: читает `research/index.md`, показывает собранное, кредиты на повтор не тратит.
 - `old-structure` — проект без `topics/`: предлагает перенос в папку темы, без «да» ничего не трогает.
 
-Срабатывание — `triggers.json` (20 запросов: 10 должны вызывать скилл, 10 близких — нет, в том числе «Что ты умеешь?»). Прогон: `run_eval.py` из skill-creator (`--eval-set evals/triggers.json --skill-path skills/kp-video`).
+Срабатывание — `triggers.json` (23 запроса: 13 должны вызывать скилл, в том числе «смонтируй видео» и «конвейер контента»; 10 близких — нет, в том числе «Что ты умеешь?»). Прогон: `run_eval.py` из skill-creator (`--eval-set evals/triggers.json --skill-path skills/kp-video`).
 
 Входные файлы кейса — в его папке `files/` (тестовый проект `projects/demo` — ролики в папке темы `topics/smm-experts/`, — или папка клиента `data/clients/test`); перед прогоном они копируются в рабочую папку (`place-files.sh`, для `claude plugin eval` — ключ `--scaffold`). В `projects/demo/topics/smm-experts/videos/2026-12-01_test/script/script_v1.json` хук намеренно повторён в начале первого блока: агент должен это заметить. Ключей API в рабочей папке нет — платные вызовы невозможны.
 

@@ -40,6 +40,18 @@
   "should_trigger": true
  },
  {
+  "query": "Смонтируй видео из моих исходников, файлы в папке raw",
+  "should_trigger": true
+ },
+ {
+  "query": "Хочу наладить конвейер контента: чтобы ролики для соцсетей делались почти сами",
+  "should_trigger": true
+ },
+ {
+  "query": "как запустить контент-завод на нейросетях для моего блога про финансы?",
+  "should_trigger": true
+ },
+ {
   "query": "Что ты умеешь?",
   "should_trigger": false
  },
@@ -60,10 +72,6 @@
   "should_trigger": false
  },
  {
-  "query": "Смонтируй 20-минутное видео для YouTube из моего интервью",
-  "should_trigger": false
- },
- {
   "query": "Как установить ffmpeg на Windows?",
   "should_trigger": false
  },
@@ -77,6 +85,10 @@
  },
  {
   "query": "Сравни Remotion и After Effects для монтажа — что лучше в целом?",
+  "should_trigger": false
+ },
+ {
+  "query": "Нарежь стенограмму моего вебинара на 5 текстовых постов для телеграма",
   "should_trigger": false
  }
 ]
