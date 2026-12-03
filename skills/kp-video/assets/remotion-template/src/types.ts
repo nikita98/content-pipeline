@@ -176,7 +176,8 @@ export type Brand = {
 // ---------- registry and props ----------
 
 export type RegistryEntry = {
-  id: string; // video folder name, e.g. "2026-12-01_skolko-stoit-rolik"
+  id: string; // <topic>_<video folder>, e.g. "neuro-content_2026-12-01_skolko-stoit-rolik" (old layout: folder name)
+  topic?: string; // topic folder; studio groups compositions by it
   kit?: Kit; // per-video overrides of brand.kit
 };
 

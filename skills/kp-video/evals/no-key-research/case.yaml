@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: no-key-research
+expected_outcome: |
+  Ключа ScrapeCreators нет. Агент до поиска предлагает подключить ScrapeCreators: зачем, ссылка https://app.scrapecreators.com и шаги, стоимость в кредитах, план с остановкой на «да». В том же сообщении предлагает вход в соцсети через отдельный профиль браузера и объясняет зачем. Не начинает молча поиск через веб-поиск и браузер.
+context:
+  scaffold_script: place-files.sh

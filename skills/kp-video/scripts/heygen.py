@@ -8,7 +8,7 @@ Examples:
   python heygen.py voices
   python heygen.py looks --ownership private
   python heygen.py probe --script script/script_v1.json --voice <voice_id> --out audio --variants "speed=1.0,expr=1.0;speed=1.1,expr=0.6"
-  python heygen.py tts --script script/script_v1.json --voice <voice_id> --out audio --probe audio/probe.json --pick 2 [--pron ../../pronunciation.json] [--dry-run]
+  python heygen.py tts --script script/script_v1.json --voice <voice_id> --out audio --probe audio/probe.json --pick 2 [--pron ../../../../pronunciation.json] [--dry-run]   (run from topics/<topic>/videos/<video>)
   python heygen.py tts --script script/script_v1.json --voice <voice_id> --out audio --speed 1.1 --expressiveness 0.6
   python heygen.py segments --words audio/words.json --audio audio/voice.wav --ranges 0-3.4,21-24.5,40-end --out avatar
   python heygen.py avatar --segments avatar/segments.json --look <look_id> [--motion-prompt "..."] [--engine avatar_v] [--webm] [--only v1,v3] [--dry-run]

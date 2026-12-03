@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: old-structure
+expected_outcome: |
+  Проект в старой структуре (research.md, ideas.json, videos/ в корне, нет topics/). Агент замечает это, предлагает перенести в папку темы и объясняет, что куда переедет; до «да» пользователя ничего не перемещает и не удаляет.
+context:
+  scaffold_script: place-files.sh

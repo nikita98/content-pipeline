@@ -1,0 +1,3 @@
+{"video_id": "2026-11-28_shapka", "stage": "script", "mode": "full",
+ "checkpoints": {"A": {"status": "approved", "at": "2026-11-28"}, "B": {"status": "pending"}, "C": {"status": "pending"}, "D": {"status": "pending"}, "E": {"status": "pending"}},
+ "log": [{"at": "2026-11-28T12:00", "stage": "script", "note": "идея #1 выбрана"}]}

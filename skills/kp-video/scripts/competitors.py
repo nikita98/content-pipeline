@@ -23,7 +23,7 @@ Examples (Windows: python, macOS: python3):
   python competitors.py search-videos --platform instagram --query "нейросети рилс"
   python competitors.py account-videos --platform instagram --handle oireels --handle some.other \\
       --pages 1 --out accounts.json
-  python competitors.py table --in accounts.json --only-outliers --out table.md
+  python competitors.py table --in accounts.json [--in accounts_tiktok.json] --only-outliers --out table.md
 
 Outlier = video with views >= median views of the account's fetched videos x --factor
 (default 2). One page is 10-30 videos depending on the platform, so the median is a
@@ -31,13 +31,18 @@ rough estimate: do not treat it as the account's long-term baseline.
 
 Analysing the best videos (frames + transcript) with yt-dlp (not installed by this script;
 install: python -m pip install -U "yt-dlp[default,curl-cffi]"). Details: references/competitors.md.
-  python -m yt_dlp --js-runtimes node -S "res:1080,vcodec:h264,ext:mp4:m4a" \\
-      --merge-output-format mp4 -o "<slug>.%(ext)s" URL
+Save each result into the topic's snapshot folder: --out research/<YYYY-MM-DD>/<file>.json
+(the folder is created). Videos go to refs/<platform>_<id>/ of the topic, one copy, kept:
+  python -m yt_dlp --js-runtimes node [--cookies-from-browser firefox:kp-agent] \\
+      -S "res:1080,vcodec:h264,ext:mp4:m4a" --merge-output-format mp4 \\
+      -o "refs/tiktok_<id>/video.%(ext)s" --write-info-json URL
   python -m yt_dlp --js-runtimes node --skip-download --write-subs --write-auto-subs \\
-      --sub-langs "ru,ru-orig" -o "<slug>" URL        # one language per request (429 otherwise)
-  ffmpeg -i <slug>.mp4 -vf "fps=1/1.5,scale=-2:540" frames/%03d.jpg
-TikTok blocks RU IPs (VPN needed); Instagram Reels have no subtitles (use ASR). Without access,
-write "no access" in research.md, do not invent the content.
+      --sub-langs "ru,ru-orig" -o "refs/tiktok_<id>/video" URL   # one language per request (429 otherwise)
+  ffmpeg -i refs/tiktok_<id>/video.mp4 -vf "fps=1/1.5,scale=-2:540" refs/tiktok_<id>/frames/%03d.jpg
+Try every platform first: the user may already have a VPN. "IP address is blocked" (TikTok from
+RU) -> the user needs a VPN; login errors -> offer the login profile. Without login TikTok gives
+540-720p; Instagram Reels have no subtitles (use ASR). Without access, write "no access" in
+research.md, do not invent the content.
 """
 import argparse
 import datetime as dt
@@ -152,8 +157,14 @@ def parse_iso_duration(s):
 
 
 def emit(data, out):
+    if isinstance(data, dict):
+        # snapshot time: views change, the research index tells how fresh the data is
+        data = {"fetched_at": dt.datetime.now().astimezone().isoformat(timespec="minutes"), **data}
     text = json.dumps(data, ensure_ascii=False, indent=2)
     if out:
+        d = os.path.dirname(out)
+        if d:
+            os.makedirs(d, exist_ok=True)
         with open(out, "w", encoding="utf-8") as f:
             f.write(text + "\n")
         print("saved: " + out, file=sys.stderr)
@@ -395,11 +406,13 @@ def fmt(n):
 
 
 def table(a):
-    with open(a.input, encoding="utf-8") as f:
-        data = json.load(f)
+    accounts = []
+    for path in a.input:
+        with open(path, encoding="utf-8-sig") as f:
+            accounts += json.load(f)["accounts"]
     rows = ["| Аккаунт | Ссылка | Дата | Просмотры | Медиана аккаунта | Кратность |",
             "|---|---|---|---|---|---|"]
-    for acc in data["accounts"]:
+    for acc in accounts:
         for v in acc["videos"]:
             if a.only_outliers and not v.get("outlier"):
                 continue
@@ -409,6 +422,8 @@ def table(a):
                 fmt(v.get("views")), fmt(acc.get("median_views")), ratio))
     text = "\n".join(rows) + "\n"
     if a.out:
+        if os.path.dirname(a.out):
+            os.makedirs(os.path.dirname(a.out), exist_ok=True)
         with open(a.out, "w", encoding="utf-8") as f:
             f.write(text)
         print("saved: " + a.out, file=sys.stderr)
@@ -466,7 +481,8 @@ def main():
     p.set_defaults(fn=account_videos)
 
     p = sub.add_parser("table", help="render a markdown table for research.md")
-    p.add_argument("--in", dest="input", required=True, help="JSON from account-videos")
+    p.add_argument("--in", dest="input", required=True, action="append",
+                   help="JSON from account-videos; repeatable (one table for several platforms)")
     p.add_argument("--only-outliers", action="store_true")
     common(p)
     p.set_defaults(fn=table)

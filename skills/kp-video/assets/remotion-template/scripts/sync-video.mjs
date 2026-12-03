@@ -3,8 +3,9 @@
 //
 //   node scripts/sync-video.mjs <video_dir> [--brand <brand.json>] [--no-measure]
 //
-// <video_dir>  ../videos/2026-12-01_slug (folder name = video_id)
-// --brand      project brand.json (default: <video_dir>/../../brand.json)
+// <video_dir>  ../topics/<topic>/videos/2026-12-01_slug  -> video_id <topic>_2026-12-01_slug
+//              (old layout ../videos/2026-12-01_slug -> video_id = folder name)
+// --brand      brand.json (default: the nearest one above <video_dir>: topic folder, then project)
 // --no-measure skip ffmpeg loudness measurement
 //
 // Copies (same relative paths): audio/voice.wav, audio/words.json, audio/captions.json,
@@ -122,8 +123,15 @@ if (args.help || args.positional.length !== 1) {
 
 const videoDir = path.resolve(args.positional[0]);
 if (!fs.existsSync(videoDir) || !fs.statSync(videoDir).isDirectory()) die(`not a folder: ${videoDir}`);
-const videoId = path.basename(videoDir);
-if (!/^[A-Za-z0-9_-]+$/.test(videoId)) die(`video folder name must be latin letters, digits, "-" or "_": ${videoId}`);
+// <project>/topics/<topic>/videos/<folder>: the topic goes into the id, so videos of different
+// topics with the same date and slug do not collide in the one Remotion project.
+const folder = path.basename(videoDir);
+const parent = path.dirname(videoDir);
+const topicDir = path.dirname(parent);
+const topic =
+  path.basename(parent) === 'videos' && path.basename(path.dirname(topicDir)) === 'topics' ? path.basename(topicDir) : null;
+const videoId = topic ? `${topic}_${folder}` : folder;
+if (!/^[A-Za-z0-9_-]+$/.test(videoId)) die(`topic and video folder names must be latin letters, digits, "-" or "_": ${videoId}`);
 const compId = videoId.replace(/[^a-zA-Z0-9-]/g, '-');
 const out = path.join(PUBLIC, videoId);
 
@@ -164,7 +172,15 @@ for (const rel of needed) {
 }
 
 // ---------- brand ----------
-const brandSrc = path.resolve(args.brand ?? path.join(videoDir, '..', '..', 'brand.json'));
+// Nearest brand.json above the video folder: <topic>/brand.json (if a topic has its own), then the project's.
+const findBrand = () => {
+  for (const up of [2, 4]) {
+    const p = path.join(videoDir, ...Array(up).fill('..'), 'brand.json');
+    if (fs.existsSync(p)) return p;
+  }
+  die(`brand.json not found above ${videoDir}; pass --brand <path>`);
+};
+const brandSrc = path.resolve(args.brand ?? findBrand());
 const brand = readJson(brandSrc);
 const brandRoot = path.dirname(brandSrc);
 const brandOut = path.join(PUBLIC, BRAND_DIR);
@@ -259,7 +275,7 @@ fs.writeFileSync(path.join(out, 'meta.json'), JSON.stringify(meta, null, 2) + '\
 const regFile = path.join(ROOT, 'videos.json');
 const registry = readJson(regFile, true) ?? [];
 if (!registry.some((e) => e.id === videoId)) {
-  registry.push({id: videoId});
+  registry.push(topic ? {id: videoId, topic} : {id: videoId});
   fs.writeFileSync(regFile, JSON.stringify(registry, null, 2) + '\n', 'utf8');
   console.log(`Registered in videos.json: ${videoId}`);
 }

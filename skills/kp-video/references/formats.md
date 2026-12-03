@@ -3,25 +3,84 @@
 Имена папок и файлов — латиницей без пробелов (их читают ffmpeg, Remotion и скрипты). Тексты — UTF-8. Время — секунды с тремя знаками от начала `voice.wav`. Версии не перезаписываются: `_v1`, `_v2`.
 
 ## Папка проекта
+Одна папка на эксперта; у каждой темы роликов — своя папка в `topics/`, чтобы исследования, идеи и ролики разных тем (например, готовка и программирование) не смешивались.
 ```
 <project>/
-  brief.md               ниша, аудитория, цель роликов, площадки, ограничения, id голоса и аватара HeyGen,
-                         строка «Правила удержания: да|нет»
+  brief.md               эксперт, общее для всех тем: кто он и в чём эксперт, id голоса и аватара HeyGen,
+                         обращение «ты/вы», аккаунты на площадках, ограничения; строки «Правила удержания»,
+                         «Аватар на экране», «Скиллы Remotion»
   preferences.md         память о правках пользователя
-  brand.json             визуальная система
+  brand.json             визуальная система (на все темы; переопределение на ролик — kit в remotion/videos.json)
   setup/                 страница настроек (setup_page.py prepare): index.html, options.json; settings.json — последний выбор
   pronunciation.json     словарь произношения брендов: {"HeyGen": "Хэйджен"}
-  research.md            разбор конкурентов и референсов (таблица выбросов — competitors.md)
-  refs/<slug>/           ролик-образец, rhythm.json, rhythm.md, frames/
-  ideas.json             банк идей с отзывами пользователя
-  remotion/              один проект Remotion на все ролики (копия assets/remotion-template):
+  remotion/              один проект Remotion на все темы и ролики (копия assets/remotion-template):
                          videos.json — реестр роликов, public/<video_id>/ — данные ролика (кладёт npm run sync)
-  videos/<YYYY-MM-DD>_<slug>/
+  topics/<topic>/        тема роликов; <topic> — латиницей, например cooking, python-basics
+    topic.md             ниша, аудитория, цель роликов, CTA и продукт, площадки, поисковые запросы,
+                         «Ритм монтажа»; дата создания
+    research/
+      index.md           точка входа в исследование темы (формат ниже)
+      <YYYY-MM-DD>/      снимок исследования на дату; не перезаписывается, новое исследование — новая папка
+        search_<platform>_<n>.json   выдача search-accounts и search-videos (`--out`)
+        competitors.md   список конкурентов, который утвердил пользователь
+        accounts.json    ролики аккаунтов с просмотрами и выбросами (account-videos `--out`)
+        table.md         таблица выбросов (table `--out`)
+        research.md      разбор лучших роликов
+    refs/<platform>_<id>/   скачанный ролик-образец: video.mp4, субтитры, frames/, rhythm.json, rhythm.md, meta.json;
+                         одна копия на ролик для всех снимков, не удалять
+    ideas.json           банк идей темы с отзывами пользователя
+    videos/<YYYY-MM-DD>_<slug>/   ролик
 ```
+- Работу с темой начинай с `topics/<topic>/topic.md` и `research/index.md`. Новая тема — новая папка в `topics/`; данные другой темы в неё не переноси и для неё не используй, кроме `brief.md`, `brand.json`, `preferences.md`, `pronunciation.json`.
+- `topic.md` — строки «Поле: значение», как в `brief.md`. Поле с тем же названием в `topic.md` перекрывает `brief.md` (например, «Обращение» или «CTA» для одной темы).
+- `video_id` = `<topic>_<YYYY-MM-DD>_<slug>`: так ролики разных тем с одной датой и slug не совпадут в общем проекте Remotion. `npm run sync` выводит его из пути сам.
+- **Старая структура** (до 03.12.2026): `research.md`, `refs/`, `ideas.json` или `videos/` лежат в корне проекта, папки `topics/` нет. Скажи пользователю и предложи перенос в одну тему; после «да»: создать `topics/<topic>/` и `topic.md` (поля темы скопировать из `brief.md`), переместить `ideas.json`, `videos/`, `refs/<slug>/` (в `refs/`, папки можно не переименовывать) и `research.md` → `research/<дата изменения файла>/research.md`, заполнить `research/index.md` по тому, что есть; затем `npm run sync` для каждого ролика заново (у ролика сменится `video_id`, старые записи из `remotion/videos.json` убрать). Перемещать, не удалять.
+
+## research/index.md
+```
+# Исследование: <topic>
+Последний снимок: 2026-12-03 (research/2026-12-03/)
+Обновлять, если снимок старше: 30 дней
+
+## Запуски
+| Дата | Площадки | Запросы | Кредиты | Найдено | Папка |
+|---|---|---|---|---|---|
+| 2026-12-03 | instagram, tiktok, youtube | «контент-завод», «нейросети для рилс» | 14 | 23 аккаунта, 9 выбросов | research/2026-12-03/ |
+
+## Конкуренты (утверждены пользователем)
+| Аккаунт | Площадка | Подписчики (дата) | Почему в списке | Утверждён |
+|---|---|---|---|---|
+
+## Скачанные ролики
+| Папка | Ссылка | Автор | Дата ролика | Просмотры (на дату) | Хук | Отметки пользователя |
+|---|---|---|---|---|---|---|
+| refs/tiktok_7664377190338891028/ | https://www.tiktok.com/@…/video/… | @… | 2026-11-20 | 120 000 (2026-12-03) | «…» | 0:12 — переход маской |
+```
+Агент дописывает запуск, конкурентов и ролики сразу после каждого шага исследования — по этому файлу через месяц или из другого агента видно, что собрано, когда и сколько стоило. «Обновлять, если снимок старше» — по умолчанию 30 дней, пользователь может сменить.
+
+## refs/<platform>_<id>/meta.json
+```json
+{"url": "https://www.tiktok.com/@author/video/7664377190338891028", "platform": "tiktok", "id": "7664377190338891028",
+ "account": "author", "date": "2026-11-20", "views": 120000, "views_at": "2026-12-03",
+ "duration": 69.8, "video": "video.mp4", "quality": "576x1024 h264", "subs": null, "login": false,
+ "downloaded": "2026-12-03", "snapshot": "research/2026-12-03/",
+ "liked": [{"at": 12.4, "what": "переход маской по линии", "use": "приём"}]}
+```
+`liked` — что пользователь отметил при просмотре (`additions.md`, раздел 2): таймкод, что именно, как берём — приём, структура, монтажный ход. Чужие кадры в свой ролик не вставляем.
+
+## research/styles.json
+```json
+{"styles": [
+  {"name": "Тёмные плашки (как @author)", "source": "https://www.tiktok.com/@author/video/…", "frames": "refs/tiktok_…/frames/004.jpg",
+   "palette": {"bg": "#121218", "primary": "#22282F", "secondary": "#2C343C", "light": "#FCFCFC", "accent": "#C0FC74"},
+   "fonts": {"display": "Montserrat", "hand": "Caveat", "body": "Inter", "mono": "JetBrains Mono"},
+   "captions": "белый жирный текст на тёмной скруглённой плашке, акцентное слово жёлтым"}]}
+```
+Стили конкурентов темы для страницы настроек (`setup_page.py prepare --topic`). `palette` — пять ролей HEX `#RRGGBB` с кадров: `bg` — фон, `primary` и `secondary` — плашки и подложки, `light` — основной текст, `accent` — акцент; у светлого стиля `light` — тёмный текст. `fonts` — Google Fonts с кириллицей (`montage.md`, «Шрифты»): похожий бесплатный, если шрифт конкурента не определить, он платный или без кириллицы. `captions` — словами, для раскадровки. Логотипы, водяные знаки, персонажей не берём.
 
 ## Папка ролика
 ```
-videos/<date>_<slug>/
+topics/<topic>/videos/<date>_<slug>/
   progress.json          этап, контрольные точки A–E, утверждённые версии, журнал
   report.md              отчёт по итогам ролика
   script/                script_vN.md, script_vN.json
@@ -37,7 +96,7 @@ videos/<date>_<slug>/
 ## progress.json
 ```json
 {
-  "video_id": "2026-12-01_skolko-stoit-rolik",
+  "video_id": "neuro-content_2026-12-01_skolko-stoit-rolik",
   "stage": "voice",
   "mode": "full",
   "checkpoints": {
@@ -77,7 +136,7 @@ videos/<date>_<slug>/
 ```
 `kit` — бренд-кит серии; все поля необязательные, выше — значения по умолчанию. Цвета — роль из `palette` или HEX; пути `logo` и `sfx` — от папки `brand.json`. Переопределение для одного ролика — `kit` в записи ролика в `remotion/videos.json`.
 
-## ideas.json
+## topics/<topic>/ideas.json
 ```json
 [{"id": 8, "title": "…", "hook": "…", "plot": "…", "inspiration": "https://… | гипотеза",
   "goal": "…", "visual": "…", "duration_s": 45, "status": "proposed|chosen|done|rejected", "feedback": "почему"}]
@@ -145,10 +204,10 @@ videos/<date>_<slug>/
 ```
 Без источника и лицензии материал в монтаж не идёт. Сток пишет сюда `stock.py download`; кандидаты поиска — `assets/stock_candidates.json`. `real: false` — сгенерированное изображение, не выдавать за реальное.
 
-## refs/<slug>/rhythm.json
+## refs/<platform>_<id>/rhythm.json
 ```json
-{"video": "ref.mp4", "duration": 10.5, "threshold": 0.2, "min_gap": 0.2,
- "subs": "ref.ru.vtt", "has_audio": true,
+{"video": "video.mp4", "duration": 10.5, "threshold": 0.2, "min_gap": 0.2,
+ "subs": "video.ru.vtt", "has_audio": true,
  "summary": {"plans": 6, "mean_s": 1.75, "median_s": 1.75, "min_s": 0.8, "max_s": 2.5,
              "plans_in_first_3s": 2, "cuts_in_first_3s": 1},
  "plans": [{"n": 1, "start": 0.0, "end": 2.0, "duration": 2.0, "frame": "frames/001.jpg",
@@ -165,12 +224,12 @@ videos/<date>_<slug>/
 - Субтитры не крупнее 64 px — 2026-12-03, повторилось в 2 роликах.
 
 ## Журнал
-### 2026-12-01 · 2026-12-01_skolko-stoit-rolik
+### 2026-12-01 · neuro-content_2026-12-01_skolko-stoit-rolik
 - Поправил: хук длиннее 6 слов → сократить.
 - Понравилось: переход «маска по линии» в 0:12.
 - Вывод: хуки до 6 слов.
 ```
-Агент читает файл перед роликом; дописывает журнал после правок на точке и в конце ролика; повторившуюся правку переносит в «Правила».
+Один файл на эксперта, для всех тем. Агент читает файл перед роликом; дописывает журнал после правок на точке и в конце ролика; повторившуюся правку переносит в «Правила».
 
 ## report.md
 ```

@@ -2,12 +2,18 @@
 """Settings page for a kp-video project: style, avatar layout, captions, brand kit, rhythm, tone.
 
   prepare  copy assets/setup-page/index.html to <project>/setup/ and write options.json
-           (palettes and font pairs, the hook for the preview, current choice from brand.json/brief.md)
-  apply    write the choice (JSON from the page's "Готово" button) into brand.json and brief.md
+           (palettes and font pairs, the hook for the preview, current choice from
+           brand.json, brief.md and the topic's topic.md)
+  apply    write the choice (JSON from the page's "Готово" button) into brand.json, brief.md
+           and topic.md (CTA and editing rhythm belong to the topic)
 
-  python setup_page.py prepare --project <dir> [--hook "Текст хука"] [--hand "подпись"]
+  python setup_page.py prepare --project <dir> [--topic <topic>] [--styles styles.json] [--hook "Текст хука"]
   python -m http.server 8770 --directory <dir>/setup      # then open http://localhost:8770
-  python setup_page.py apply --project <dir> --settings settings.json   (or --settings - for stdin)
+  python setup_page.py apply --project <dir> [--topic <topic>] --settings settings.json   (or --settings - for stdin)
+
+Styles: the built-in "Бордо" plus competitor styles of the topic from
+<project>/topics/<topic>/research/styles.json (or --styles), written by the agent from frames of
+competitors' videos (references/additions.md, section 2; format: references/formats.md).
 
 Reading the choice: in the agent's browser — text of #kp-settings (data-ready="1") or
 window.kpSettings after the user pressed "Готово"; in the user's own browser — the user copies it to chat.
@@ -26,13 +32,18 @@ PAGE = Path(__file__).resolve().parent.parent / "assets" / "setup-page" / "index
 
 PALETTES = [
     {"id": "wine", "name": "Бордо", "colors": {"bg": "#171315", "primary": "#450D20", "secondary": "#79253F", "light": "#F3E8DC", "accent": "#FF496C"}},
-    {"id": "navy", "name": "Ночной синий", "colors": {"bg": "#0F1B2D", "primary": "#1E3A5F", "secondary": "#3D6A99", "light": "#F4F1EA", "accent": "#FFB800"}},
-    {"id": "paper", "name": "Светлый", "colors": {"bg": "#F4F0E8", "primary": "#E6DDCC", "secondary": "#C9BFAE", "light": "#1C1C1C", "accent": "#E4572E"}},
-    {"id": "graphite", "name": "Графит", "colors": {"bg": "#121212", "primary": "#262626", "secondary": "#3A3A3A", "light": "#F2F2F2", "accent": "#2EE6A6"}},
+    # Taken from competitors' editing (frames of TikTok videos, niche "AI for content", 03.12.2026):
+    {"id": "dark-plates", "name": "Тёмные плашки (как @ai_avtomaton)", "source": "https://www.tiktok.com/@ai_avtomaton/video/7664377190338891028",
+     "colors": {"bg": "#121218", "primary": "#22282F", "secondary": "#2C343C", "light": "#FCFCFC", "accent": "#C0FC74"}},
+    {"id": "paper-marker", "name": "Бумага и маркер (как @alinaphotoai)", "source": "https://www.tiktok.com/@alinaphotoai/video/7486796722090331398",
+     "colors": {"bg": "#E8E4DC", "primary": "#D6D1C7", "secondary": "#5A3214", "light": "#2E2820", "accent": "#3F9662"}},
+    # navy, light and graphite were removed on 03.12.2026 at the owner's request; more styles come
+    # from competitors of the topic (research/styles.json).
 ]
 # Cyrillic checked (references/montage.md, «Шрифты»).
 FONT_PAIRS = [
     {"id": "oswald", "name": "Oswald + Caveat", "fonts": {"display": "Oswald", "hand": "Caveat", "body": "Montserrat", "mono": "JetBrains Mono"}},
+    {"id": "montserrat", "name": "Montserrat + Caveat", "fonts": {"display": "Montserrat", "hand": "Caveat", "body": "Inter", "mono": "JetBrains Mono"}},
     {"id": "unbounded", "name": "Unbounded + Marck Script", "fonts": {"display": "Unbounded", "hand": "Marck Script", "body": "Manrope", "mono": "JetBrains Mono"}},
     {"id": "russo", "name": "Russo One + Bad Script", "fonts": {"display": "Russo One", "hand": "Bad Script", "body": "Golos Text", "mono": "IBM Plex Mono"}},
     {"id": "yanone", "name": "Yanone Kaffeesatz + Neucha", "fonts": {"display": "Yanone Kaffeesatz", "hand": "Neucha", "body": "Onest", "mono": "JetBrains Mono"}},
@@ -40,6 +51,9 @@ FONT_PAIRS = [
 ROLES = ("bg", "primary", "secondary", "light", "accent")
 BRIEF_KEYS = {"tone": "Обращение", "cta": "CTA", "retention": "Правила удержания", "rhythm": "Ритм монтажа",
               "avatar_share": "Аватар на экране", "remotion_skills": "Скиллы Remotion"}
+# Written to topic.md when a topic is given; any other key already present in topic.md also goes there.
+TOPIC_KEYS = {"cta", "rhythm"}
+HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
 
 
 def die(msg: str) -> None:
@@ -56,9 +70,47 @@ def brief_value(text: str, label: str) -> str | None:
     return m.group(1).strip() if m else None
 
 
-def current_from_project(project: Path, palettes: list, pairs: list) -> dict | None:
+def read_text(p: Path) -> str:
+    return p.read_text(encoding="utf-8-sig") if p.exists() else ""
+
+
+def topic_dir(project: Path, topic: str | None) -> Path | None:
+    if not topic:
+        return None
+    if not re.match(r"^[A-Za-z0-9_-]+$", topic):
+        die(f"имя темы — латиницей, цифры, «-» и «_»: {topic}")
+    return project / "topics" / topic
+
+
+def load_styles(path: Path) -> tuple[list, list]:
+    """Competitor styles -> extra palettes and font pairs for the page."""
+    data = read_json(path)
+    items = data.get("styles", []) if isinstance(data, dict) else data
+    palettes, pairs = [], []
+    for i, st in enumerate(items or [], 1):
+        sid = f"c{i}"
+        name = st.get("name") or f"Конкурент {i}"
+        col = st.get("palette") or {}
+        if all(HEX.match(str(col.get(r, ""))) for r in ROLES):
+            palettes.append({"id": sid, "name": name, "source": st.get("source"),
+                             "colors": {r: col[r].upper() for r in ROLES}})
+        elif col:
+            print(f"ПРОПУЩЕНО: {name}: палитра — пять ролей {', '.join(ROLES)}, HEX #RRGGBB", file=sys.stderr)
+        f = st.get("fonts") or {}
+        if f.get("display") and f.get("hand"):
+            fonts = {"display": f["display"], "hand": f["hand"], "body": f.get("body", "Montserrat"),
+                     "mono": f.get("mono", "JetBrains Mono")}
+            if not any(p["fonts"] == fonts for p in FONT_PAIRS + pairs):
+                pairs.append({"id": sid, "name": f"{fonts['display']} + {fonts['hand']} ({name})", "fonts": fonts})
+    return palettes, pairs
+
+
+def current_from_project(project: Path, palettes: list, pairs: list, tdir: Path | None = None) -> dict | None:
     brand = read_json(project / "brand.json")
-    brief = (project / "brief.md").read_text(encoding="utf-8") if (project / "brief.md").exists() else ""
+    brief = read_text(project / "brief.md")
+    if tdir:
+        # topic.md overrides brief.md: its lines come first, brief_value takes the first match
+        brief = read_text(tdir / "topic.md") + "\n" + brief
     if not brand and not brief:
         return None
     kit = brand.get("kit", {})
@@ -105,11 +157,24 @@ def cmd_prepare(a) -> None:
         die(f"нет папки проекта {project}")
     if not PAGE.exists():
         die(f"нет страницы {PAGE}")
+    tdir = topic_dir(project, a.topic)
+    if tdir and not tdir.is_dir():
+        die(f"нет папки темы {tdir}")
     out = project / "setup"
     out.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(PAGE, out / "index.html")
     palettes = [dict(p) for p in PALETTES]
     pairs = [dict(p) for p in FONT_PAIRS]
+    styles = Path(a.styles) if a.styles else (tdir / "research" / "styles.json" if tdir else None)
+    if styles and styles.exists():
+        cp, cf = load_styles(styles)
+        palettes += cp
+        pairs += cf
+        print(f"Стили конкурентов: {styles} — палитр {len(cp)}, пар шрифтов {len(cf)}")
+    elif a.styles:
+        die(f"нет файла {styles}")
+    else:
+        print("Стилей конкурентов нет: только «Бордо». Сначала исследование темы (research/styles.json).")
     brand = read_json(project / "brand.json")
     if brand.get("palette") and all(r in brand["palette"] for r in ROLES) and not any(p["colors"] == brand["palette"] for p in palettes):
         palettes.insert(0, {"id": "brand", "name": "Текущая (brand.json)", "colors": {r: brand["palette"][r] for r in ROLES}})
@@ -118,7 +183,7 @@ def cmd_prepare(a) -> None:
         pairs.insert(0, {"id": "brand", "name": f"{f.get('display')} + {f.get('hand')} (brand.json)", "fonts": f})
     opts = {"project": project.name, "hook": a.hook, "hand": a.hand, "sample_caption": a.caption,
             "palettes": palettes, "font_pairs": pairs,
-            "current": current_from_project(project, palettes, pairs)}
+            "current": current_from_project(project, palettes, pairs, tdir)}
     (out / "options.json").write_text(json.dumps(opts, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"Страница: {out / 'index.html'}")
     print(f"Открыть: python -m http.server {a.port} --directory \"{out}\"  →  http://localhost:{a.port}")
@@ -166,18 +231,28 @@ def cmd_apply(a) -> None:
               "avatar_share": f"{d.get('avatar_share', 30)}% экранного времени" if d.get("avatar_layout") != "hidden" else "нет, ролик без аватара",
               "remotion_skills": "да" if b.get("remotion_skills") else "нет"}
     brp = project / "brief.md"
-    text = brp.read_text(encoding="utf-8") if brp.exists() else f"# Бриф: {project.name}\n"
+    tdir = topic_dir(project, a.topic)
+    tp = tdir / "topic.md" if tdir else None
+    docs = {brp: read_text(brp) or f"# Бриф: {project.name}\n"}
+    if tp:
+        tp.parent.mkdir(parents=True, exist_ok=True)
+        docs[tp] = read_text(tp) or f"# Тема: {a.topic}\n"
+    has = lambda text, label: re.search(rf"^[-*]?\s*{re.escape(label)}\s*:", text, re.M)
     for key, val in values.items():
         label = BRIEF_KEYS[key]
+        target = tp if tp and (key in TOPIC_KEYS or has(docs[tp], label)) else brp
+        text = docs[target]
         line = f"- {label}: {val}"
-        if re.search(rf"^[-*]?\s*{re.escape(label)}\s*:", text, re.M):
+        if has(text, label):
             text = re.sub(rf"^[-*]?\s*{re.escape(label)}\s*:.*$", line, text, count=1, flags=re.M)
         else:
             text = text.rstrip("\n") + "\n" + line + "\n"
-    brp.write_text(text, encoding="utf-8")
+        docs[target] = text
+    for path, text in docs.items():
+        path.write_text(text, encoding="utf-8")
     (project / "setup").mkdir(exist_ok=True)
     (project / "setup" / "settings.json").write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"Записано: {bp}, {brp}, {project / 'setup' / 'settings.json'}")
+    print(f"Записано: {bp}, {', '.join(str(p) for p in docs)}, {project / 'setup' / 'settings.json'}")
     for key, val in values.items():
         print(f"  {BRIEF_KEYS[key]}: {val}")
 
@@ -191,6 +266,8 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("prepare")
     p.add_argument("--project", required=True)
+    p.add_argument("--topic", help="папка темы в <project>/topics/: topic.md и research/styles.json")
+    p.add_argument("--styles", help="файл стилей конкурентов (по умолчанию research/styles.json темы)")
     p.add_argument("--hook", default="Рилс есть, заявок нет.", help="текст хука для превью")
     p.add_argument("--hand", default="проверь шапку", help="рукописная подпись для превью")
     p.add_argument("--caption", default="чем ты можешь помочь", help="пример субтитров для превью")
@@ -198,6 +275,7 @@ def main() -> None:
     p.set_defaults(fn=cmd_prepare)
     p = sub.add_parser("apply")
     p.add_argument("--project", required=True)
+    p.add_argument("--topic", help="папка темы: CTA и ритм монтажа пишутся в её topic.md")
     p.add_argument("--settings", required=True, help="файл с JSON страницы или - (stdin)")
     p.set_defaults(fn=cmd_apply)
     a = ap.parse_args()

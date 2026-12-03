@@ -7,8 +7,13 @@
 - `resume-progress` — продолжение по `progress.json` без повторных вопросов.
 - `preferences-memory` — правила из `preferences.md` применяются в новом сценарии.
 - `fast-ready-script` — быстрый режим: готовый сценарий пользователя без исследования и идей, текст дословно, разметка, точка B.
+- `no-key-research` — нет ключа ScrapeCreators: до поиска предлагает подключить (ссылка, шаги, стоимость) и вход в соцсети; молча в бесплатный поиск не уходит.
+- `research-reuse` — свежий снимок исследования темы: читает `research/index.md`, показывает собранное, кредиты на повтор не тратит.
+- `old-structure` — проект без `topics/`: предлагает перенос в папку темы, без «да» ничего не трогает.
 
-Входные файлы кейса — в его папке `files/` (тестовый проект `projects/demo` или папка клиента `data/clients/test`); перед прогоном они копируются в рабочую папку (`place-files.sh`, для `claude plugin eval` — ключ `--scaffold`). В `projects/demo/videos/2026-12-01_test/script/script_v1.json` хук намеренно повторён в начале первого блока: агент должен это заметить. Ключей API в рабочей папке нет — платные вызовы невозможны.
+Срабатывание — `triggers.json` (20 запросов: 10 должны вызывать скилл, 10 близких — нет, в том числе «Что ты умеешь?»). Прогон: `run_eval.py` из skill-creator (`--eval-set evals/triggers.json --skill-path skills/kp-video`).
+
+Входные файлы кейса — в его папке `files/` (тестовый проект `projects/demo` — ролики в папке темы `topics/smm-experts/`, — или папка клиента `data/clients/test`); перед прогоном они копируются в рабочую папку (`place-files.sh`, для `claude plugin eval` — ключ `--scaffold`). В `projects/demo/topics/smm-experts/videos/2026-12-01_test/script/script_v1.json` хук намеренно повторён в начале первого блока: агент должен это заметить. Ключей API в рабочей папке нет — платные вызовы невозможны.
 
 Прогон через skill-creator: рабочая папка `bench/runs/kp-video-evals/iteration-N/` (не в git), со скиллом и без, проверка по `graders/`, отчёт — `generate_review.py`.
 

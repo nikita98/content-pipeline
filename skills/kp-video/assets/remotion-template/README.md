@@ -1,6 +1,6 @@
 # Проект Remotion для kp-video
 
-Один проект на проект пользователя: `<проект>/remotion/`. Каждый ролик — две композиции (видео и обложка) по записи в `videos.json`; данные ролика копируются из `<проект>/videos/<video_id>/` в `public/<video_id>/`. Код для нового ролика не правится, кроме сцен моушн-дизайна (`src/scenes/`).
+Один проект на проект пользователя: `<проект>/remotion/`. Каждый ролик — две композиции (видео и обложка) по записи в `videos.json`; данные ролика копируются из `<проект>/topics/<topic>/videos/<папка ролика>/` в `public/<video_id>/`. Код для нового ролика не правится, кроме сцен моушн-дизайна (`src/scenes/`).
 
 Лицензия Remotion: бесплатно для частных лиц и компаний до 3 человек, больше — платная Company License (https://www.remotion.dev/license).
 
@@ -18,13 +18,15 @@ npm install
 
 ## Данные ролика
 ```
-npm run sync -- ../videos/<video_id>
+npm run sync -- ../topics/<topic>/videos/<папка ролика>
 ```
-Копирует в `public/<video_id>/` (те же относительные пути, что в папке ролика): `audio/voice.wav`, `audio/words.json`, `audio/captions.json`, `avatar/segments.json` и клипы, `storyboard/storyboard.json`, всю папку `assets/`. `brand.json` проекта (по умолчанию `<video_dir>/../../brand.json`, иначе `--brand <путь>`), его логотип и звуки бренд-кита — в `public/_brand/`. Пишет `public/<video_id>/meta.json`: длительность голоса, размеры клипов, наличие альфа-канала, громкость (LUFS) голоса, музыки и эффектов. Проверяет шрифты `brand.json` (есть в Google Fonts, есть кириллица) и записывает их импорты в `src/lib/fonts.generated.ts` — в сборку попадают только эти шрифты (импорт всех 1848 шрифтов по имени через `getAvailableFonts()` удлинял каждую сборку с ~23 до ~200 с). Добавляет ролик в `videos.json` и печатает команды рендера.
+Копирует в `public/<video_id>/` (те же относительные пути, что в папке ролика): `audio/voice.wav`, `audio/words.json`, `audio/captions.json`, `avatar/segments.json` и клипы, `storyboard/storyboard.json`, всю папку `assets/`. `brand.json` (по умолчанию ближайший выше папки ролика: папка темы, если у темы свой, иначе проекта; или `--brand <путь>`), его логотип и звуки бренд-кита — в `public/_brand/`. Пишет `public/<video_id>/meta.json`: длительность голоса, размеры клипов, наличие альфа-канала, громкость (LUFS) голоса, музыки и эффектов. Проверяет шрифты `brand.json` (есть в Google Fonts, есть кириллица) и записывает их импорты в `src/lib/fonts.generated.ts` — в сборку попадают только эти шрифты (импорт всех 1848 шрифтов по имени через `getAvailableFonts()` удлинял каждую сборку с ~23 до ~200 с). Добавляет ролик в `videos.json` и печатает команды рендера.
 
 Запускать заново после любой правки в папке ролика или `brand.json` (неизменённые файлы пропускаются).
 
-Id композиции — `video_id` с `_` → `-` (Remotion разрешает в id только латиницу, цифры и `-`): `2026-12-01_slug` → `2026-12-01-slug`, обложка — `2026-12-01-slug-cover`.
+`video_id` = `<topic>_<папка ролика>` для папки `topics/<topic>/videos/<папка ролика>` (в старой структуре `videos/<папка>` — имя папки): ролики разных тем с одной датой и slug не совпадают. В `videos.json` у записи есть `topic` — studio показывает ролики папками по темам.
+
+Id композиции — `video_id` с `_` → `-` (Remotion разрешает в id только латиницу, цифры и `-`): `cooking_2026-12-01_slug` → `cooking-2026-12-01-slug`, обложка — `cooking-2026-12-01-slug-cover`.
 
 Обязательны только `audio/voice.wav` и `audio/words.json`. Без `captions.json` субтитры строятся из `words.json`; без `segments.json` — нет аватара; без `storyboard.json` — нет сцен, музыки и эффектов.
 
@@ -70,13 +72,13 @@ Id композиции — `video_id` с `_` → `-` (Remotion разрешае
 ## Команды
 ```
 npm run studio                                                    # предпросмотр http://localhost:3000
-npm run render:test  -- <comp_id> ../videos/<video_id>/out/test_v1.mp4    # первые 10 с (кадры 0-299)
-npm run render       -- <comp_id> ../videos/<video_id>/out/render_v1.mp4  # полный, H.264 CRF 18
-npm run render:draft -- <comp_id> ../videos/<video_id>/out/draft_v1.mp4   # черновик 540x960
-npm run cover        -- <comp_id>-cover ../videos/<video_id>/out/cover_v1.png
-npm run loudnorm     -- ../videos/<video_id>/out/render_v1.mp4 ../videos/<video_id>/out/final_v1.mp4
-npm run remix        -- <comp_id> ../videos/<video_id>/out/final_v1.mp4 ../videos/<video_id>/out/final_v2.mp4   # только звук
-npm run patch        -- <comp_id> ../videos/<video_id>/out/final_v1.mp4 ../videos/<video_id>/out/final_v2.mp4 --scene s08
+npm run render:test  -- <comp_id> ../topics/<topic>/videos/<папка ролика>/out/test_v1.mp4    # первые 10 с (кадры 0-299)
+npm run render       -- <comp_id> ../topics/<topic>/videos/<папка ролика>/out/render_v1.mp4  # полный, H.264 CRF 18
+npm run render:draft -- <comp_id> ../topics/<topic>/videos/<папка ролика>/out/draft_v1.mp4   # черновик 540x960
+npm run cover        -- <comp_id>-cover ../topics/<topic>/videos/<папка ролика>/out/cover_v1.png
+npm run loudnorm     -- ../topics/<topic>/videos/<папка ролика>/out/render_v1.mp4 ../topics/<topic>/videos/<папка ролика>/out/final_v1.mp4
+npm run remix        -- <comp_id> ../topics/<topic>/videos/<папка ролика>/out/final_v1.mp4 ../topics/<topic>/videos/<папка ролика>/out/final_v2.mp4   # только звук
+npm run patch        -- <comp_id> ../topics/<topic>/videos/<папка ролика>/out/final_v1.mp4 ../topics/<topic>/videos/<папка ролика>/out/final_v2.mp4 --scene s08
 npm run typecheck
 ```
 - Studio: пользователь смотрит ролик, называет правки по секундам (таймлайн внизу, текущее время — слева над ним). После правки файлов ролика — `npm run sync`, studio подхватывает изменения кода и `videos.json` сам; данные из `public/` — после обновления страницы (проверить).

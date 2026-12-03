@@ -13,7 +13,7 @@ cd <проект>/remotion && npm install
 - `node_modules` ~300 МБ, установка ~1,5–2 мин; первый рендер или studio скачивает Chrome Headless Shell (131 МБ) в `node_modules/.remotion/`.
 - npm 12 по умолчанию не запускает install-скрипты пакетов и пишет предупреждение про esbuild; Remotion работает и без них. Если сборка падает на esbuild — `npm install-scripts approve esbuild`.
 - Лицензия Remotion: бесплатно для частных лиц и компаний до 3 человек; больше — платная Company License (https://www.remotion.dev/license). Сказать пользователю, если он компания больше 3 человек.
-- Данные ролика: `npm run sync -- ../videos/<video_id>` копирует файлы ролика в `remotion/public/<video_id>/` (те же относительные пути), `brand.json` с логотипом и звуками кита — в `public/_brand/`, пишет `meta.json` (длительность голоса, размеры клипов, альфа, громкость LUFS), записывает шрифты бренда в `src/lib/fonts.generated.ts` и регистрирует ролик в `videos.json`. После любой правки в папке ролика — `sync` заново.
+- Данные ролика: `npm run sync -- ../topics/<topic>/videos/<папка ролика>` копирует файлы ролика в `remotion/public/<video_id>/` (те же относительные пути), `brand.json` с логотипом и звуками кита — в `public/_brand/`, пишет `meta.json` (длительность голоса, размеры клипов, альфа, громкость LUFS), записывает шрифты бренда в `src/lib/fonts.generated.ts` и регистрирует ролик в `videos.json`. После любой правки в папке ролика — `sync` заново.
 - Каждый ролик — композиция по записи в `videos.json`, код не правится: 1080×1920, 30 fps (или `storyboard.fps`), длительность = заставка + `words.json` `duration` (иначе конец последнего слова + 0,3 с) + концовка. Данные читает `calculateMetadata` из `public/<video_id>/` и передаёт props.
 - Id композиции — `video_id` с `_` → `-`: Remotion разрешает в id только `a-z A-Z 0-9 -` (проверено по коду `validate-composition-id`). Обложка — `<id>-cover`.
 
@@ -47,7 +47,7 @@ cd <проект>/remotion && npm install
 ## Обложка
 Композиция `<id>-cover` (Still 1080×1920): кадр аватара (`cover.avatar`, секунда `cover.at` от начала клипа; или `cover.image`) с увеличением `cover.zoom` от нижнего края (по умолчанию 1,2 — лицо поднимается в safe zone), затемнение сверху, хук `cover.text` шрифтом display внутри safe zone, `*слово*` — акцентом.
 ```
-npm run cover -- <id>-cover ../videos/<video_id>/out/cover_v1.png
+npm run cover -- <id>-cover ../topics/<topic>/videos/<папка ролика>/out/cover_v1.png
 ```
 Сетка на обложке — `npx remotion still <id>-cover out/cover_grid.png --props=props/safezone.json`. Instagram показывает обложку в сетке профиля обрезанной до 3:4 — проверить по актуальному интерфейсу; текст в safe zone (y 250–1250) в середину 1440 px попадает.
 
@@ -69,7 +69,7 @@ npm run cover -- <id>-cover ../videos/<video_id>/out/cover_v1.png
 
 После рендера — нормализация всего ролика в два прохода, скрипт шаблона (видео копируется без перекодирования, звук AAC 192k 48 кГц, третий проход проверяет результат, пути с пробелами и кириллицей работают):
 ```
-npm run loudnorm -- ../videos/<video_id>/out/render_v1.mp4 ../videos/<video_id>/out/final_v1.mp4
+npm run loudnorm -- ../topics/<topic>/videos/<папка ролика>/out/render_v1.mp4 ../topics/<topic>/videos/<папка ролика>/out/final_v1.mp4
 ```
 То же вручную:
 ```
@@ -80,9 +80,9 @@ ffmpeg -i out/render.mp4 -c:v copy -af loudnorm=I=-14:TP=-1:LRA=11:measured_I=<i
 
 ## Рендер
 ```
-npm run render:test  -- <id> ../videos/<video_id>/out/test_v1.mp4     # первые 10 с, кадры 0-299
-npm run render       -- <id> ../videos/<video_id>/out/render_v1.mp4   # полный, H.264, CRF 18
-npm run render:draft -- <id> ../videos/<video_id>/out/draft_v1.mp4    # черновик 540×960, CRF 23
+npm run render:test  -- <id> ../topics/<topic>/videos/<папка ролика>/out/test_v1.mp4     # первые 10 с, кадры 0-299
+npm run render       -- <id> ../topics/<topic>/videos/<папка ролика>/out/render_v1.mp4   # полный, H.264, CRF 18
+npm run render:draft -- <id> ../topics/<topic>/videos/<папка ролика>/out/draft_v1.mp4    # черновик 540×960, CRF 23
 ```
 Затем нормализация звука (выше) и `scripts/qa.py`.
 
