@@ -35,7 +35,7 @@
   .card .sub { color: var(--muted); font-size: 12px; }
   .swatches { display: flex; gap: 4px; margin: 8px 0 6px; }
   .swatches i { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); }
-  .fontdemo { font-size: 22px; line-height: 1.1; margin: 6px 0 2px; }
+  .fontdemo { font-size: 22px; line-height: 1.1; margin: 6px 0 2px; white-space: nowrap; }
   .row { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin: 8px 0; }
   .row label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
   input[type=text] { font: inherit; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; min-width: 220px; }
@@ -48,8 +48,9 @@
   .frame .safe { position: absolute; left: 6.5%; right: 16.7%; top: 13%; bottom: 34.9%; outline: 1px dashed rgba(255,255,255,.18); }
   .avatar { position: absolute; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
   .avatar svg { width: 100%; height: 100%; }
-  .hook { position: absolute; left: 6.5%; right: 16.7%; top: 15%; font-size: 34px; line-height: 1.02; font-weight: 700; text-transform: uppercase; }
-  .hand { font-size: 24px; margin-top: 6px; text-transform: none; font-weight: 400; }
+  .hook { position: absolute; left: 6.5%; right: 16.7%; top: 15%; font-size: 34px; line-height: 1.02; font-weight: 700; text-transform: uppercase; paint-order: stroke fill; overflow-wrap: anywhere; }
+  .shade { position: absolute; inset: 0; pointer-events: none; }
+  .hand { font-size: max(.7em, 15px); line-height: 1.1; margin-top: .3em; text-transform: none; font-weight: 400; -webkit-text-stroke: 0; }
   .caps { position: absolute; left: 6.5%; right: 16.7%; bottom: 37%; text-align: center; font-weight: 700; }
   .tag { position: absolute; left: 6.5%; top: 6.5%; padding: 6px 10px; border-radius: 8px; font-size: 13px; line-height: 1.15; }
   .tag b { display: block; font-size: 15px; }
@@ -62,6 +63,8 @@
   .result .ok { color: var(--ok); font-weight: 600; }
   #kp-settings { max-height: 160px; overflow: auto; font: 11px/1.35 ui-monospace, Consolas, monospace; background: rgba(127,127,127,.12); padding: 8px; border-radius: 8px; white-space: pre-wrap; word-break: break-all; }
   .copy { margin-top: 6px; font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: inherit; cursor: pointer; }
+  /* one column or a short window: the preview scrolls away with the page instead of covering the settings */
+  @media (max-width: 860px), (max-height: 760px) { .preview-col { position: static; } }
 </style>
 </head>
 <body>
@@ -121,6 +124,7 @@
   <div class="preview-col">
     <div class="frame" id="frame">
       <div class="avatar" id="avatar"></div>
+      <div class="shade" id="shade"></div>
       <div class="hook" id="hook"></div>
       <div class="tag" id="tag"></div>
       <div class="caps" id="caps"></div>
@@ -182,6 +186,8 @@ function loadFonts() {
   const fam = [...names].map(n => "family=" + n.replace(/ /g, "+") + ":wght@400;700").join("&");
   const l = document.createElement("link");
   l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?" + fam + "&display=swap";
+  // re-fit the hook once the web fonts are in: their width differs from the fallback font
+  l.onload = () => { if (document.fonts) document.fonts.ready.then(update); };
   document.head.appendChild(l);
 }
 
@@ -240,7 +246,7 @@ function update() {
     av.style.borderRadius = typeof box[4] === "string" ? box[4] : "0";
     av.style.border = (S.layout === "circle" || S.layout === "card") ? `3px solid ${pal.light}` : "0";
     av.style.background = pal.secondary;
-    av.innerHTML = avatarSvg(pal, (S.layout === "full" || S.layout === "bottom") ? "meet" : "slice");
+    av.innerHTML = avatarSvg(pal, S.layout === "bottom" ? "meet" : "slice");
   } else { av.style.display = "none"; }
   const hook = $("hook");
   hook.style.fontFamily = `'${f.display}'`; hook.style.color = pal.light;
@@ -248,7 +254,10 @@ function update() {
   // with the avatar at the top of the frame the hook lives in scenes, the preview shows only captions
   hook.style.display = below ? "none" : "block";
   hook.style.top = "15%";
-  hook.innerHTML = esc(O.hook) + (`<div class="hand" style="font-family:'${f.hand}';color:${pal.accent}">${esc(O.hand || "")}</div>`);
+  hook.innerHTML = esc(O.hook) + (O.hand ? `<div class="hand" style="font-family:'${f.hand}';color:${pal.accent}">${esc(O.hand)}</div>` : "");
+  hook.style.webkitTextStroke = `${(8 * k).toFixed(1)}px ${pal.bg}`;
+  $("shade").style.background = below ? "none"
+    : `linear-gradient(180deg, ${alpha(pal.bg, .93)} 0%, ${alpha(pal.bg, .6)} 38%, transparent 62%)`;
   const caps = $("caps");
   caps.style.display = S.captions.enabled ? "block" : "none";
   caps.style.fontFamily = `'${f.display}'`;
@@ -268,7 +277,34 @@ function update() {
   tag.style.borderLeft = `4px solid ${pal.accent}`;
   tag.innerHTML = `<b>${esc(S.tag.name || "Имя автора")}</b>${esc(S.tag.role || "кто вы")}`;
   $("badge").textContent = [S.intro && "заставка", S.transition && "переходы", S.outro && "концовка"].filter(Boolean).join(" · ") || "без бренд-кита";
+  fitHook();
+  fitFontDemos();
 }
+
+// Wide display fonts (Unbounded) must not run out of their card.
+function fitFontDemos() {
+  document.querySelectorAll(".fontdemo").forEach(el => {
+    let size = 22; el.style.fontSize = size + "px";
+    while (size > 12 && el.scrollWidth > el.clientWidth) { size -= 1; el.style.fontSize = size + "px"; }
+  });
+}
+
+// Shrink the hook (with the handwritten line) until it ends above the captions,
+// the avatar window ("bottom" layout) and 40% of the frame height.
+function fitHook() {
+  const hook = $("hook"), fr = $("frame");
+  if (hook.style.display === "none") return;
+  const H = fr.clientHeight;
+  let limit = H * 0.40;
+  const caps = $("caps");
+  if (caps.style.display !== "none" && caps.textContent.trim()) limit = Math.min(limit, caps.offsetTop - 10);
+  if (S.layout === "bottom") limit = Math.min(limit, $("avatar").offsetTop - 10);
+  let size = 34;
+  hook.style.fontSize = size + "px";
+  while (size > 14 && hook.offsetTop + hook.offsetHeight > limit) { size -= 1; hook.style.fontSize = size + "px"; }
+}
+const alpha = (hex, a) => /^#[0-9a-f]{6}$/i.test(hex)
+  ? hex + Math.round(a * 255).toString(16).padStart(2, "0") : "transparent";
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 
 function settings() {
