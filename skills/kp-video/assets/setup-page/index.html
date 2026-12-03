@@ -264,6 +264,9 @@ function update() {
   caps.style.fontSize = Math.round(S.captions.size * k) + "px";
   caps.style.color = pal.light;
   caps.style.webkitTextStroke = `1px ${pal.bg}`;
+  // "bottom" layout: captions on the seam between graphics and the avatar window, as in the render
+  if (S.layout === "bottom") { caps.style.top = (H * .45 * k) + "px"; caps.style.bottom = "auto"; caps.style.transform = "translateY(-50%)"; }
+  else { caps.style.top = ""; caps.style.bottom = ""; caps.style.transform = ""; }
   const words = (O.sample_caption || "").split(/\s+/);
   const shown = S.captions.mode === "word" ? [words[words.length - 1]] : words;
   caps.innerHTML = shown.map((w, i) => {
@@ -298,7 +301,8 @@ function fitHook() {
   let limit = H * 0.40;
   const caps = $("caps");
   if (caps.style.display !== "none" && caps.textContent.trim()) limit = Math.min(limit, caps.offsetTop - 10);
-  if (S.layout === "bottom") limit = Math.min(limit, $("avatar").offsetTop - 10);
+  if (S.layout === "bottom") limit = Math.min(limit, $("avatar").offsetTop - 10,
+    caps.style.display !== "none" && caps.textContent.trim() ? caps.offsetTop - caps.offsetHeight / 2 - 10 : Infinity);
   let size = 34;
   hook.style.fontSize = size + "px";
   while (size > 14 && hook.offsetTop + hook.offsetHeight > limit) { size -= 1; hook.style.fontSize = size + "px"; }

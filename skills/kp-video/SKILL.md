@@ -4,7 +4,7 @@ description: Производство экспертных коротких ве
 license: Proprietary
 compatibility: ИИ-агент с доступом к файлам и командной строке (Claude Code, Codex, OpenCode и др.), Python 3.10+, Node 20+, ffmpeg; аккаунт HeyGen с клоном голоса и аватаром; ключ ScrapeCreators для исследования. Ссылки на установку и ключи — references/setup.md.
 metadata:
-  version: "3.2"
+  version: "3.3"
   based_on: REELS_MOTION_STUDIO_V1 (эталон)
 ---
 # REELS_MOTION_STUDIO — kp-video

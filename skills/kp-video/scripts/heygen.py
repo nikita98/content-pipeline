@@ -412,6 +412,21 @@ def cmd_probe(a) -> None:
     print("Прослушайте пробы и выберите: tts --probe " + (out / "probe.json").as_posix() + " --pick <n>")
 
 
+TTS_FILES = ("voice.wav", "words.json", "captions.json", "tts_request.json", "tts_response.json")
+
+
+def keep_previous(out: Path) -> None:
+    """Previous voice-over is never overwritten: it moves to <out>/old/<time>/ (nothing is deleted)."""
+    old = [out / n for n in TTS_FILES if (out / n).exists()]
+    if not old:
+        return
+    dest = out / "old" / time.strftime("%Y%m%d-%H%M%S")
+    dest.mkdir(parents=True, exist_ok=True)
+    for f in old:
+        f.replace(dest / f.name)
+    print(f"Прежняя озвучка перенесена в {dest.as_posix()}/ (не удалена).")
+
+
 def cmd_tts(a) -> None:
     speed, expr = a.speed, a.expressiveness
     if a.probe:
@@ -453,6 +468,7 @@ def cmd_tts(a) -> None:
     if a.dry_run:
         print("\nНичего не отправлено (--dry-run).")
         return
+    keep_previous(out)
     write_json(out / "tts_request.json", body)
     r = request("POST", "/v3/models/audio/tts", body=body).get("data", {})
     write_json(out / "tts_response.json", r)

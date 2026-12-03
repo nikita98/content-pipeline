@@ -83,10 +83,11 @@
 ```
 topics/<topic>/videos/<date>_<slug>/
   progress.json          этап, контрольные точки A–E, утверждённые версии, журнал
+  .kp-lock.json          какой чат ведёт ролик (scripts/guard.py): token, note, since, updated
   report.md              отчёт по итогам ролика
   script/                script_vN.md, script_vN.json
   audio/                 voice.wav, tts_request.json, tts_response.json, words.json, captions.json,
-                         probe.json, probe_N.wav
+                         probe.json, probe_N.wav; old/<время>/ — прежние озвучки (tts переносит, не удаляет)
   avatar/                segments.json, v1.wav, v1.mp4|webm …
   storyboard/            storyboard.md, storyboard.json
   assets/                материалы, assets.json, stock_candidates.json
@@ -102,7 +103,8 @@ topics/<topic>/videos/<date>_<slug>/
   "mode": "full",
   "checkpoints": {
     "A": {"status": "approved", "at": "2026-12-01", "what": "идея #8, brand.json v1"},
-    "B": {"status": "approved", "at": "2026-12-01", "file": "script/script_v2.json"},
+    "B": {"status": "approved", "at": "2026-12-01", "file": "script/script_v2.json",
+          "files": {"script/script_v2.json": "<sha256>"}},
     "C": {"status": "pending"},
     "D": {"status": "pending"},
     "E": {"status": "pending"}
@@ -110,6 +112,7 @@ topics/<topic>/videos/<date>_<slug>/
   "log": [{"at": "2026-12-01T14:05", "stage": "script", "note": "v2: правки 1–3"}]
 }
 ```
+`files` — контрольные суммы утверждённых файлов, пишет `guard.py approve`, проверяет `guard.py verify`.
 `log` — запись при каждом переходе этапа и правке, время до минут: по нему отчёт считает, сколько занял этап.
 `stage`: research → visual → ideas → script → voice → avatar → storyboard → test → final → done.
 `mode`: `full` — с исследования; `topic` — тема задана пользователем, без банка идей; `fast` — по готовому сценарию пользователя, начинается со `script` (`additions.md`, раздел 1). Пропущенная точка — `"status": "skipped"`.
@@ -126,7 +129,7 @@ topics/<topic>/videos/<date>_<slug>/
   "voice_id": "<voice id>",
   "font_weights": {"display": ["400","500","700"], "hand": ["400","700"], "body": ["400","600","800"], "mono": ["400","700"]},
   "kit": {
-    "captions":   {"enabled": true, "font": "display", "weight": 700, "size": 84, "uppercase": true, "color": "light", "highlight": "accent", "stroke": "bg", "stroke_px": 10, "bottom_px": 40, "combine_ms": 800, "hold_ms": 600},
+    "captions":   {"enabled": true, "font": "display", "weight": 700, "size": 84, "uppercase": true, "color": "light", "highlight": "accent", "stroke": "bg", "stroke_px": 10, "bottom_px": 40, "bottom_layout": "seam", "combine_ms": 800, "hold_ms": 600},
     "intro":      {"enabled": false, "duration": 1.0, "title": "", "subtitle": "", "logo": true, "bg": "bg", "color": "light", "sfx": null},
     "outro":      {"enabled": false, "duration": 2.0, "title": "", "subtitle": "", "logo": true, "bg": "bg", "color": "light", "sfx": null},
     "author_tag": {"enabled": false, "name": "", "role": "", "from": 0.5, "duration": 3.5, "position": "top", "bg": "primary", "color": "light", "accent": "accent"},

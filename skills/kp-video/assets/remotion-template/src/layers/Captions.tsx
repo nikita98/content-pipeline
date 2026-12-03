@@ -1,12 +1,15 @@
 // Word-by-word captions from audio/captions.json (@remotion/captions),
 // the spoken word in the highlight color, inside the safe zone.
 // A storyboard scene with "captions": false hides them for its time range.
+// Avatar layout "bottom": captions sit on the seam between the graphics and the avatar
+// window (kit.captions.bottom_layout: seam | above | inside), not over the face.
 import React, {useMemo} from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {createTikTokStyleCaptions} from '@remotion/captions';
 import type {Caption} from '@remotion/captions';
 import {useVideo} from '../lib/context';
-import {SAFE, SAFE_BOX} from '../lib/kit';
+import {SAFE, SAFE_BOX, HEIGHT} from '../lib/kit';
+import {layoutBox} from './Avatar';
 
 export const CaptionsLayer: React.FC = () => {
   const {data, fonts, c} = useVideo();
@@ -31,6 +34,17 @@ export const CaptionsLayer: React.FC = () => {
   const sec = t / 1000;
   const hidden = data.storyboard.scenes.some((s) => s.captions === false && sec >= s.start && sec < s.end);
   if (hidden) return null;
+  const scene = data.storyboard.scenes.find((s) => sec >= s.start && sec < s.end);
+  const layout = scene?.avatar_layout ?? data.kit.avatar.layout ?? 'full';
+  const mode = k.bottom_layout ?? 'seam';
+  // Vertical place: default - above the bottom of the safe zone; "bottom" layout - at the window's top edge.
+  const seam = layoutBox('bottom', data.kit.avatar).top;
+  const place: React.CSSProperties =
+    layout === 'bottom' && mode === 'seam'
+      ? {top: seam, transform: 'translateY(-50%)'}
+      : layout === 'bottom' && mode === 'above'
+        ? {bottom: HEIGHT - seam + 20}
+        : {bottom: SAFE.bottom + (k.bottom_px ?? 40)};
 
   const page = pages.find((p) => t >= p.startMs && t < p.startMs + p.durationMs);
   if (!page || page.tokens.length === 0) return null;
@@ -53,7 +67,7 @@ export const CaptionsLayer: React.FC = () => {
           position: 'absolute',
           left: SAFE.left,
           width: SAFE_BOX.width,
-          bottom: SAFE.bottom + (k.bottom_px ?? 40),
+          ...place,
           display: 'flex',
           justifyContent: 'center',
           textAlign: 'center',

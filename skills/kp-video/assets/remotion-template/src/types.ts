@@ -109,6 +109,9 @@ export type KitCaptions = {
   stroke?: string;
   stroke_px?: number;
   bottom_px?: number; // distance from the bottom edge of the safe zone
+  // avatar layout "bottom": seam - centered on the top edge of the avatar window (default),
+  // above - right above the window, inside - as in other layouts (bottom_px)
+  bottom_layout?: 'seam' | 'above' | 'inside';
   combine_ms?: number;
   hold_ms?: number;
 };

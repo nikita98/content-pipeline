@@ -49,7 +49,7 @@ Id композиции — `video_id` с `_` → `-` (Remotion разрешае
 "kit": {
   "captions":   {"enabled": true, "font": "display", "weight": 700, "size": 84, "uppercase": true,
                  "color": "light", "highlight": "accent", "stroke": "bg", "stroke_px": 10,
-                 "bottom_px": 40, "combine_ms": 800, "hold_ms": 600},
+                 "bottom_px": 40, "bottom_layout": "seam", "combine_ms": 800, "hold_ms": 600},
   "intro":      {"enabled": false, "duration": 1.0, "title": "Название серии", "subtitle": "выпуск №1",
                  "logo": true, "bg": "bg", "color": "light", "sfx": null},
   "outro":      {"enabled": false, "duration": 2.0, "title": "Подпишись", "subtitle": "…",

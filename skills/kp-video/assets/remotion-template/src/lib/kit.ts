@@ -24,6 +24,7 @@ export const KIT_DEFAULTS: Required<Kit> = {
     stroke: 'bg',
     stroke_px: 10,
     bottom_px: 40,
+    bottom_layout: 'seam',
     combine_ms: 800,
     hold_ms: 600,
   },
