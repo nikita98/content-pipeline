@@ -194,6 +194,14 @@ const takeBrandFile = (rel) => {
   return name;
 };
 if (brand.logo) brand.logo = takeBrandFile(brand.logo);
+// Own font files (brand.json "font_files": {"display": "fonts/MyFont.ttf"}) -> public/_brand/.
+const FONT_EXT = /\.(ttf|otf|woff2?)$/i;
+for (const [role, rel] of Object.entries(brand.font_files ?? {})) {
+  if (!rel) continue;
+  if (!FONT_EXT.test(rel)) die(`brand.json font_files.${role}: "${rel}" is not a .ttf, .otf, .woff or .woff2 file`);
+  if (!fs.existsSync(path.resolve(brandRoot, rel))) die(`brand.json font_files.${role}: file not found: ${path.resolve(brandRoot, rel)}`);
+  brand.font_files[role] = takeBrandFile(rel);
+}
 for (const key of ['intro', 'outro', 'transition']) {
   if (brand.kit?.[key]?.sfx) brand.kit[key].sfx = takeBrandFile(brand.kit[key].sfx);
 }
@@ -212,6 +220,11 @@ const fontLines = [];
 const fontNotes = [];
 for (const [role, name] of Object.entries(brand.fonts ?? {})) {
   if (!name) continue;
+  if (brand.font_files?.[role]) {
+    // own file: no Google lookup; cyrillic is checked on the setup page and on rendered frames
+    fontNotes.push(`${role}=${name} (файл ${brand.font_files[role]})`);
+    continue;
+  }
   const entry = available.find((f) => norm(f.fontFamily) === norm(name) || norm(f.importName) === norm(name));
   if (!entry) die(`brand.json fonts.${role}: "${name}" is not a Google Fonts family in @remotion/google-fonts`);
   const info = (await import(`@remotion/google-fonts/${entry.importName}`)).getInfo();

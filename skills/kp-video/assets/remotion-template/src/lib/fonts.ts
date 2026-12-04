@@ -4,6 +4,7 @@
 // Font files come from fonts.gstatic.com: internet is needed for studio and render.
 import {useEffect, useState} from 'react';
 import {cancelRender, continueRender, delayRender} from 'remotion';
+import {brandFile} from './paths';
 import type {Brand, FontRole} from '../types';
 import {FONT_LOADERS} from './fonts.generated';
 
@@ -53,6 +54,21 @@ export const loadGoogleFont = (name: string, weights: string[]): Promise<string>
   return p;
 };
 
+// Own font file from brand.json "font_files" (copied to public/_brand/ by sync).
+export const loadFontFile = (name: string, file: string): Promise<string> => {
+  const key = `file|${name}|${file}`;
+  const hit = cache.get(key);
+  if (hit) return hit;
+  const p = (async () => {
+    const face = new FontFace(name, `url("${brandFile(file)}")`);
+    await face.load();
+    document.fonts.add(face);
+    return name;
+  })();
+  cache.set(key, p);
+  return p;
+};
+
 const stackFor = (brand: Brand | undefined): FontStack => {
   const out = {} as FontStack;
   for (const role of Object.keys(FALLBACK) as FontRole[]) {
@@ -72,7 +88,11 @@ export const useBrandFonts = (brand: Brand | undefined): FontStack => {
     }
     const jobs = (Object.keys(FALLBACK) as FontRole[])
       .filter((role) => brand.fonts?.[role])
-      .map((role) => loadGoogleFont(brand.fonts[role], brand.font_weights?.[role] ?? DEFAULT_WEIGHTS[role]));
+      .map((role) =>
+        brand.font_files?.[role]
+          ? loadFontFile(brand.fonts[role], brand.font_files[role] as string)
+          : loadGoogleFont(brand.fonts[role], brand.font_weights?.[role] ?? DEFAULT_WEIGHTS[role]),
+      );
     Promise.all(jobs)
       .then(() => continueRender(handle))
       .catch((err) => cancelRender(err));

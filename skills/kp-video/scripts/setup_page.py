@@ -43,11 +43,16 @@ PALETTES = [
 # Cyrillic checked (references/montage.md, «Шрифты»).
 FONT_PAIRS = [
     {"id": "oswald", "name": "Oswald + Caveat", "fonts": {"display": "Oswald", "hand": "Caveat", "body": "Montserrat", "mono": "JetBrains Mono"}},
-    {"id": "montserrat", "name": "Montserrat + Caveat", "fonts": {"display": "Montserrat", "hand": "Caveat", "body": "Inter", "mono": "JetBrains Mono"}},
+    {"id": "montserrat", "name": "Montserrat + Caveat (как @ai_avtomaton, @egorkuzminxr)", "fonts": {"display": "Montserrat", "hand": "Caveat", "body": "Inter", "mono": "JetBrains Mono"}},
     {"id": "unbounded", "name": "Unbounded + Marck Script", "fonts": {"display": "Unbounded", "hand": "Marck Script", "body": "Manrope", "mono": "JetBrains Mono"}},
     {"id": "russo", "name": "Russo One + Bad Script", "fonts": {"display": "Russo One", "hand": "Bad Script", "body": "Golos Text", "mono": "IBM Plex Mono"}},
     {"id": "yanone", "name": "Yanone Kaffeesatz + Neucha", "fonts": {"display": "Yanone Kaffeesatz", "hand": "Neucha", "body": "Onest", "mono": "JetBrains Mono"}},
+    # from competitors' videos (TikTok, 04.12.2026): the font of TikTok's own text, a soft grotesque, a caption under the frame
+    {"id": "tiktok", "name": "TikTok Sans + Caveat (текст TikTok, как @neirostroy67)", "fonts": {"display": "TikTok Sans", "hand": "Caveat", "body": "TikTok Sans", "mono": "JetBrains Mono"}},
+    {"id": "googlesans", "name": "Google Sans + Caveat (как @vels.nick)", "fonts": {"display": "Google Sans", "hand": "Caveat", "body": "Google Sans", "mono": "JetBrains Mono"}},
+    {"id": "roboto", "name": "Roboto + Caveat (подпись под кадром, как @mr.denis.ignatov)", "fonts": {"display": "Roboto", "hand": "Caveat", "body": "Roboto", "mono": "Roboto Mono"}},
 ]
+FONT_EXT = (".ttf", ".otf", ".woff", ".woff2")
 ROLES = ("bg", "primary", "secondary", "light", "accent")
 BRIEF_KEYS = {"tone": "Обращение", "cta": "CTA", "retention": "Правила удержания", "rhythm": "Ритм монтажа",
               "avatar_share": "Аватар на экране", "remotion_skills": "Скиллы Remotion"}
@@ -178,9 +183,22 @@ def cmd_prepare(a) -> None:
     brand = read_json(project / "brand.json")
     if brand.get("palette") and all(r in brand["palette"] for r in ROLES) and not any(p["colors"] == brand["palette"] for p in palettes):
         palettes.insert(0, {"id": "brand", "name": "Текущая (brand.json)", "colors": {r: brand["palette"][r] for r in ROLES}})
-    if brand.get("fonts") and not any(p["fonts"] == brand["fonts"] for p in pairs):
+    files = {r: v for r, v in (brand.get("font_files") or {}).items() if v}
+    if brand.get("fonts") and (files or not any(p["fonts"] == brand["fonts"] for p in pairs)):
         f = brand["fonts"]
-        pairs.insert(0, {"id": "brand", "name": f"{f.get('display')} + {f.get('hand')} (brand.json)", "fonts": f})
+        pair = {"id": "brand", "name": f"{f.get('display')} + {f.get('hand')} (brand.json)", "fonts": f}
+        if files:
+            # own font files: copy next to the page so the preview shows them
+            (out / "fonts").mkdir(exist_ok=True)
+            pair["files"] = {}
+            for role, rel in files.items():
+                src = project / rel
+                if src.is_file():
+                    shutil.copyfile(src, out / "fonts" / src.name)
+                    pair["files"][role] = src.name
+                else:
+                    print(f"Нет файла шрифта {src} (brand.json font_files.{role}) — в превью будет запасной шрифт.")
+        pairs.insert(0, pair)
     opts = {"project": project.name, "hook": a.hook, "hand": a.hand, "sample_caption": a.caption,
             "palettes": palettes, "font_pairs": pairs,
             "current": current_from_project(project, palettes, pairs, tdir)}
@@ -204,9 +222,28 @@ def cmd_apply(a) -> None:
     if st.get("palette"):
         brand["palette"] = {r: st["palette"][r] for r in ROLES}
         brand["accent_approved"] = True
+    missing = []
     if st.get("fonts"):
         brand["fonts"] = st["fonts"]
-        brand["fonts_checked"] = {"cyrillic": True, "license": "OFL, Google Fonts"}
+        own = {r: n for r, n in (st.get("font_files") or {}).items() if n}
+        if st.get("fonts_id") == "custom":
+            cyr = st.get("fonts_cyrillic") or {}
+            brand["fonts_checked"] = {"cyrillic": all(cyr.get(r, True) for r in st["fonts"]),
+                                      "license": "проверить: шрифт выбран пользователем"}
+            if own:
+                brand["font_files"] = {r: f"fonts/{Path(n).name}" for r, n in own.items()}
+                for r, rel in brand["font_files"].items():
+                    if not Path(rel).suffix.lower() in FONT_EXT:
+                        die(f"font_files.{r}: {rel} — не файл шрифта")
+                    if not (project / rel).is_file():
+                        missing.append(rel)
+            else:
+                brand.pop("font_files", None)
+            if not brand["fonts_checked"]["cyrillic"]:
+                print("ВНИМАНИЕ: страница не нашла кириллицу в одном из своих шрифтов — скажи пользователю.")
+        elif st.get("fonts_id") != "brand":
+            brand.pop("font_files", None)
+            brand["fonts_checked"] = {"cyrillic": True, "license": "Google Fonts, см. montage.md «Шрифты»"}
     kit = brand.setdefault("kit", {})
     c = s.get("captions", {})
     cap = kit.setdefault("captions", {})
@@ -253,6 +290,8 @@ def cmd_apply(a) -> None:
     (project / "setup").mkdir(exist_ok=True)
     (project / "setup" / "settings.json").write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"Записано: {bp}, {', '.join(str(p) for p in docs)}, {project / 'setup' / 'settings.json'}")
+    for rel in missing:
+        print(f"НЕТ ФАЙЛА ШРИФТА: {project / rel} — попроси пользователя положить его туда (или прислать в чат); без него npm run sync остановится.")
     for key, val in values.items():
         print(f"  {BRIEF_KEYS[key]}: {val}")
 

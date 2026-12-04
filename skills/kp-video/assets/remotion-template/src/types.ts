@@ -172,6 +172,8 @@ export type Brand = {
   accent_approved?: boolean;
   fonts: Record<FontRole, string>;
   font_weights?: Partial<Record<FontRole, string[]>>;
+  // own font files, relative to brand.json: {"display": "fonts/MyFont.ttf"}; the name stays in "fonts"
+  font_files?: Partial<Record<FontRole, string>>;
   logo?: string | null;
   kit?: Kit;
 };

@@ -11,6 +11,14 @@ import {useVideo} from '../lib/context';
 import {SAFE, SAFE_BOX, HEIGHT} from '../lib/kit';
 import {layoutBox} from './Avatar';
 
+let ctx2d: CanvasRenderingContext2D | null = null;
+const measure = (text: string, font: string): number => {
+  ctx2d = ctx2d ?? document.createElement('canvas').getContext('2d');
+  if (!ctx2d) return 0;
+  ctx2d.font = font;
+  return ctx2d.measureText(text).width;
+};
+
 export const CaptionsLayer: React.FC = () => {
   const {data, fonts, c} = useVideo();
   const frame = useCurrentFrame(); // relative to voice.wav
@@ -58,7 +66,15 @@ export const CaptionsLayer: React.FC = () => {
   // Shrink long pages so they stay within the 830 px safe width.
   const chars = page.text.length;
   const base = k.size ?? 84;
-  const size = Math.round(base * Math.max(0.6, Math.min(1, 22 / Math.max(chars, 1))));
+  let size = Math.round(base * Math.max(0.6, Math.min(1, 22 / Math.max(chars, 1))));
+  // A word is never broken: shrink until the longest word fits the safe width in the brand font
+  // (wide fonts, own font files). Fonts are loaded before render, so measureText sees them.
+  const longest = page.text
+    .split(/\s+/)
+    .reduce((a, b) => (b.length > a.length ? b : a), '');
+  const w = measure(k.uppercase ? longest.toUpperCase() : longest, `${k.weight ?? 700} ${size}px ${fonts[k.font ?? 'display']}`);
+  const room = SAFE_BOX.width - 2 * (k.stroke_px ?? 10);
+  if (w > room) size = Math.floor((size * room) / w);
 
   return (
     <AbsoluteFill style={{pointerEvents: 'none'}}>
@@ -84,7 +100,7 @@ export const CaptionsLayer: React.FC = () => {
             WebkitTextStroke: `${k.stroke_px ?? 10}px ${c(k.stroke, 'bg')}`,
             paintOrder: 'stroke fill',
             whiteSpace: 'pre-wrap',
-            overflowWrap: 'break-word',
+            overflowWrap: 'normal',
             maxWidth: SAFE_BOX.width,
           }}
         >

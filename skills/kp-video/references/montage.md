@@ -19,12 +19,14 @@ cd <проект>/remotion && npm install
 
 ## Шрифты
 - Только с кириллицей. Проверка шрифта Google Fonts: ответ `https://fonts.googleapis.com/css2?family=<Имя>` с браузерным User-Agent содержит блок `/* cyrillic */`.
+- Проверено с кириллицей 04.12.2026 (CSS Google Fonts и `getInfo().subsets` в `@remotion/google-fonts` 4.0.548): TikTok Sans, Google Sans, Roboto, Roboto Mono — пары по роликам конкурентов (`setup_page.py`, `FONT_PAIRS`). Лицензии TikTok Sans и Google Sans — проверить на fonts.google.com (сайт недоступен из облачной среды). Нет кириллицы: Lobster Two, Google Sans Flex.
 - Проверено с кириллицей: Oswald, Russo One, Unbounded, Yanone Kaffeesatz, Tektur, Rubik Mono One, Caveat, Marck Script, Bad Script, Neucha, Pacifico, Montserrat, Manrope, Golos Text, Onest, JetBrains Mono, IBM Plex Mono. Без кириллицы: Bebas Neue.
 - В шаблоне шрифт задаётся именем в `brand.json` (`fonts.display|hand|body|mono`). `sync` ищет имя в `@remotion/google-fonts`, проверяет `getInfo().subsets` на `cyrillic` (Bebas Neue — ошибка) и пишет импорт в `src/lib/fonts.generated.ts`; при рендере грузятся веса из `font_weights` (по умолчанию display 400/500/700, hand 400/700, body 400/600/800, mono 400/700) с `subsets: ['cyrillic', 'latin']`, рендер ждёт загрузки (`delayRender`).
 - Не грузить шрифт по имени через `getAvailableFonts()` в коде композиции: сборка тянет все 1848 модулей шрифтов, сборка выросла с 23 до 200 с, обложка — с 13 до 141 с (замер на ПК ниже).
 - Oswald (субтитры, заголовки, «Ё», «Щ»), Caveat (подписи, «№»), Montserrat (плашка автора), JetBrains Mono (микронадписи) — кириллица проверена на кадрах рендера. Знак «₽» отрисовался, но каким шрифтом (Oswald или запасной) — не проверено.
 - Шрифты качаются с fonts.gstatic.com: для studio и рендера нужен интернет.
-- Свои шрифты (файлы) — `@font-face` со `staticFile()`; лицензия — в `assets.json`.
+- Свои шрифты (файлы) — `brand.json` → `font_files` (`{"display": "fonts/MyFont-Bold.ttf"}`, путь от `brand.json`; имя семейства — в `fonts`). `sync` копирует файл в `public/_brand/` и не ищет это имя в Google Fonts; шаблон грузит его через `FontFace` (`src/lib/fonts.ts`, `loadFontFile`). Кириллицу файла `sync` не проверяет: её проверяет страница настроек (ширина текста с двумя разными запасными шрифтами) и кадры рендера. Проверено 04.12.2026 на DejaVu Sans Bold. Лицензия — на пользователе, в `fonts_checked.license` — «проверить».
+- Субтитры не переносят слово по буквам: размер уменьшается, пока самое длинное слово страницы не встанет в ширину safe zone в шрифте бренда (`layers/Captions.tsx`, `measureText`).
 
 ## Слои композиции
 Снизу вверх (`src/Video.tsx`): фон `palette.bg` → сцены (`Back`) → аватар → сцены (`Front`) → фирменные переходы → плашка автора → субтитры → заставка/концовка → сетка safe zone.

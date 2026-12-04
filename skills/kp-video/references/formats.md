@@ -124,6 +124,7 @@ topics/<topic>/videos/<date>_<slug>/
   "accent_approved": false,
   "fonts": {"display": "Oswald", "hand": "Caveat", "body": "Montserrat", "mono": "JetBrains Mono"},
   "fonts_checked": {"cyrillic": true, "license": "OFL, Google Fonts"},
+  "font_files": {"display": "fonts/MyFont-Bold.ttf"},
   "logo": null,
   "avatar_look": "<look id>",
   "voice_id": "<voice id>",
@@ -138,6 +139,7 @@ topics/<topic>/videos/<date>_<slug>/
   }
 }
 ```
+`font_files` — необязательно: свой файл шрифта для роли, путь от `brand.json`; имя семейства — в `fonts` (`montage.md`, «Шрифты»).
 `kit` — бренд-кит серии; все поля необязательные, выше — значения по умолчанию. Цвета — роль из `palette` или HEX; пути `logo` и `sfx` — от папки `brand.json`. Переопределение для одного ролика — `kit` в записи ролика в `remotion/videos.json`.
 
 ## topics/<topic>/ideas.json
