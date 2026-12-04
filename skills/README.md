@@ -22,7 +22,7 @@ skills/kp-<шаг>/
 
 ## Установка на пустой компьютер (для пользователя)
 
-Публичный репозиторий https://github.com/nikita98/kp-skills — скрипты установки и kp-video без `evals/`. Одна команда ставит недостающие Node.js 20+, Python 3.10+, ffmpeg (Windows — winget, macOS — Homebrew), mediapipe и кладёт скилл всем найденным агентам (`~/.claude/skills/`, `~/.agents/skills/`); агента нет — пишет, какой поставить.
+Публичный репозиторий https://github.com/nikita98/kp-skills — скрипты установки и kp-video без `evals/`. Одна команда ставит недостающие Node.js 20+, Python 3.10+, ffmpeg (Windows — winget, macOS — Homebrew), общее окружение `~/.kp-video/` (распознавание речи, yt-dlp, mediapipe, Remotion), кладёт скилл всем найденным агентам (`~/.claude/skills/`, `~/.agents/skills/`) и открывает страницу «Подключение сервисов» для ключей (`connect.py`); агента нет — пишет, какой поставить.
 - Windows (PowerShell): `irm https://raw.githubusercontent.com/nikita98/kp-skills/main/install.ps1 | iex`
 - macOS (Терминал): `curl -fsSL https://raw.githubusercontent.com/nikita98/kp-skills/main/install.sh | bash`
 
