@@ -31,6 +31,7 @@
 - 16 — шрифты по роликам конкурентов: скачаны выбросы TikTok (@neirostroy67, @egorkuzminxr, @mr.denis.ignatov, @vels.nick; Instagram из облачной среды закрыт прокси). Добавлены пары: TikTok Sans + Caveat (текст TikTok), Google Sans + Caveat, Roboto + Caveat (подпись под кадром); Montserrat + Caveat подписана как у @ai_avtomaton и @egorkuzminxr. Кириллица проверена; лицензии TikTok Sans и Google Sans — проверить.
 - 17 — «Своя» тема и «Свои» шрифты на странице настроек: пять цветов вручную или с картинки; шрифт по имени из Google Fonts или свой файл с проверкой кириллицы. Шаблон Remotion подключает файл шрифта (`brand.json` → `font_files`). Проверено: страница в Chromium, `apply`, `sync`, рендер кадра со своим файлом.
 - Попутно: субтитры больше не рвут слово по буквам при широком шрифте.
+- Установка одной командой — `npx skills add "nikita98/content-pipeline#<ветка>@kp-video" -g -a claude-code -y` (`skills/README.md`). При проверке нашлась ошибка с v3.1: `description` в `SKILL.md` без кавычек с `: ` внутри — невалидный YAML, установщик скилл не видел. Исправлено (кавычки, 935 символов). Влияла ли ошибка на срабатывание в Claude Code — не проверено.
 
 ## Правки 03.12.2026, третья часть — внесены (v3.3)
 Решения 59–60.
