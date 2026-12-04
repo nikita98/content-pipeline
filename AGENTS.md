@@ -29,6 +29,8 @@ app/                     локальный интерфейс в браузер
 installer/               Windows-установщик (Inno Setup) — пока не поддерживается, не править
 .github/workflows/       CI: сборка установщика (ветка installer, теги v*, ручной запуск)
 tools/install_skills.py  копирует skills/ в .claude/skills/ и .agents/skills/ (обе папки не в git)
+tools/public/            скрипты установки для публичного репозитория nikita98/kp-skills (install.ps1, install.sh)
+tools/publish_skills.py  собирает клон kp-skills: tools/public/ + skills/kp-video без evals
 start*.bat, start*.command  запуск интерфейса (Windows / macOS) — пока не поддерживается
 ```
 Нумерация файлов в `analysis/` и `research/` — порядок появления; пропуск номера (`research/06`) не ошибка.
@@ -41,6 +43,7 @@ start*.bat, start*.command  запуск интерфейса (Windows / macOS) 
 - Интерфейс: `python app/server.py [--section bench] [--no-browser] [--port 8765]`.
 - Проверка интерфейса: `python -m py_compile app/server.py app/core/*.py app/modules/*.py app/setup/*.py`.
 - Скиллы в папки агентов: `python tools/install_skills.py [kp-bench]`.
+- Обновить публичный репозиторий установки: `python tools/publish_skills.py --out <клон nikita98/kp-skills>`, затем коммит и пуш в нём.
 - Свод результатов стенда: `python skills/kp-bench/scripts/summary.py` (пишет `site/data/bench_results.json`).
 - Установщик: `python installer/build.py --version <x.y.z> [--no-compile] [--no-fetch]` (подробно — `installer/README.md`).
 

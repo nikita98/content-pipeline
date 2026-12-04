@@ -20,7 +20,17 @@ skills/kp-<шаг>/
 
 Правим только здесь. Копии для агентов: `python tools/install_skills.py [имя]` → `.claude/skills/` и `.agents/skills/` (не в git, `evals/` не копируется).
 
-## Установка одной командой (на компьютере тестировщика или пользователя)
+## Установка на пустой компьютер (для пользователя)
+
+Публичный репозиторий https://github.com/nikita98/kp-skills — скрипты установки и kp-video без `evals/`. Одна команда ставит недостающие Node.js 20+, Python 3.10+, ffmpeg (Windows — winget, macOS — Homebrew), mediapipe и кладёт скилл всем найденным агентам (`~/.claude/skills/`, `~/.agents/skills/`); агента нет — пишет, какой поставить.
+- Windows (PowerShell): `irm https://raw.githubusercontent.com/nikita98/kp-skills/main/install.ps1 | iex`
+- macOS (Терминал): `curl -fsSL https://raw.githubusercontent.com/nikita98/kp-skills/main/install.sh | bash`
+
+Обновить публичный репозиторий после правок скилла: `python tools/publish_skills.py --out <клон kp-skills>`, затем коммит и пуш там. Исходники скриптов — `tools/public/` (правим здесь, не в kp-skills).
+
+Проверено 04.12.2026 в Linux: `install.sh` по публичной ссылке (с агентом и без, повторная установка, не хватает программы), `npx skills add nikita98/kp-skills@kp-video`. Не проверено: `install.ps1` (запуск PowerShell в облачной среде заблокирован), установка программ через winget и Homebrew на настоящих Windows и Mac.
+
+## Установка одной командой из рабочего репозитория (для тестировщика, нужны Node.js и Git с доступом)
 
 Одна команда для Windows и macOS, ставит скилл всем ИИ-агентам, которые есть на компьютере:
 ```
