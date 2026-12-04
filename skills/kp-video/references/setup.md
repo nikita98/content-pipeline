@@ -13,6 +13,7 @@
 | ffmpeg (с ffprobe) | звук, кадры, проверка ролика | https://ffmpeg.org/download.html; Windows: `winget install Gyan.FFmpeg` (сборки https://www.gyan.dev/ffmpeg/builds/) | `ffmpeg -version` |
 | Remotion | монтаж | ставится из шаблона: `npm install` в `<проект>/remotion/` (~300 МБ, плюс ~130 МБ Chrome при первом рендере); https://www.remotion.dev/docs/ | `npm run typecheck` |
 | yt-dlp | скачивание роликов конкурентов для разбора | `python -m pip install -U "yt-dlp[default,curl-cffi]"`; https://github.com/yt-dlp/yt-dlp | `python -m yt_dlp --version` |
+| MediaPipe | автоматическая проверка губ аватара (`lipsync.py`) | `python -m pip install mediapipe numpy` (тянет OpenCV и matplotlib; в Linux-среде заняло около 600 МБ на диске, на Windows — проверить); колёса есть для Windows x64 и ARM, macOS только Apple Silicon (на Mac с Intel не ставится — губы глазами); модель лица 3,7 МБ скачивается при первом запуске; https://pypi.org/project/mediapipe/ | `python -c "import mediapipe"` |
 | Распознавание речи (по желанию) | текст роликов без субтитров (Instagram Reels) | faster-whisper: `python -m pip install faster-whisper`; https://github.com/SYSTRAN/faster-whisper | — |
 | Higgsfield CLI (проба) | аватар и озвучка как замена HeyGen — пока проверяется | `npm install -g @higgsfield/cli`, вход `higgsfield auth login`; https://github.com/higgsfield-ai/cli | `higgsfield --version` |
 
@@ -138,10 +139,10 @@
 
 ## Музыка и звуки
 
-Скачиваются вручную или браузером, после «да» пользователя (`additions.md`, раздел 10). Лицензию проверяй на странице трека.
+Скачиваются вручную или браузером, после «да» пользователя (`additions.md`, раздел 10).
 - YouTube Audio Library — https://studio.youtube.com → «Фонотека» (нужен канал YouTube).
 - Pixabay Music — https://pixabay.com/music/, звуки — https://pixabay.com/sound-effects/ (через API не отдаются).
-- Freesound — https://freesound.org (лицензии разные, у CC BY — атрибуция).
+- Freesound — https://freesound.org
 
 ## Шрифты
 

@@ -228,8 +228,7 @@ def cmd_apply(a) -> None:
         own = {r: n for r, n in (st.get("font_files") or {}).items() if n}
         if st.get("fonts_id") == "custom":
             cyr = st.get("fonts_cyrillic") or {}
-            brand["fonts_checked"] = {"cyrillic": all(cyr.get(r, True) for r in st["fonts"]),
-                                      "license": "проверить: шрифт выбран пользователем"}
+            brand["fonts_checked"] = {"cyrillic": all(cyr.get(r, True) for r in st["fonts"])}
             if own:
                 brand["font_files"] = {r: f"fonts/{Path(n).name}" for r, n in own.items()}
                 for r, rel in brand["font_files"].items():
@@ -243,7 +242,7 @@ def cmd_apply(a) -> None:
                 print("ВНИМАНИЕ: страница не нашла кириллицу в одном из своих шрифтов — скажи пользователю.")
         elif st.get("fonts_id") != "brand":
             brand.pop("font_files", None)
-            brand["fonts_checked"] = {"cyrillic": True, "license": "Google Fonts, см. montage.md «Шрифты»"}
+            brand["fonts_checked"] = {"cyrillic": True}
     kit = brand.setdefault("kit", {})
     c = s.get("captions", {})
     cap = kit.setdefault("captions", {})

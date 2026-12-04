@@ -92,7 +92,7 @@ topics/<topic>/videos/<date>_<slug>/
   storyboard/            storyboard.md, storyboard.json
   assets/                материалы, assets.json, stock_candidates.json
   out/                   test_vN.mp4, final_vN.mp4
-  qa/                    report.json, report.md, contact_sheet.png, safe_zone.png
+  qa/                    report.json, report.md, contact_sheet.png, safe_zone.png, lipsync.json (scripts/lipsync.py)
 ```
 
 ## progress.json
@@ -123,7 +123,7 @@ topics/<topic>/videos/<date>_<slug>/
   "palette": {"bg": "#171315", "primary": "#450D20", "secondary": "#79253F", "light": "#F3E8DC", "accent": "#FF496C"},
   "accent_approved": false,
   "fonts": {"display": "Oswald", "hand": "Caveat", "body": "Montserrat", "mono": "JetBrains Mono"},
-  "fonts_checked": {"cyrillic": true, "license": "OFL, Google Fonts"},
+  "fonts_checked": {"cyrillic": true},
   "font_files": {"display": "fonts/MyFont-Bold.ttf"},
   "logo": null,
   "avatar_look": "<look id>",
@@ -208,7 +208,7 @@ topics/<topic>/videos/<date>_<slug>/
 [{"id": "a03", "file": "assets/heygen_logo.svg", "kind": "logo|photo|video|music|sfx|font",
   "source": "https://…", "license": "…", "attribution": "…", "real": true}]
 ```
-Без источника и лицензии материал в монтаж не идёт. Сток пишет сюда `stock.py download`; кандидаты поиска — `assets/stock_candidates.json`. `real: false` — сгенерированное изображение, не выдавать за реальное.
+`source` — откуда взят материал. `license` и `attribution` заполняет `stock.py`; у остальных материалов можно не писать, лицензию агент не проверяет (`additions.md`, раздел 0). Сток пишет сюда `stock.py download`; кандидаты поиска — `assets/stock_candidates.json`. `real: false` — сгенерированное изображение, не выдавать за реальное.
 
 ## refs/<platform>_<id>/rhythm.json
 ```json

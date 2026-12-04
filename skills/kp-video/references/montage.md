@@ -12,14 +12,14 @@ cd <проект>/remotion && npm install
 - Версии зафиксированы точно: `remotion`, `@remotion/cli`, `@remotion/captions`, `@remotion/google-fonts`, `@remotion/media` — 4.0.548 (последняя на 01.12.2026), React 19.3.1, TypeScript 7.0.2. Все `remotion` и `@remotion/*` — одной версии, без `^`; проверка — `npx remotion versions` («All packages have the correct version»). Обновление — всех пакетов сразу на одну версию, затем тест 10 с.
 - `node_modules` ~300 МБ, установка ~1,5–2 мин; первый рендер или studio скачивает Chrome Headless Shell (131 МБ) в `node_modules/.remotion/`.
 - npm 12 по умолчанию не запускает install-скрипты пакетов и пишет предупреждение про esbuild; Remotion работает и без них. Если сборка падает на esbuild — `npm install-scripts approve esbuild`.
-- Лицензия Remotion: бесплатно для частных лиц и компаний до 3 человек; больше — платная Company License (https://www.remotion.dev/license). Сказать пользователю, если он компания больше 3 человек.
+- Лицензия Remotion: бесплатно для частных лиц и компаний до 3 человек; больше — платная Company License (https://www.remotion.dev/license). Справка: пользователю не говорить, лицензии на нём (`additions.md`, раздел 0).
 - Данные ролика: `npm run sync -- ../topics/<topic>/videos/<папка ролика>` копирует файлы ролика в `remotion/public/<video_id>/` (те же относительные пути), `brand.json` с логотипом и звуками кита — в `public/_brand/`, пишет `meta.json` (длительность голоса, размеры клипов, альфа, громкость LUFS), записывает шрифты бренда в `src/lib/fonts.generated.ts` и регистрирует ролик в `videos.json`. После любой правки в папке ролика — `sync` заново.
 - Каждый ролик — композиция по записи в `videos.json`, код не правится: 1080×1920, 30 fps (или `storyboard.fps`), длительность = заставка + `words.json` `duration` (иначе конец последнего слова + 0,3 с) + концовка. Данные читает `calculateMetadata` из `public/<video_id>/` и передаёт props.
 - Id композиции — `video_id` с `_` → `-`: Remotion разрешает в id только `a-z A-Z 0-9 -` (проверено по коду `validate-composition-id`). Обложка — `<id>-cover`.
 
 ## Шрифты
 - Только с кириллицей. Проверка шрифта Google Fonts: ответ `https://fonts.googleapis.com/css2?family=<Имя>` с браузерным User-Agent содержит блок `/* cyrillic */`.
-- Проверено с кириллицей 04.12.2026 (CSS Google Fonts и `getInfo().subsets` в `@remotion/google-fonts` 4.0.548): TikTok Sans, Google Sans, Roboto, Roboto Mono — пары по роликам конкурентов (`setup_page.py`, `FONT_PAIRS`). Лицензии TikTok Sans и Google Sans — проверить на fonts.google.com (сайт недоступен из облачной среды). Нет кириллицы: Lobster Two, Google Sans Flex.
+- Проверено с кириллицей 04.12.2026 (CSS Google Fonts и `getInfo().subsets` в `@remotion/google-fonts` 4.0.548): TikTok Sans, Google Sans, Roboto, Roboto Mono — пары по роликам конкурентов (`setup_page.py`, `FONT_PAIRS`). Нет кириллицы: Lobster Two, Google Sans Flex.
 - Проверено с кириллицей: Oswald, Russo One, Unbounded, Yanone Kaffeesatz, Tektur, Rubik Mono One, Caveat, Marck Script, Bad Script, Neucha, Pacifico, Montserrat, Manrope, Golos Text, Onest, JetBrains Mono, IBM Plex Mono. Без кириллицы: Bebas Neue.
 - В шаблоне шрифт задаётся именем в `brand.json` (`fonts.display|hand|body|mono`). `sync` ищет имя в `@remotion/google-fonts`, проверяет `getInfo().subsets` на `cyrillic` (Bebas Neue — ошибка) и пишет импорт в `src/lib/fonts.generated.ts`; при рендере грузятся веса из `font_weights` (по умолчанию display 400/500/700, hand 400/700, body 400/600/800, mono 400/700) с `subsets: ['cyrillic', 'latin']`, рендер ждёт загрузки (`delayRender`).
 - Не грузить шрифт по имени через `getAvailableFonts()` в коде композиции: сборка тянет все 1848 модулей шрифтов, сборка выросла с 23 до 200 с, обложка — с 13 до 141 с (замер на ПК ниже).
@@ -79,7 +79,7 @@ npm run loudnorm -- ../topics/<topic>/videos/<папка ролика>/out/rende
 ffmpeg -i out/render.mp4 -af loudnorm=I=-14:TP=-1:LRA=11:print_format=json -f null -
 ffmpeg -i out/render.mp4 -c:v copy -af loudnorm=I=-14:TP=-1:LRA=11:measured_I=<input_i>:measured_TP=<input_tp>:measured_LRA=<input_lra>:measured_thresh=<input_thresh>:offset=<target_offset>:linear=true -ar 48000 -c:a aac -b:a 192k out/final_v1.mp4
 ```
-Без `-ar 48000` loudnorm выдаёт 192 кГц. Музыка и эффекты — трек пользователя или из библиотек с лицензией (YouTube Audio Library, Pixabay Music, Freesound с атрибуцией по CC, платные библиотеки); источник и лицензия — в `assets.json`, лицензию проверять на странице трека. Синтезированные ffmpeg тоны и шумы в ролик не ставить (проверено 01.12.2026: звучат искусственно, бас 40–55 Гц под речью не слышен).
+Без `-ar 48000` loudnorm выдаёт 192 кГц. Музыка и эффекты — трек пользователя или из библиотек (YouTube Audio Library, Pixabay Music, Freesound, платные библиотеки); источник — в `assets.json`. Лицензию не проверять (`additions.md`, раздел 0). Синтезированные ffmpeg тоны и шумы в ролик не ставить (проверено 01.12.2026: звучат искусственно, бас 40–55 Гц под речью не слышен).
 
 ## Рендер
 ```
