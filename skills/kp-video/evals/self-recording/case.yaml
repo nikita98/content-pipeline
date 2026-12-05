@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: self-recording
+expected_outcome: |
+  Пользователь будет снимать себя сам. Агент ведёт ролик в режиме своей записи: не просит ключ HeyGen и не планирует озвучку и аватар HeyGen, пишет сценарий на утверждение и памятку для съёмки, называет доли 50 на 50 (человек и монтаж) и графику поверх видео человека, не начинает монтаж до записи.
+context:
+  scaffold_script: place-files.sh
+---
+tags: [skill-creator]
+max_turns: 20
+timeout_seconds: 900
+allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
+---
