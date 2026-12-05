@@ -211,8 +211,20 @@ footer{padding:28px max(5vw,16px);background:#120f10;color:var(--mute);font-size
         <h3>Когда тратятся кредиты</h3>
         <p>Только после двух ваших «да»: идея выбрана и сценарий утверждён. Затем — проба голоса и озвучка, после утверждения звучания — аватар. Перед каждой тратой агент называет объём: сколько символов текста и секунд аватара.</p>
         <p>Нет кредитов — агент остановится и скажет, где пополнить, а пока сделает то, что кредитов не тратит: исследование, идеи, сценарий, раскадровку.</p>
-        <div class="note" style="margin-bottom:0"><b>HeyGen в Claude как коннектор</b> (MCP, вход через браузер, тратит кредиты подписки, а не API) — сейчас проверяем, подходит ли он для озвучки и аватара в нашем порядке работы. Пока основной путь — ключ API.</div>
       </div>
+    </div>
+    <div class="card" id="mcp" style="margin-top:clamp(18px,3vw,36px)">
+      <h3>Подключить HeyGen к Claude — коннектор</h3>
+      <p>Коннектор (MCP) даёт Claude прямой доступ к вашему аккаунту HeyGen: вход через браузер, без ключа; генерация через него тратит кредиты подписки, а не API. Скилл пока делает озвучку и аватар по ключу API, работу через коннектор проверяем.</p>
+      <p><b>Проще всего — напишите агенту «подключи HeyGen к Claude».</b> Команду он выполнит сам, вам останется войти в HeyGen. Вручную:</p>
+      <ol>
+        <li>В терминале (Windows — PowerShell, Mac — «Терминал»):
+          <div class="code" style="padding-left:0"><pre id="c-mcp">claude mcp add --transport http --scope user heygen https://mcp.heygen.com/mcp/v1/</pre><button class="copy" data-c="c-mcp">Копировать</button></div>
+          <span class="mute"><code>--scope user</code> — коннектор доступен во всех проектах.</span></li>
+        <li>В Claude Code введите <code>/mcp</code>, выберите <b>heygen</b> → <b>Authenticate</b>. Откроется браузер — войдите в аккаунт HeyGen.</li>
+        <li>В приложении или на сайте Claude: <a href="https://claude.ai/settings/connectors">Настройки → Коннекторы</a> → добавить свой коннектор с адресом <code>https://mcp.heygen.com/mcp/v1/</code>. Названия пунктов меню могут отличаться — этот путь мы ещё не проверяли.</li>
+      </ol>
+      <p class="mute" style="margin-top:8px">Адрес и команда — из официального репозитория <a href="https://github.com/heygen-com/skills">heygen-com/skills</a>.</p>
     </div>
   </div>
 </section>
