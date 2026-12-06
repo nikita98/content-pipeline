@@ -1,0 +1,8 @@
+{
+  "palette": {"bg": "#0F1B2D", "primary": "#1E3A5F", "secondary": "#3D6A99", "light": "#F4F1EA", "accent": "#FFB800"},
+  "accent_approved": true,
+  "fonts": {"display": "Oswald", "hand": "Caveat", "body": "Montserrat", "mono": "JetBrains Mono"},
+  "fonts_checked": {"cyrillic": true, "license": "OFL, Google Fonts"},
+  "logo": null,
+  "kit": {"captions": {"enabled": true}, "transition": {"enabled": true}}
+}

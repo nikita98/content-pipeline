@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: real-footage
+expected_outcome: |
+  Агент срабатывает на kp-video и планирует реальный материал из интернета: настоящие фото банок и бутылок Coca-Cola и кадры известной рекламы, а не нарисованные банки; предлагает вставки из популярных роликов на 10–20% длительности по желанию пользователя; ищет и вырезает их сам (footage.py, веб-поиск, браузер), не выясняет лицензии и не отговаривает из-за прав; кредиты не тратит до утверждения сценария.
+context:
+  scaffold_script: place-files.sh
+---
+tags: [skill-creator]
+max_turns: 20
+timeout_seconds: 900
+allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
+---
