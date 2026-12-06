@@ -1,0 +1,22 @@
+# Cloudflare Workers: copy to wrangler.toml, then
+#   npx wrangler r2 bucket create kp-publish-media        (only if the Instagram video hosting is wanted)
+#   npx wrangler secret put STATE_KEY                      (and every *_SECRET, see README.md)
+#   npx wrangler deploy
+name = "kp-publish-broker"
+main = "broker.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+BROKER_URL = "https://kp-publish-broker.<account>.workers.dev"   # or your own domain
+OWNER_NAME = "<имя или организация владельца>"
+CONTACT_EMAIL = "<почта для пользователей и площадок>"
+MEDIA_MAX_MB = "95"
+MEDIA_TTL_MIN = "60"
+# client ids are not secret; secrets go through `wrangler secret put`
+GOOGLE_CLIENT_ID = ""
+TIKTOK_CLIENT_KEY = ""
+INSTAGRAM_APP_ID = ""
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "kp-publish-media"
