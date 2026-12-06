@@ -1,0 +1,15 @@
+{
+  "video_id": "smm-experts_2026-12-01_test",
+  "stage": "done",
+  "mode": "full",
+  "checkpoints": {
+    "A": {"status": "approved", "at": "2026-12-01", "what": "идея #3 «Почему у эксперта нет заявок из рилс», brand.json v1"},
+    "B": {"status": "approved", "at": "2026-12-01", "file": "script/script_v1.json"},
+    "C": {"status": "approved", "at": "2026-12-02"},
+    "D": {"status": "approved", "at": "2026-12-02"},
+    "E": {"status": "approved", "at": "2026-12-03", "file": "out/final_v1.mp4"}
+  },
+  "log": [
+    {"at": "2026-12-03T16:40", "stage": "qa", "note": "final_v1 проверен, отчёт report.md"}
+  ]
+}

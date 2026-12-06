@@ -43,3 +43,13 @@
 - YouTube: приватность загрузок из непроверенного проекта — загрузить один тестовый ролик.
 - Instagram: публикация своему аккаунту из приложения в режиме разработки без ревью.
 - Цены всех сервисов на их сайтах; поддерживает ли выбранный сервис загрузку по API.
+
+## Итог (06.12.2026)
+Владелец выбрал вариант 4 — агент + официальные API — для Reels, Shorts, Telegram и TikTok (решение 78). Сделано в kp-video 3.13: `skills/kp-video/scripts/publish.py`, порядок — `skills/kp-video/references/additions.md`, раздел 13. Открытые вопросы владельцу — `docs/kp-video/todo.md`, раздел v3.13.
+
+## Меньше ли охват у роликов, опубликованных через API
+Независимых исследований не нашлось. Что есть:
+- Сервисы отложенного постинга (продают публикацию через API) проверяли сами и разницы не нашли: [Hootsuite, эксперимент](https://blog.hootsuite.com/experiment-third-party-scheduling-instagram/), [Buffer](https://buffer.com/resources/scheduled-posts/), [Metricool](https://metricool.com/does-scheduling-social-media-posts-affect-reach/), [Agorapulse](https://agorapulse.com/social-media-lab/instagram-3rd-party-tools), [Planoly](https://www.planoly.com/blog/does-scheduling-your-posts-affect-your-post-reach.md). Слова главы Instagram Адама Моссери, что API-публикации не штрафуются, — только в пересказе этих блогов, первоисточник не найден.
+- [Zernio](https://zernio.com/blog/do-scheduled-posts-get-less-reach.md) (тоже продаёт публикацию через API, данные о миллионах своих постов): Instagram — у публикаций через API около −9% просмотров, но больше комментариев на просмотр; TikTok — просадка в основном у маленьких аккаунтов и пропадает после ~10 тыс. подписчиков; YouTube — разницы нет. Методика не раскрыта — проверить.
+- Вывод: явного штрафа никто не показал; возможная разница у Instagram и маленьких TikTok-аккаунтов есть только в данных заинтересованной стороны. Проверить на своих роликах: часть выложить через API, часть руками, сравнить через 7 дней.
+
