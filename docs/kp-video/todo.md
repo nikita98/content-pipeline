@@ -37,12 +37,17 @@
 ## Планы
 - **Higgsfield** (запрос владельца 06.12.2026) — добавить в kp-video как ещё один сервис генерации: аватар, клипы, перебивки, замена фона. В плане уже есть: `site/data/services.json`, `library.json` (`higgsfield`, `higgsfield-mcp` — MCP https://mcp.higgsfield.ai/mcp, `higgsfield-skills`), тест на стенде (`bench.json`, `higgsfield`). Сначала — тест на стенде и сравнение с HeyGen, затем решение владельца, где он в порядке работы скилла. Цены и кредиты — проверить на https://higgsfield.ai/pricing.
 
+## Потом, возможно
+Решение 80 (07.12.2026). Владелец: «Это мы перенесём в "потом возможно сделаем"». Сделанное остаётся в репозитории.
+- **Публикация через коннекторы-посредники.** Официальных коннекторов публикации у YouTube, Instagram, TikTok и Telegram нет; есть посредники с MCP или коннектором для Claude и ChatGPT: Buffer, Windsor.ai, Zapier, Hootsuite, Metricool, Upload-Post, Blotato, Zernio. Видео им нужно по публичной ссылке (у Buffer нет загрузки файла). Цены и тарифы — проверить.
+- **Запуск сервера публикации** (`server/publish-broker/`, решение 79): размещение, приложения Google, TikTok, Meta, их проверки, текст `/privacy` и `/terms`, адрес в `DEFAULT_BROKER`. Пока `publish.py` работает со своими ключами пользователя (решение 78).
+
 ## Сервер публикации — сделано 06.12.2026 (v3.14)
 Решение 79. Владелец: «небольшой сервер мы можем сделать».
 - `server/publish-broker/`: один `fetch`-обработчик (`broker.js`) для Cloudflare Workers и Node 20 (`node.mjs`). Хранит секреты общих приложений Google, TikTok, Meta; ведёт вход (площадка → сервер → 127.0.0.1 пользователя), меняет код на токены только с `verifier` с компьютера пользователя, обновляет токены YouTube и TikTok; токенов не хранит. По желанию — видео для Instagram на время публикации (R2 или папка), до 95 МБ, до 60 мин, место выдаётся только с рабочим токеном Instagram. Страницы `/privacy`, `/terms` — черновики для проверок площадок.
 - `publish.py`: `login youtube|tiktok|instagram` через сервер (`DEFAULT_BROKER`, пока пусто, или `KP_PUBLISH_BROKER`), обновление токенов через сервер, видео для Instagram — на сервер и удаление после публикации. Свои ключи пользователя главнее сервера.
 - Проверено: Node — весь путь с подставными площадками (3 входа, публикация, обновление токенов, удаление видео, отказы на поддельное состояние, неверный `verifier`, чужую подпись, неверный токен Instagram); `wrangler dev` (workerd, локальный R2) — вход, обмен, обновление, видео.
-- Ждёт владельца: где разместить; приложения и проверки Google (youtube.upload, аудит YouTube API), TikTok (аудит Content Posting API), Meta (App Review, Business Verification); текст `/privacy` и `/terms` — проверить юристом; затем вписать адрес в `DEFAULT_BROKER`. Шаги — `server/publish-broker/README.md`.
+- Отложено (решение 80): где разместить; приложения и проверки Google (youtube.upload, аудит YouTube API), TikTok (аудит Content Posting API), Meta (App Review, Business Verification); текст `/privacy` и `/terms` — проверить юристом; затем вписать адрес в `DEFAULT_BROKER`. Шаги — `server/publish-broker/README.md`.
 
 ## Публикация через официальные API — сделано 06.12.2026 (v3.13)
 Решение 78. Владелец: Reels, Shorts, Telegram, TikTok; «агент + официальные API»; «юзер ничего не умеет — всё должны настроить мы». Варианты и цены — `research/10-avtoposting.md`.
