@@ -271,10 +271,8 @@ def search_accounts(a):
 
 def threads_search(query):
     # checked 08.12.2026: trim=true drops video_versions and reply/repost counts, so no trim;
-    # a query of several words (ru or en) returns nothing; an empty answer costs 0 credits
-    if len(query.split()) > 1:
-        print("note: Threads search finds posts by one word; a query of several words usually returns "
-              "nothing (0 credits). Try one word.", file=sys.stderr)
+    # one word works best (several words often return nothing); an empty answer costs 0 credits
+    print("note: в Threads мало роликов — посты в основном текст и фото", file=sys.stderr)
     return sc("/v1/threads/search", query=query)
 
 
