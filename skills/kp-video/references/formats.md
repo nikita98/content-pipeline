@@ -14,6 +14,9 @@
   brand.json             визуальная система
   setup/                 страница настроек (setup_page.py prepare): index.html, options.json; settings.json — последний выбор
   pronunciation.json     словарь произношения брендов: {"HeyGen": "Хэйджен"}
+  search/                выдача поиска competitors.py (search-accounts, search-videos)
+  candidates.json, .md   найденные аккаунты до утверждения
+  competitors.json       утверждённый список конкурентов: status, at, accounts
   research.md            разбор конкурентов и референсов (таблица выбросов — competitors.md)
   refs/<slug>/           ролик-образец, rhythm.json, rhythm.md, frames/
   ideas.json             банк идей с отзывами пользователя

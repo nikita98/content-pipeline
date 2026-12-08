@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Competitor research for short vertical video (Instagram Reels, TikTok, YouTube Shorts).
+"""Competitor research for short vertical video (Instagram Reels, TikTok, YouTube Shorts, Threads).
 
 Data sources:
-  * ScrapeCreators REST API (Instagram, TikTok, YouTube): header x-api-key,
-    1 credit per request. Key: SCRAPECREATORS_API_KEY.
+  * ScrapeCreators REST API (Instagram, TikTok, YouTube, Threads): header x-api-key,
+    1 credit per request. Key: SCRAPECREATORS_API_KEY. --no-sc forbids it (no credits spent).
   * YouTube Data API v3 (optional, free quota): key YOUTUBE_API_KEY, sent in the
     x-goog-api-key header. Used for YouTube when the key is present.
 
@@ -14,6 +14,8 @@ Subcommands (all print JSON to stdout, or to --out):
   credits                      remaining ScrapeCreators credits
   search-accounts              find accounts by keyword          (1 request per call)
   search-videos                find videos by keyword, with views (1 request per call)
+  candidates                   merge search results into one list of accounts for the user to
+                               approve (no requests)
   account-videos               videos of given accounts + median + outliers
   table                        render research.md table from account-videos JSON
 
@@ -23,7 +25,13 @@ Examples (Windows: python, macOS: python3):
   python competitors.py search-videos --platform instagram --query "нейросети рилс"
   python competitors.py account-videos --platform instagram --handle oireels --handle some.other \\
       --pages 1 --out accounts.json
+  python competitors.py --no-sc search-accounts --platform youtube --query "контент завод" --out s1.json
+  python competitors.py candidates --in s1.json --in s2.json --out candidates.json --md candidates.md
   python competitors.py table --in accounts.json --only-outliers --out table.md
+
+Threads (ScrapeCreators only, checked by docs): search by keyword returns 10 posts; posts have
+likes, reposts and replies but no views, so Threads outliers are counted by likes. yt-dlp has no
+Threads extractor (2026.12.06): download a Threads video by its video_url (CDN link, expires).
 
 Outlier = video with views >= median views of the account's fetched videos x --factor
 (default 2), counted only when at least --min-videos (default 10) videos have views;
@@ -54,6 +62,7 @@ import urllib.parse
 import urllib.request
 
 SC_BASE = "https://api.scrapecreators.com"
+NO_SC = False  # set by --no-sc: any ScrapeCreators request stops the script
 YT_BASE = "https://www.googleapis.com/youtube/v3"
 UA = "kp-video-competitors/1.0"
 
@@ -108,6 +117,9 @@ def http_get(url, headers, timeout=90):
 
 
 def sc(path, **params):
+    if NO_SC:
+        sys.exit("ScrapeCreators is off (--no-sc): %s needs it. Run without --no-sc to spend credits, "
+                 "or for YouTube set YOUTUBE_API_KEY (references/setup.md)." % path)
     params = {k: v for k, v in params.items() if v not in (None, "")}
     url = SC_BASE + path + ("?" + urllib.parse.urlencode(params) if params else "")
     return http_get(url, {"x-api-key": need("SCRAPECREATORS_API_KEY")})
@@ -139,7 +151,7 @@ def iso_date(s):
 
 def clean_handle(h):
     h = h.strip()
-    m = re.search(r"(?:tiktok|instagram|youtube)\.com/(?:@|channel/)?([^/?#]+)", h)
+    m = re.search(r"(?:tiktok|instagram|youtube|threads)\.(?:com|net)/(?:@|channel/)?([^/?#]+)", h)
     if m:
         h = m.group(1)
     return h.lstrip("@")
@@ -188,6 +200,9 @@ def probe_yt_key():
         print("note: YouTube Data API unreachable (%s); YouTube goes through ScrapeCreators" % e.reason,
               file=sys.stderr)
     os.environ.pop("YOUTUBE_API_KEY", None)
+    if NO_SC:
+        sys.exit("YouTube Data API key refused and ScrapeCreators is off (--no-sc): fix the key "
+                 "(references/setup.md, YouTube Data API).")
     return False
 
 
@@ -196,6 +211,9 @@ def need_platform(a):
         return
     if have_yt_key():
         probe_yt_key()
+    elif NO_SC:
+        sys.exit("YOUTUBE_API_KEY not set and ScrapeCreators is off (--no-sc): set the key "
+                 "(references/setup.md, YouTube Data API).")
     else:
         print("note: YOUTUBE_API_KEY not set, YouTube goes through ScrapeCreators (1 credit per request)",
               file=sys.stderr)
@@ -236,7 +254,32 @@ def search_accounts(a):
                 out.append({"platform": "youtube", "handle": ch.get("handle"), "name": ch.get("channelName"),
                             "channel_id": ch.get("id"), "followers": ch.get("subscriberCountInt"),
                             "url": "https://www.youtube.com/channel/%s" % ch.get("id")})
+    elif a.platform == "threads":
+        # /v1/threads/search/users matches usernames, not topics: take authors of posts found by keyword
+        seen = set()
+        for t in threads_posts(sc("/v1/threads/search", query=a.query, trim="true")):
+            if t["account"] and t["account"] not in seen:
+                seen.add(t["account"])
+                out.append({"platform": "threads", "handle": t["account"], "name": t.get("name"),
+                            "followers": None, "url": "https://www.threads.com/@" + t["account"]})
     emit({"query": a.query, "platform": a.platform, "accounts": out[: a.limit]}, a.out)
+
+
+def threads_posts(d):
+    """Posts of /v1/threads/search and /v1/threads/user/posts -> common video records (likes, no views)."""
+    out = []
+    for t in d.get("posts", []) or []:
+        u = t.get("user") or {}
+        vv = t.get("video_versions") or []
+        code = t.get("code")
+        url = t.get("url") or ("https://www.threads.com/@%s/post/%s" % (u.get("username"), code) if code else None)
+        out.append({"platform": "threads", "account": u.get("username"), "name": u.get("full_name"),
+                    "url": url, "date": iso_from_unix(t.get("taken_at")), "views": None,
+                    "likes": t.get("like_count"), "reposts": t.get("repost_count"),
+                    "replies": t.get("direct_reply_count"), "has_video": bool(vv),
+                    "video_url": vv[0].get("url") if vv else None,
+                    "title": ((t.get("caption") or {}).get("text") or "")[:200]})
+    return out
 
 
 # ---------------------------------------------------------------- search-videos
@@ -278,6 +321,9 @@ def search_videos(a):
                              "views": s_.get("viewCountInt"), "title": (s_.get("title") or "")[:200]})
             if a.sort_yt == "viewCount":
                 vids.sort(key=lambda v: v["views"] or 0, reverse=True)
+    elif a.platform == "threads":
+        vids = threads_posts(sc("/v1/threads/search", query=a.query, trim="true"))
+        vids.sort(key=lambda v: v["likes"] or 0, reverse=True)
     emit({"query": a.query, "platform": a.platform, "videos": vids[: a.limit]}, a.out)
 
 
@@ -302,6 +348,11 @@ def yt_videos_by_ids(ids):
 
 def fetch_account(platform, handle, pages):
     vids = []
+    if platform == "threads":
+        # only the last 20-30 posts are public; one request, --pages ignored
+        return [{k: v[k] for k in ("url", "date", "views", "likes", "reposts", "replies", "has_video",
+                                   "video_url", "title")}
+                for v in threads_posts(sc("/v1/threads/user/posts", handle=handle, trim="true"))]
     if platform == "instagram":
         cursor = None
         for _ in range(pages):
@@ -364,12 +415,12 @@ def yt_account(handle, pages):
     return [{k: v[k] for k in ("url", "date", "views", "likes", "title")} for v in vids]
 
 
-def analyse(vids, factor, min_videos):
-    views = [v["views"] for v in vids if isinstance(v.get("views"), (int, float))]
+def analyse(vids, factor, min_videos, metric="views"):
+    views = [v[metric] for v in vids if isinstance(v.get(metric), (int, float))]
     med = statistics.median(views) if views else None
     enough = len(views) >= min_videos
     for v in vids:
-        x = v.get("views")
+        x = v.get(metric)
         if med and enough and isinstance(x, (int, float)):
             v["ratio"] = round(x / med, 2)
             v["outlier"] = x >= med * factor
@@ -383,11 +434,12 @@ def account_videos(a):
     for h in a.handle:
         h = clean_handle(h)
         vids = fetch_account(a.platform, h, a.pages)
-        med, enough = analyse(vids, a.factor, a.min_videos)
+        metric = "likes" if a.platform == "threads" else "views"
+        med, enough = analyse(vids, a.factor, a.min_videos, metric)
         accounts.append({"platform": a.platform, "handle": h, "videos_fetched": len(vids),
-                         "median_views": med, "factor": a.factor, "too_few": not enough,
+                         "metric": metric, "median_views": med, "factor": a.factor, "too_few": not enough,
                          "outliers": sum(1 for v in vids if v["outlier"]),
-                         "videos": sorted(vids, key=lambda v: -(v.get("views") or 0))})
+                         "videos": sorted(vids, key=lambda v: -(v.get(metric) or 0))})
     emit({"fetched_at": dt.date.today().isoformat(), "accounts": accounts}, a.out)
 
 
@@ -400,16 +452,17 @@ def fmt(n):
 def table(a):
     with open(a.input, encoding="utf-8") as f:
         data = json.load(f)
-    rows = ["| Аккаунт | Ссылка | Дата | Просмотры | Медиана аккаунта | Кратность |",
+    rows = ["| Аккаунт | Ссылка | Дата | Просмотры (Threads — лайки) | Медиана аккаунта | Кратность |",
             "|---|---|---|---|---|---|"]
     for acc in data["accounts"]:
         for v in acc["videos"]:
             if a.only_outliers and not v.get("outlier"):
                 continue
             ratio = "x%.1f" % v["ratio"] if v.get("ratio") else "нет данных"
+            metric = acc.get("metric", "views")
             rows.append("| %s (%s) | %s | %s | %s | %s | %s |" % (
                 acc["handle"], acc["platform"], v.get("url") or "", v.get("date") or "нет данных",
-                fmt(v.get("views")),
+                fmt(v.get(metric)) + (" лайков" if metric == "likes" and v.get(metric) is not None else ""),
                 "мало данных" if acc.get("too_few") else fmt(acc.get("median_views")), ratio))
     text = "\n".join(rows) + "\n"
     if a.out:
@@ -418,6 +471,93 @@ def table(a):
         print("saved: " + a.out, file=sys.stderr)
     else:
         sys.stdout.buffer.write(text.encode("utf-8"))
+
+
+def candidates(a):
+    """No requests: accounts from search-accounts and authors of videos from search-videos, merged."""
+    acc = {}
+
+    def key(platform, handle, channel_id):
+        return (platform, (channel_id or handle or "").lower())
+
+    def get(platform, handle, channel_id, name=None, url=None):
+        k = key(platform, handle, channel_id)
+        if not k[1]:
+            return None
+        if k not in acc:
+            acc[k] = {"platform": platform, "handle": handle, "channel_id": channel_id, "name": name,
+                      "url": url, "followers": None, "queries": [], "videos_in_search": 0,
+                      "top_views": None, "top_likes": None, "top_video": None, "top_title": None}
+        r = acc[k]
+        for f, v in (("handle", handle), ("name", name), ("url", url), ("channel_id", channel_id)):
+            if v and not r.get(f):
+                r[f] = v
+        return r
+
+    for path in a.inputs:
+        with open(path, encoding="utf-8") as f:
+            d = json.load(f)
+        q, plat = d.get("query"), d.get("platform")
+        for x in d.get("accounts", []):
+            r = get(plat, x.get("handle"), x.get("channel_id"), x.get("name"), x.get("url"))
+            if not r:
+                continue
+            if x.get("followers") is not None:
+                r["followers"] = max(r["followers"] or 0, x["followers"])
+            if q and q not in r["queries"]:
+                r["queries"].append(q)
+        for v in d.get("videos", []):
+            ch = v.get("channel_id")
+            handle = None if ch else v.get("account")
+            url = ("https://www.youtube.com/channel/" + ch) if ch else None
+            if plat == "tiktok" and handle:
+                url = "https://www.tiktok.com/@" + handle
+            elif plat == "instagram" and handle:
+                url = "https://www.instagram.com/" + handle
+            elif plat == "threads" and handle:
+                url = "https://www.threads.com/@" + handle
+            r = get(plat, handle, ch, v.get("account") if ch else v.get("name"), url)
+            if not r:
+                continue
+            if v.get("followers") is not None:
+                r["followers"] = max(r["followers"] or 0, v["followers"])
+            if q and q not in r["queries"]:
+                r["queries"].append(q)
+            r["videos_in_search"] += 1
+            metric = "likes" if plat == "threads" else "views"
+            best = r["top_likes"] if metric == "likes" else r["top_views"]
+            if isinstance(v.get(metric), (int, float)) and (best is None or v[metric] > best):
+                r["top_" + metric] = v[metric]
+                r["top_video"], r["top_title"] = v.get("url"), (v.get("title") or "")[:80]
+    rows = sorted(acc.values(), key=lambda r: (len(r["queries"]), r["videos_in_search"],
+                                               r["top_views"] or r["top_likes"] or 0, r["followers"] or 0),
+                  reverse=True)
+    for i, r in enumerate(rows, 1):
+        r["n"] = i
+        r["fetch_as"] = r["channel_id"] if r["platform"] == "youtube" and r["channel_id"] else r["handle"]
+    emit({"made_at": dt.date.today().isoformat(), "status": "draft", "accounts": rows}, a.out)
+    if a.md:
+        lines = ["| № | Площадка | Аккаунт | Подписчики | Найден по запросам | Роликов в выдаче | "
+                 "Лучший ролик в выдаче | Ссылка |", "|---|---|---|---|---|---|---|---|"]
+        for r in rows:
+            if r["top_views"] is not None:
+                best = fmt(r["top_views"]) + " просм."
+            elif r["top_likes"] is not None:
+                best = fmt(r["top_likes"]) + " лайков"
+            else:
+                best = "—"
+            if r["top_title"]:
+                best += " — " + r["top_title"].replace("|", "/").replace("\n", " ")
+            name = r["name"] or r["handle"] or r["channel_id"]
+            if r["handle"] and r["name"] and r["handle"] != r["name"]:
+                name = "%s (%s)" % (r["name"], r["handle"])
+            lines.append("| %d | %s | %s | %s | %s | %d | %s | %s |" % (
+                r["n"], r["platform"], name.replace("|", "/"),
+                fmt(r["followers"]) if r["followers"] is not None else "нет данных",
+                "; ".join(r["queries"]).replace("|", "/"), r["videos_in_search"], best, r["url"] or ""))
+        with open(a.md, "w", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
+        print("saved: " + a.md, file=sys.stderr)
 
 
 def credits(a):
@@ -432,6 +572,8 @@ def main():
                                  epilog="Details and examples: see the module docstring (head of this file) "
                                         "and references/competitors.md.")
     ap.add_argument("--env", help="path to .env with SCRAPECREATORS_API_KEY / YOUTUBE_API_KEY")
+    ap.add_argument("--no-sc", action="store_true",
+                    help="never call ScrapeCreators (no credits): YouTube via YOUTUBE_API_KEY only")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     def common(p):
@@ -441,7 +583,7 @@ def main():
     common(p)
     p.set_defaults(fn=credits)
 
-    plat = ["instagram", "tiktok", "youtube"]
+    plat = ["instagram", "tiktok", "youtube", "threads"]
     p = sub.add_parser("search-accounts", help="find accounts by keyword")
     p.add_argument("--platform", required=True, choices=plat)
     p.add_argument("--query", required=True)
@@ -471,6 +613,13 @@ def main():
     common(p)
     p.set_defaults(fn=account_videos)
 
+    p = sub.add_parser("candidates", help="merge search results into one list of accounts to approve")
+    p.add_argument("--in", dest="inputs", required=True, action="append",
+                   help="JSON from search-accounts or search-videos; repeatable")
+    p.add_argument("--md", help="also write a markdown table for the user")
+    common(p)
+    p.set_defaults(fn=candidates)
+
     p = sub.add_parser("table", help="render a markdown table for research.md")
     p.add_argument("--in", dest="input", required=True, help="JSON from account-videos")
     p.add_argument("--only-outliers", action="store_true")
@@ -478,6 +627,8 @@ def main():
     p.set_defaults(fn=table)
 
     a = ap.parse_args()
+    global NO_SC
+    NO_SC = a.no_sc
     load_env(a.env)
     if a.cmd in ("search-accounts", "search-videos", "account-videos"):
         need_platform(a)

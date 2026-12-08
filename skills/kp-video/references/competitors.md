@@ -4,7 +4,7 @@
 
 ## Какой сервис и почему
 
-- **ScrapeCreators** — основной. Один ключ в заголовке `x-api-key`, синхронный ответ за 3–15 с, 1 кредит за запрос, Instagram, TikTok и YouTube в одном API. Возвращает просмотры и даты роликов.
+- **ScrapeCreators** — основной. Один ключ в заголовке `x-api-key`, синхронный ответ за 3–15 с, 1 кредит за запрос, Instagram, TikTok, YouTube и Threads в одном API. Возвращает просмотры и даты роликов (Threads — лайки, без просмотров).
 - **YouTube Data API v3** — для YouTube, если у пользователя есть ключ `YOUTUBE_API_KEY`: бесплатно, без расхода кредитов ScrapeCreators. Без ключа скрипт берёт YouTube через ScrapeCreators. Ключ проверяется одним запросом (1 единица квоты) перед работой: если Google отказал (403, квота, неверный ключ), скрипт пишет причину и переходит на ScrapeCreators. Ответ `403 ACCESS_DENIED Permission denied on the service` при включённом API — в ограничениях ключа выбран другой API (01.12.2026 у владельца был Analytics Hub API); исправление — `setup.md`, карточка YouTube. У ScrapeCreators поиск Shorts с `sortBy=popular` пуст — скрипт берёт выдачу по релевантности и сортирует по просмотрам сам.
 - **Apify** — запасной вариант (в скрипт не включён): бесплатные $5 в месяц, но запуск 11–67 с, у каждой площадки свой актор со своей ценой и схемой. Подробности — в summary.md.
 - Popsters и LiveDune не подходят: у Popsters нет API, у LiveDune API на тарифе Agency.
@@ -33,7 +33,7 @@ MCP `kirbah/mcp-youtube` (MIT): инструменты `searchVideos`, `getVideo
 
 ## Команды
 
-Все команды печатают JSON; `--out файл` пишет в файл. Каждый запрос ScrapeCreators — 1 кредит.
+Все команды печатают JSON; `--out файл` пишет в файл. Каждый запрос ScrapeCreators — 1 кредит. `--no-sc` (перед командой) запрещает запросы к ScrapeCreators: YouTube — только через `YOUTUBE_API_KEY`, остальные площадки остановятся с сообщением. Используй, когда пользователь просит не тратить кредиты.
 
 ```
 python scripts/competitors.py credits
@@ -45,11 +45,35 @@ python scripts/competitors.py search-videos --platform instagram --query "ней
 python scripts/competitors.py account-videos --platform instagram --handle oireels --handle other.account --out accounts.json
 python scripts/competitors.py account-videos --platform tiktok --handle neirostroy67 --pages 2 --out accounts.json
 python scripts/competitors.py account-videos --platform youtube --handle @name --out accounts.json
+python scripts/competitors.py --no-sc search-accounts --platform youtube --query "контент завод" --out search/yt_acc_1.json
+python scripts/competitors.py search-videos --platform threads --query "нейросети контент" --out search/th_vid_1.json
+python scripts/competitors.py candidates --in search/yt_acc_1.json --in search/th_vid_1.json --out candidates.json --md candidates.md
 python scripts/competitors.py table --in accounts.json --only-outliers --out table.md
 ```
 
 - Порог один для всех (решение 50): выброс — ролик с просмотрами ≥ медиана просмотров аккаунта ×2 (`--factor 2`). Медиана считается по загруженным роликам (одна страница: Instagram ≈ 12, TikTok ≈ 10, YouTube ≈ 48 Shorts); `--pages N` берёт больше (N запросов на аккаунт). Роликов с просмотрами меньше 10 (`--min-videos`) — у аккаунта `too_few`, в таблице «мало данных», выбросы не отмечаются: догрузи `--pages 2` или возьми другой аккаунт. Порог пользователю не меняем.
-- Схема работы: `search-accounts` и `search-videos` (по 3–5 запросов на площадку) → список кандидатов → отбор по языку и нише → `account-videos` для 10–20 аккаунтов → `table --only-outliers` → разбор лучших роликов.
+- Схема работы: `search-accounts` и `search-videos` (по 3–5 запросов на площадку) → `candidates` → отбор по языку и нише → **утверждение списка пользователем** → `account-videos` для утверждённых аккаунтов → `table --only-outliers` → разбор лучших роликов.
+- `candidates` запросов не делает: сводит выдачу поиска в один список аккаунтов без повторов — площадка, имя, подписчики, по каким запросам найден, сколько его роликов в выдаче, лучший ролик в выдаче, ссылка, `fetch_as` (что передать в `account-videos --handle`). Порядок: сначала найденные по нескольким запросам и с несколькими роликами в выдаче.
+
+## Утверждение списка конкурентов
+
+Один раз на проект, до `account-videos` (он тратит кредиты на каждый аккаунт).
+
+1. Из `candidates.md` убери явно чужое: другой язык, другая ниша, магазины, агрегаторы без автора. Добавь конкурентов, которых назвал пользователь (`brief.md`).
+2. Покажи пользователю таблицу: №, площадка, аккаунт со ссылкой, подписчики, лучший ролик в выдаче и одна строка «почему подходит» — твоя гипотеза, отдельно от цифр. Отдельно — кого убрал и почему, одной строкой. Предложи, каких 10–20 разобрать.
+3. Спроси: кого убрать, кого добавить (ссылки или ники). Без ответа `account-videos` не запускай.
+4. Утверждённый список — `<проект>/competitors.json`: `{"status": "approved", "at": "<дата>", "accounts": [...]}` (записи из `candidates.json` и добавленные пользователем). Следующие ролики проекта берут его без повторного вопроса; новых конкурентов добавляй по просьбе пользователя или с его «да».
+
+## Threads
+
+Проверено по документации ScrapeCreators (docs.scrapecreators.com, 08.12.2026), вживую не запускалось.
+
+- `search-accounts --platform threads` и `search-videos --platform threads` — `/v1/threads/search`: посты по слову, 10 за запрос, без фильтра по дате. Аккаунты — авторы найденных постов: поиск пользователей Threads (`/v1/threads/search/users`) ищет по имени, а не по теме.
+- `account-videos --platform threads` — `/v1/threads/user/posts`: последние 20–30 постов (больше площадка не показывает), `--pages` не действует.
+- Просмотров у постов нет: выброс считается по лайкам (медиана лайков аккаунта ×2, от 10 постов). Подписчиков в поиске нет — только в профиле (`/v1/threads/profile`, 1 кредит, в скрипт не включён).
+- Посты в основном текстовые; у видео `has_video: true` и `video_url` — прямая ссылка на файл (временная, скачать сразу: `curl -L -o <slug>.mp4 "<video_url>"`). yt-dlp Threads не поддерживает (2026.12.06: «Unsupported URL»).
+- Threads по умолчанию не ищи: добавляй, если пользователь ведёт Threads или просит. Аудитория роликов там, по оценке владельца, меньше — не проверено.
+
 
 ## Разбор лучших роликов (yt-dlp)
 
