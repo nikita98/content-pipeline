@@ -26,8 +26,10 @@ Examples (Windows: python, macOS: python3):
   python competitors.py table --in accounts.json --only-outliers --out table.md
 
 Outlier = video with views >= median views of the account's fetched videos x --factor
-(default 2). One page is 10-30 videos depending on the platform, so the median is a
-rough estimate: do not treat it as the account's long-term baseline.
+(default 2), counted only when at least --min-videos (default 10) videos have views;
+otherwise the account is marked too_few and no outliers are set. One page is 10-48 videos
+depending on the platform (add --pages for more), so the median is the account's recent
+baseline, not a long-term one.
 
 Analysing the best videos (frames + transcript) with yt-dlp (not installed by this script;
 install: python -m pip install -U "yt-dlp[default,curl-cffi]"). Details: references/competitors.md.
@@ -362,17 +364,18 @@ def yt_account(handle, pages):
     return [{k: v[k] for k in ("url", "date", "views", "likes", "title")} for v in vids]
 
 
-def analyse(vids, factor):
+def analyse(vids, factor, min_videos):
     views = [v["views"] for v in vids if isinstance(v.get("views"), (int, float))]
     med = statistics.median(views) if views else None
+    enough = len(views) >= min_videos
     for v in vids:
         x = v.get("views")
-        if med and isinstance(x, (int, float)):
+        if med and enough and isinstance(x, (int, float)):
             v["ratio"] = round(x / med, 2)
             v["outlier"] = x >= med * factor
         else:
             v["ratio"], v["outlier"] = None, False
-    return med
+    return med, enough
 
 
 def account_videos(a):
@@ -380,9 +383,9 @@ def account_videos(a):
     for h in a.handle:
         h = clean_handle(h)
         vids = fetch_account(a.platform, h, a.pages)
-        med = analyse(vids, a.factor)
+        med, enough = analyse(vids, a.factor, a.min_videos)
         accounts.append({"platform": a.platform, "handle": h, "videos_fetched": len(vids),
-                         "median_views": med, "factor": a.factor,
+                         "median_views": med, "factor": a.factor, "too_few": not enough,
                          "outliers": sum(1 for v in vids if v["outlier"]),
                          "videos": sorted(vids, key=lambda v: -(v.get("views") or 0))})
     emit({"fetched_at": dt.date.today().isoformat(), "accounts": accounts}, a.out)
@@ -406,7 +409,8 @@ def table(a):
             ratio = "x%.1f" % v["ratio"] if v.get("ratio") else "нет данных"
             rows.append("| %s (%s) | %s | %s | %s | %s | %s |" % (
                 acc["handle"], acc["platform"], v.get("url") or "", v.get("date") or "нет данных",
-                fmt(v.get("views")), fmt(acc.get("median_views")), ratio))
+                fmt(v.get("views")),
+                "мало данных" if acc.get("too_few") else fmt(acc.get("median_views")), ratio))
     text = "\n".join(rows) + "\n"
     if a.out:
         with open(a.out, "w", encoding="utf-8") as f:
@@ -462,6 +466,8 @@ def main():
                    help="handle, profile URL; YouTube: @handle or channel id UC...; repeatable")
     p.add_argument("--pages", type=int, default=1, help="pages per account (1 request each)")
     p.add_argument("--factor", type=float, default=2.0, help="outlier = views >= median x factor")
+    p.add_argument("--min-videos", type=int, default=10,
+                   help="fewer videos with views -> no outliers, account marked too_few")
     common(p)
     p.set_defaults(fn=account_videos)
 

@@ -48,7 +48,7 @@ python scripts/competitors.py account-videos --platform youtube --handle @name -
 python scripts/competitors.py table --in accounts.json --only-outliers --out table.md
 ```
 
-- `--factor` (по умолчанию 2): выброс — ролик с просмотрами ≥ медиана просмотров аккаунта × factor. Медиана считается по загруженным роликам (одна страница: Instagram ≈ 12, TikTok ≈ 10, YouTube ≈ 48 Shorts); `--pages N` берёт больше (N запросов на аккаунт).
+- Порог один для всех (решение 50): выброс — ролик с просмотрами ≥ медиана просмотров аккаунта ×2 (`--factor 2`). Медиана считается по загруженным роликам (одна страница: Instagram ≈ 12, TikTok ≈ 10, YouTube ≈ 48 Shorts); `--pages N` берёт больше (N запросов на аккаунт). Роликов с просмотрами меньше 10 (`--min-videos`) — у аккаунта `too_few`, в таблице «мало данных», выбросы не отмечаются: догрузи `--pages 2` или возьми другой аккаунт. Порог пользователю не меняем.
 - Схема работы: `search-accounts` и `search-videos` (по 3–5 запросов на площадку) → список кандидатов → отбор по языку и нише → `account-videos` для 10–20 аккаунтов → `table --only-outliers` → разбор лучших роликов.
 
 ## Разбор лучших роликов (yt-dlp)
