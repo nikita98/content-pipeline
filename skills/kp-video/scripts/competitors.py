@@ -29,9 +29,10 @@ Examples (Windows: python, macOS: python3):
   python competitors.py candidates --in s1.json --in s2.json --out candidates.json --md candidates.md
   python competitors.py table --in accounts.json --only-outliers --out table.md
 
-Threads (ScrapeCreators only, checked by docs): search by keyword returns 10 posts; posts have
-likes, reposts and replies but no views, so Threads outliers are counted by likes. yt-dlp has no
-Threads extractor (2026.12.06): download a Threads video by its video_url (CDN link, expires).
+Threads (ScrapeCreators only, checked live 08.12.2026): search takes ONE word (several words return
+nothing, 0 credits) and returns ~19 posts; user posts — last ~15. Posts have likes, replies and
+reposts but no views, so Threads outliers are counted by likes. yt-dlp has no Threads extractor
+(2026.12.06): download a Threads video by its video_url (CDN link, expires): curl -L -o x.mp4 URL.
 
 Outlier = video with views >= median views of the account's fetched videos x --factor
 (default 2), only among videos not older than --max-age-days (if given), counted only when at least --min-videos (default 10) videos have views;
@@ -260,7 +261,7 @@ def search_accounts(a):
     elif a.platform == "threads":
         # /v1/threads/search/users matches usernames, not topics: take authors of posts found by keyword
         seen = set()
-        for t in threads_posts(sc("/v1/threads/search", query=a.query, trim="true")):
+        for t in threads_posts(threads_search(a.query)):
             if t["account"] and t["account"] not in seen:
                 seen.add(t["account"])
                 out.append({"platform": "threads", "handle": t["account"], "name": t.get("name"),
@@ -268,18 +269,32 @@ def search_accounts(a):
     emit({"query": a.query, "platform": a.platform, "accounts": out[: a.limit]}, a.out)
 
 
+def threads_search(query):
+    # checked 08.12.2026: trim=true drops video_versions and reply/repost counts, so no trim;
+    # a query of several words (ru or en) returns nothing; an empty answer costs 0 credits
+    if len(query.split()) > 1:
+        print("note: Threads search finds posts by one word; a query of several words usually returns "
+              "nothing (0 credits). Try one word.", file=sys.stderr)
+    return sc("/v1/threads/search", query=query)
+
+
 def threads_posts(d):
     """Posts of /v1/threads/search and /v1/threads/user/posts -> common video records (likes, no views)."""
     out = []
     for t in d.get("posts", []) or []:
         u = t.get("user") or {}
+        tp = t.get("text_post_app_info") or {}
         vv = t.get("video_versions") or []
+        if not vv:  # a video inside a carousel (media_type 8)
+            vv = next((c.get("video_versions") for c in t.get("carousel_media") or [] if c.get("video_versions")), [])
         code = t.get("code")
         url = t.get("url") or ("https://www.threads.com/@%s/post/%s" % (u.get("username"), code) if code else None)
         out.append({"platform": "threads", "account": u.get("username"), "name": u.get("full_name"),
                     "url": url, "date": iso_from_unix(t.get("taken_at")), "views": None,
-                    "likes": t.get("like_count"), "reposts": t.get("repost_count"),
-                    "replies": t.get("direct_reply_count"), "has_video": bool(vv),
+                    "likes": t.get("like_count"),
+                    "reposts": tp.get("repost_count", t.get("repost_count")),
+                    "replies": tp.get("direct_reply_count", t.get("direct_reply_count")),
+                    "has_video": bool(vv),
                     "video_url": vv[0].get("url") if vv else None,
                     "title": ((t.get("caption") or {}).get("text") or "")[:200]})
     return out
@@ -327,7 +342,7 @@ def search_videos(a):
             if a.sort_yt == "viewCount":
                 vids.sort(key=lambda v: v["views"] or 0, reverse=True)
     elif a.platform == "threads":
-        vids = threads_posts(sc("/v1/threads/search", query=a.query, trim="true"))
+        vids = threads_posts(threads_search(a.query))
         vids.sort(key=lambda v: v["likes"] or 0, reverse=True)
     since = cutoff(a.max_age_days)
     if since:  # other platforms have no date filter in search: drop older videos here, keep undated
@@ -358,10 +373,10 @@ def yt_videos_by_ids(ids):
 def fetch_account(platform, handle, pages):
     vids = []
     if platform == "threads":
-        # only the last 20-30 posts are public; one request, --pages ignored
+        # the last ~15 posts (checked 08.12.2026; docs say 20-30); one request, --pages ignored
         return [{k: v[k] for k in ("url", "date", "views", "likes", "reposts", "replies", "has_video",
                                    "video_url", "title")}
-                for v in threads_posts(sc("/v1/threads/user/posts", handle=handle, trim="true"))]
+                for v in threads_posts(sc("/v1/threads/user/posts", handle=handle))]
     if platform == "instagram":
         cursor = None
         for _ in range(pages):
