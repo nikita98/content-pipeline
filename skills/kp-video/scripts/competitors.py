@@ -15,7 +15,7 @@ Subcommands (all print JSON to stdout, or to --out):
   search-accounts              find accounts by keyword          (1 request per call)
   search-videos                find videos by keyword, with views (1 request per call)
   candidates                   merge search results into one list of accounts for the user to
-                               approve (no requests)
+                               approve (no requests; --yt-followers: YouTube subscribers, free)
   account-videos               videos of given accounts + median + outliers
   table                        render research.md table from account-videos JSON
 
@@ -529,6 +529,22 @@ def candidates(a):
             if isinstance(v.get(metric), (int, float)) and (best is None or v[metric] > best):
                 r["top_" + metric] = v[metric]
                 r["top_video"], r["top_title"] = v.get("url"), (v.get("title") or "")[:80]
+    if a.yt_followers:
+        if not have_yt_key():
+            sys.exit("--yt-followers needs YOUTUBE_API_KEY (references/setup.md)")
+        ids = [r["channel_id"] for r in acc.values()
+               if r["platform"] == "youtube" and r["channel_id"] and r["followers"] is None]
+        for i in range(0, len(ids), 50):
+            c = yt("/channels", part="snippet,statistics", id=",".join(ids[i:i + 50]))
+            for it in c.get("items", []):
+                r = acc.get(("youtube", it["id"].lower()))
+                if not r:
+                    continue
+                st, sn = it.get("statistics", {}), it.get("snippet", {})
+                if not st.get("hiddenSubscriberCount") and "subscriberCount" in st:
+                    r["followers"] = int(st["subscriberCount"])
+                r["handle"] = r["handle"] or sn.get("customUrl")
+                r["name"] = r["name"] or sn.get("title")
     rows = sorted(acc.values(), key=lambda r: (len(r["queries"]), r["videos_in_search"],
                                                r["top_views"] or r["top_likes"] or 0, r["followers"] or 0),
                   reverse=True)
@@ -617,6 +633,8 @@ def main():
     p.add_argument("--in", dest="inputs", required=True, action="append",
                    help="JSON from search-accounts or search-videos; repeatable")
     p.add_argument("--md", help="also write a markdown table for the user")
+    p.add_argument("--yt-followers", action="store_true",
+                   help="fill missing YouTube subscribers via YouTube Data API (1 quota unit per 50 channels)")
     common(p)
     p.set_defaults(fn=candidates)
 
@@ -632,6 +650,8 @@ def main():
     load_env(a.env)
     if a.cmd in ("search-accounts", "search-videos", "account-videos"):
         need_platform(a)
+    elif a.cmd == "candidates" and a.yt_followers and have_yt_key():
+        probe_yt_key()
     a.fn(a)
 
 

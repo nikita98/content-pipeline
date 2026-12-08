@@ -1,0 +1,166 @@
+{
+  "query": "конвейер контента",
+  "platform": "youtube",
+  "accounts": [
+    {
+      "platform": "youtube",
+      "handle": "@online_unik_supernova",
+      "name": " online_unik_supernova",
+      "channel_id": "UCfnjtCwwbq_NrpUP8Ch77pw",
+      "followers": 0,
+      "url": "https://www.youtube.com/channel/UCfnjtCwwbq_NrpUP8Ch77pw"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@autopilot_neuro",
+      "name": "Нейроконтент на Автопилоте",
+      "channel_id": "UCm9CIomDlqQRaYC5cZd5p0g",
+      "followers": 112,
+      "url": "https://www.youtube.com/channel/UCm9CIomDlqQRaYC5cZd5p0g"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@iishinka",
+      "name": "ИИшинка",
+      "channel_id": "UCd6oEHfC5o1OT0gM8MKQEDw",
+      "followers": 10,
+      "url": "https://www.youtube.com/channel/UCd6oEHfC5o1OT0gM8MKQEDw"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@мемныиконвеиер-в9ч",
+      "name": "МЕМНЫЙ КОНВЕЙЕР",
+      "channel_id": "UCQBxov694XGHLwwXjP7YqfA",
+      "followers": 49,
+      "url": "https://www.youtube.com/channel/UCQBxov694XGHLwwXjP7YqfA"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@historias-g7g",
+      "name": "YouGenOne Studio",
+      "channel_id": "UCSaH-EVV2or-dpV5wUKavCw",
+      "followers": 663,
+      "url": "https://www.youtube.com/channel/UCSaH-EVV2or-dpV5wUKavCw"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@ninaaicontent",
+      "name": "Nina | AI Конвейер",
+      "channel_id": "UC1OXPQiZVPRoa_OyGhKVIwA",
+      "followers": 15,
+      "url": "https://www.youtube.com/channel/UC1OXPQiZVPRoa_OyGhKVIwA"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@аика-я1и",
+      "name": "АйКа",
+      "channel_id": "UCEqgE3dK4ierLunnF9pptBQ",
+      "followers": 6,
+      "url": "https://www.youtube.com/channel/UCEqgE3dK4ierLunnF9pptBQ"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@kringefabrika",
+      "name": "Кринж Фабрика",
+      "channel_id": "UCRIUKzjc4E3oMtXCgr3Gorw",
+      "followers": 17,
+      "url": "https://www.youtube.com/channel/UCRIUKzjc4E3oMtXCgr3Gorw"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@super_nova_off",
+      "name": "Super_nova_off",
+      "channel_id": "UCMqIRMrrX1N6wI1-Jj3zlNA",
+      "followers": 2,
+      "url": "https://www.youtube.com/channel/UCMqIRMrrX1N6wI1-Jj3zlNA"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@aidazavod",
+      "name": "AiДа завод",
+      "channel_id": "UCfvyG4fSfR5Sw6YpnB1mwxg",
+      "followers": 864,
+      "url": "https://www.youtube.com/channel/UCfvyG4fSfR5Sw6YpnB1mwxg"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@snova_university",
+      "name": "Snova_university",
+      "channel_id": "UCtdjbP5WhqLI-h5AOBZ7H9A",
+      "followers": 0,
+      "url": "https://www.youtube.com/channel/UCtdjbP5WhqLI-h5AOBZ7H9A"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@sartakov",
+      "name": "АНДРЕЙ САРТАКОВ | SARTAKOV MEDIA",
+      "channel_id": "UCQ7N2PCo1PmHK6H_11t3_UA",
+      "followers": 22500,
+      "url": "https://www.youtube.com/channel/UCQ7N2PCo1PmHK6H_11t3_UA"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@конвеиербезумия",
+      "name": "Конвейер Безумия",
+      "channel_id": "UCeeo5oatNIyvFJ5ckbsnpEA",
+      "followers": 15,
+      "url": "https://www.youtube.com/channel/UCeeo5oatNIyvFJ5ckbsnpEA"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@conwayer671",
+      "name": "Конвейер Конвея",
+      "channel_id": "UCEQgzCdp9EfFiENInGmgiDg",
+      "followers": 17800,
+      "url": "https://www.youtube.com/channel/UCEQgzCdp9EfFiENInGmgiDg"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@takhir_skoklenyov",
+      "name": "Тахир Скокленёв",
+      "channel_id": "UCZSULynjhx4NJVBpjI_hluA",
+      "followers": 27,
+      "url": "https://www.youtube.com/channel/UCZSULynjhx4NJVBpjI_hluA"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@doc-d4q4i",
+      "name": "docentovich",
+      "channel_id": "UCn6itt0o12vhhqRjhDk6HyA",
+      "followers": 1,
+      "url": "https://www.youtube.com/channel/UCn6itt0o12vhhqRjhDk6HyA"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@content_2go",
+      "name": "Сергей",
+      "channel_id": "UCE2Xfj8j89vJVwSqFDsEvdQ",
+      "followers": 1,
+      "url": "https://www.youtube.com/channel/UCE2Xfj8j89vJVwSqFDsEvdQ"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@supernova_online_university",
+      "name": "Supernova_online_university",
+      "channel_id": "UC3KLsMn3hZFeOPxSM7xosKQ",
+      "followers": 0,
+      "url": "https://www.youtube.com/channel/UC3KLsMn3hZFeOPxSM7xosKQ"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@3z-i252",
+      "name": "3z - i",
+      "channel_id": "UCN1jXELwKSmWSeprLpRmFGg",
+      "followers": 8,
+      "url": "https://www.youtube.com/channel/UCN1jXELwKSmWSeprLpRmFGg"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@contentzavodii",
+      "name": "Контент Завод с ИИ | Олег Кучин",
+      "channel_id": "UCQ53Qs7Qo0yiFlWmjAIir-g",
+      "followers": 6,
+      "url": "https://www.youtube.com/channel/UCQ53Qs7Qo0yiFlWmjAIir-g"
+    }
+  ]
+}
