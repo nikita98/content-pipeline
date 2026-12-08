@@ -32,6 +32,9 @@ import urllib.request
 import uuid
 from pathlib import Path
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kpkeys import load_user_keys  # noqa: E402
+
 API = "https://api.heygen.com"
 MARKUP = re.compile(r"\{([^{}|]+)\|([^{}]+)\}")
 SPEED_RANGE = (0.75, 1.25)  # TTS `speed`
@@ -255,8 +258,8 @@ def cmd_check(a) -> None:
         print(f"  {'OK ' if p else 'НЕТ'} {name}" + (f"  {p}" if p else ""))
         ok &= bool(p)
     if not os.environ.get("HEYGEN_API_KEY", "").strip():
-        print("  НЕТ HEYGEN_API_KEY: ключ создаётся на https://platform.heygen.com/api-keys (подробно — references/setup.md); задать переменную окружения "
-              "(PowerShell: $env:HEYGEN_API_KEY = '<ключ>'; постоянно: setx HEYGEN_API_KEY <ключ>). "
+        print("  НЕТ HEYGEN_API_KEY: ключ создаётся на https://platform.heygen.com/api-keys (подробно — references/setup.md); ввести на странице настроек "
+              "(python scripts/setup_page.py serve --project <проект> → http://localhost:8770/#keys). "
               "Без ключа работают --dry-run и segments.")
         ok = False
     else:
@@ -648,6 +651,7 @@ def main() -> None:
     p.set_defaults(fn=cmd_avatar)
     a = ap.parse_args()
     load_env(a.env)
+    load_user_keys()  # keys entered on the settings page (kpkeys.py)
     a.fn(a)
 
 

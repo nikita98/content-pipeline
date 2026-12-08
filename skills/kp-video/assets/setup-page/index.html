@@ -9,6 +9,9 @@
   (scripts/setup_page.py prepare). The "Готово" button writes the choice into
   #kp-settings (JSON, data-ready="1") and window.kpSettings: an agent with a
   browser reads it from there; in an ordinary browser the user copies it to chat.
+  Served by "setup_page.py serve": the «Ключи сервисов» section saves API keys
+  (POST api/keys/save, checked at once) and "Готово" saves the choice into the
+  project (POST api/settings). Key values are never sent back to the page.
 -->
 <style>
   :root {
@@ -61,6 +64,16 @@
   .result p { margin: 6px 0; font-size: 13px; }
   .result .ok { color: var(--ok); font-weight: 600; }
   #kp-settings { max-height: 160px; overflow: auto; font: 11px/1.35 ui-monospace, Consolas, monospace; background: rgba(127,127,127,.12); padding: 8px; border-radius: 8px; white-space: pre-wrap; word-break: break-all; }
+  .keyrow { border-top: 1px solid var(--line); padding: 10px 0; }
+  .keyrow:first-of-type { border-top: 0; }
+  .keyrow .top { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+  .keyrow .need { color: var(--muted); font-size: 13px; }
+  .keyrow .st { font-size: 13px; font-weight: 600; }
+  .keyrow .st.ok { color: var(--ok); } .keyrow .st.bad { color: #c0392b; }
+  .keyrow .ctl { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; align-items: center; }
+  .keyrow input[type=password] { font: inherit; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; min-width: 260px; flex: 1; }
+  .keyrow button { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: inherit; cursor: pointer; }
+  .keyrow .msg { font-size: 13px; margin-top: 4px; }
   .copy { margin-top: 6px; font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: inherit; cursor: pointer; }
 </style>
 </head>
@@ -71,6 +84,11 @@
 </header>
 <main>
   <div>
+    <section id="keys">
+      <h2>Ключи сервисов</h2>
+      <p class="hint" id="keysHint">Ключ вставьте сюда, а не в чат: он сохранится на этом компьютере и сразу проверится. Агент видит только «задан / не задан» и результат проверки.</p>
+      <div id="keyList"></div>
+    </section>
     <section>
       <h2>Цвета</h2>
       <p class="hint">Палитра фона, плашек и акцента.</p>
@@ -313,6 +331,7 @@ function bind() {
     window.kpSettings = settings();
     $("result").classList.add("show");
     document.title = "Настройки роликов — готово";
+    saveToProject();
   };
   $("copyBtn").onclick = async () => {
     const text = $("kp-settings").textContent;
@@ -323,6 +342,62 @@ function bind() {
       $("copyMsg").textContent = "Текст выделен — нажмите Ctrl+C";
     }
   };
+}
+
+async function api(path, data) {
+  const r = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json", "X-KP": "1"},
+                               body: JSON.stringify(data)});
+  return [r.ok, await r.json().catch(() => ({}))];
+}
+
+async function saveToProject() {
+  try {
+    const [ok] = await api("api/settings", settings());
+    if (!ok) return;
+    $("result").querySelector(".ok").textContent = "Сохранено в проекте.";
+    $("result").querySelector(".ok").nextElementSibling.textContent = "Напишите агенту в чате «готово».";
+    $("kp-settings").style.display = "none"; $("copyBtn").style.display = "none";
+  } catch (e) { /* plain static server: copy to chat */ }
+}
+
+function keyRow(k) {
+  const row = document.createElement("div"); row.className = "keyrow";
+  const st = k.set ? (k.source === "env" ? "задан (переменная окружения или .env)" : "задан") : (k.optional ? "не задан, по желанию" : "не задан");
+  row.innerHTML = `<div class="top"><b></b><span class="need"></span><span class="st ${k.set ? "ok" : ""}"></span>
+    <a target="_blank" rel="noopener">Где взять</a></div>
+    <div class="ctl"><input type="password" autocomplete="off" spellcheck="false" placeholder="вставьте ключ">
+    <button class="save">Сохранить и проверить</button>${k.set ? '<button class="chk">Проверить</button>' : ""}</div>
+    <div class="msg"></div>`;
+  row.querySelector("b").textContent = k.label;
+  row.querySelector(".need").textContent = "— " + k.need;
+  row.querySelector(".st").textContent = st;
+  row.querySelector("a").href = k.link;
+  const msg = row.querySelector(".msg"), inp = row.querySelector("input");
+  const show = (r) => { msg.textContent = (r.ok ? "✓ " : "✗ ") + (r.message || r.error || "ошибка");
+                        msg.className = "msg st " + (r.ok ? "ok" : "bad"); };
+  row.querySelector(".save").onclick = async () => {
+    if (!inp.value.trim()) { inp.focus(); return; }
+    msg.textContent = "Проверяю…"; msg.className = "msg";
+    const [saved, r] = await api("api/keys/save", {name: k.name, value: inp.value});
+    inp.value = ""; show(r);
+    if (saved) { const s = row.querySelector(".st"); s.textContent = r.ok ? "сохранён" : "сохранён, но не работает";
+                 s.className = "st " + (r.ok ? "ok" : "bad"); }
+  };
+  const chk = row.querySelector(".chk");
+  if (chk) chk.onclick = async () => { msg.textContent = "Проверяю…"; msg.className = "msg";
+                                       const [, r] = await api("api/keys/check", {name: k.name}); show(r); };
+  return row;
+}
+
+async function initKeys() {
+  try {
+    const r = await fetch("api/keys", {cache: "no-store"});
+    if (!r.ok) throw new Error();
+    const d = await r.json();
+    d.keys.forEach(k => $("keyList").appendChild(keyRow(k)));
+  } catch (e) {
+    $("keysHint").textContent = "Ключи вводятся, когда агент открывает страницу командой setup_page.py serve. Сейчас страница открыта без неё — ключи не вводите, в чат их не присылайте.";
+  }
 }
 
 function applyCurrent(c) {
@@ -354,7 +429,7 @@ async function init() {
   S.palette = O.palettes[0]; S.fonts = O.font_pairs[0];
   applyCurrent(O.current);
   if (O.project) $("proj").textContent = " · " + O.project;
-  loadFonts(); bind(); update();
+  loadFonts(); bind(); update(); initKeys();
 }
 init();
 </script>

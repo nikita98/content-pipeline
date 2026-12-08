@@ -1,26 +1,34 @@
 #!/usr/bin/env python3
-"""Settings page for a kp-video project: style, avatar layout, captions, brand kit, rhythm, tone.
+"""Settings page for a kp-video project: API keys, style, avatar layout, captions, brand kit, rhythm, tone.
 
   prepare  copy assets/setup-page/index.html to <project>/setup/ and write options.json
            (palettes and font pairs, the hook for the preview, current choice from brand.json/brief.md)
+  serve    local server for the page (127.0.0.1 only): the user enters API keys (saved to the keys
+           file of kpkeys.py and checked at once) and "Готово" saves the choice into the project itself
   apply    write the choice (JSON from the page's "Готово" button) into brand.json and brief.md
 
   python setup_page.py prepare --project <dir> [--hook "Текст хука"] [--hand "подпись"]
-  python -m http.server 8770 --directory <dir>/setup      # then open http://localhost:8770
+  python setup_page.py serve --project <dir> [--port 8770]     # then open http://localhost:8770
   python setup_page.py apply --project <dir> --settings settings.json   (or --settings - for stdin)
 
-Reading the choice: in the agent's browser — text of #kp-settings (data-ready="1") or
-window.kpSettings after the user pressed "Готово"; in the user's own browser — the user copies it to chat.
+serve prints one line per event (key saved and checked, settings saved) without key values.
+Without serve (python -m http.server) the page still works, but keys cannot be entered and the
+choice is copied to chat: text of #kp-settings (data-ready="1") or window.kpSettings.
 Python 3.10+, stdlib only.
 """
 from __future__ import annotations
 
 import argparse
+import http.server
 import json
 import re
 import shutil
 import sys
+from functools import partial
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import kpkeys  # noqa: E402
 
 PAGE = Path(__file__).resolve().parent.parent / "assets" / "setup-page" / "index.html"
 
@@ -121,7 +129,8 @@ def cmd_prepare(a) -> None:
             "current": current_from_project(project, palettes, pairs)}
     (out / "options.json").write_text(json.dumps(opts, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"Страница: {out / 'index.html'}")
-    print(f"Открыть: python -m http.server {a.port} --directory \"{out}\"  →  http://localhost:{a.port}")
+    if not getattr(a, "quiet", False):
+        print(f"Открыть: python setup_page.py serve --project \"{project}\" --port {a.port}  →  http://localhost:{a.port}")
 
 
 def cmd_apply(a) -> None:
@@ -133,6 +142,13 @@ def cmd_apply(a) -> None:
         die(f"не JSON: {e}")
     if s.get("kp_settings") != 1:
         die("это не вывод страницы настроек (нет kp_settings: 1)")
+    bp, brp, values = apply_settings(project, s)
+    print(f"Записано: {bp}, {brp}, {project / 'setup' / 'settings.json'}")
+    for key, val in values.items():
+        print(f"  {BRIEF_KEYS[key]}: {val}")
+
+
+def apply_settings(project: Path, s: dict):
     bp = project / "brand.json"
     brand = read_json(bp)
     st = s.get("style", {})
@@ -177,9 +193,92 @@ def cmd_apply(a) -> None:
     brp.write_text(text, encoding="utf-8")
     (project / "setup").mkdir(exist_ok=True)
     (project / "setup" / "settings.json").write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"Записано: {bp}, {brp}, {project / 'setup' / 'settings.json'}")
-    for key, val in values.items():
-        print(f"  {BRIEF_KEYS[key]}: {val}")
+    return bp, brp, values
+
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    project: Path = Path(".")
+    port: int = 8770
+
+    def log_message(self, fmt, *args):  # quiet: no request log, events are printed explicitly
+        pass
+
+    def _json(self, code: int, data) -> None:
+        body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _local(self) -> bool:
+        host = (self.headers.get("Host") or "").split(":")[0]
+        return host in ("127.0.0.1", "localhost")
+
+    def do_GET(self):
+        if self.path.split("?")[0] == "/api/keys":
+            if not self._local():
+                return self._json(403, {"error": "only localhost"})
+            rows = [{k: r[k] for k in ("name", "label", "need", "link", "optional", "set", "source")}
+                    for r in kpkeys.status()]
+            return self._json(200, {"keys": rows, "file": str(kpkeys.keys_path())})
+        return super().do_GET()
+
+    def do_POST(self):
+        # X-KP header: a page from another site cannot send it without a CORS preflight, which is refused
+        if not self._local() or self.headers.get("X-KP") != "1":
+            return self._json(403, {"error": "forbidden"})
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            data = json.loads(self.rfile.read(min(n, 200_000)).decode("utf-8"))
+        except (ValueError, UnicodeDecodeError):
+            return self._json(400, {"error": "bad json"})
+        path = self.path.split("?")[0]
+        if path in ("/api/keys/save", "/api/keys/check"):
+            name = data.get("name")
+            if name not in kpkeys.NAMES:
+                return self._json(400, {"error": "unknown key"})
+            if path.endswith("save"):
+                try:
+                    kpkeys.save_key(name, data.get("value") or "")
+                except ValueError as e:
+                    return self._json(400, {"ok": False, "message": str(e)})
+                # a value from the environment would win over the file in this process: use the new one
+                r = kpkeys.check_key(name, kpkeys.read_file().get(name))
+                print(f"Ключ {name} сохранён, проверка: {'OK' if r['ok'] else 'ОШИБКА'} — {r['message']}", flush=True)
+            else:
+                r = kpkeys.check_key(name)
+                print(f"Ключ {name}, проверка: {'OK' if r['ok'] else 'ОШИБКА'} — {r['message']}", flush=True)
+            return self._json(200, r)
+        if path == "/api/settings":
+            if data.get("kp_settings") != 1:
+                return self._json(400, {"error": "not page settings"})
+            bp, brp, values = apply_settings(self.project, data)
+            print("Настройки сохранены: " + "; ".join(f"{BRIEF_KEYS[k]}: {v}" for k, v in values.items()), flush=True)
+            return self._json(200, {"ok": True, "values": {BRIEF_KEYS[k]: v for k, v in values.items()}})
+        return self._json(404, {"error": "not found"})
+
+
+def cmd_serve(a) -> None:
+    project = Path(a.project)
+    if not project.is_dir():
+        die(f"нет папки проекта {project}")
+    if not (project / "setup" / "index.html").exists():
+        cmd_prepare(argparse.Namespace(project=a.project, hook="Рилс есть, заявок нет.", hand="проверь шапку",
+                                       caption="чем ты можешь помочь", port=a.port, quiet=True))
+    Handler.project = project
+    handler = partial(Handler, directory=str(project / "setup"))
+    try:
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", a.port), handler)
+    except OSError as e:
+        die(f"порт {a.port} занят ({e}): --port 8771")
+    print(f"Страница настроек: http://localhost:{a.port}  (ключи: http://localhost:{a.port}/#keys). "
+          f"Остановить: Ctrl+C.", flush=True)
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
 
 
 def main() -> None:
@@ -196,6 +295,10 @@ def main() -> None:
     p.add_argument("--caption", default="чем ты можешь помочь", help="пример субтитров для превью")
     p.add_argument("--port", type=int, default=8770)
     p.set_defaults(fn=cmd_prepare)
+    p = sub.add_parser("serve")
+    p.add_argument("--project", required=True)
+    p.add_argument("--port", type=int, default=8770)
+    p.set_defaults(fn=cmd_serve)
     p = sub.add_parser("apply")
     p.add_argument("--project", required=True)
     p.add_argument("--settings", required=True, help="файл с JSON страницы или - (stdin)")

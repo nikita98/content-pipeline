@@ -28,6 +28,9 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kpkeys import load_user_keys  # noqa: E402
+
 UA = "kp-video-stock/1.0 (+local script)"
 CACHE_TTL = 24 * 3600  # Pixabay requires caching of requests for 24 hours
 PEXELS_VIDEO_URL = "https://api.pexels.com/v1/videos/search"
@@ -440,6 +443,7 @@ def main(argv=None) -> int:
             pass
     a = build_parser().parse_args(argv)
     load_env(a.env)
+    load_user_keys()  # keys entered on the settings page (kpkeys.py)
     try:
         return a.func(a)
     except StockError as e:

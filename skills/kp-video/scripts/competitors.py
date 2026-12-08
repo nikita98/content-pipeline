@@ -34,7 +34,7 @@ likes, reposts and replies but no views, so Threads outliers are counted by like
 Threads extractor (2026.12.06): download a Threads video by its video_url (CDN link, expires).
 
 Outlier = video with views >= median views of the account's fetched videos x --factor
-(default 2), counted only when at least --min-videos (default 10) videos have views;
+(default 2), only among videos not older than --max-age-days (if given), counted only when at least --min-videos (default 10) videos have views;
 otherwise the account is marked too_few and no outliers are set. One page is 10-48 videos
 depending on the platform (add --pages for more), so the median is the account's recent
 baseline, not a long-term one.
@@ -60,6 +60,9 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kpkeys import load_user_keys  # noqa: E402
 
 SC_BASE = "https://api.scrapecreators.com"
 NO_SC = False  # set by --no-sc: any ScrapeCreators request stops the script
@@ -308,8 +311,10 @@ def search_videos(a):
                          "lang": v.get("desc_language"), "title": (v.get("desc") or "")[:200]})
     elif a.platform == "youtube":
         if have_yt_key():
+            since = cutoff(a.max_age_days)
             s = yt("/search", part="snippet", type="video", videoDuration="short", q=a.query,
-                   order=a.sort_yt, maxResults=min(a.limit, 50))
+                   order=a.sort_yt, maxResults=min(a.limit, 50),
+                   publishedAfter=since + "T00:00:00Z" if since else None)
             ids = [i["id"]["videoId"] for i in s.get("items", [])]
             vids = yt_videos_by_ids(ids)
         else:
@@ -324,7 +329,11 @@ def search_videos(a):
     elif a.platform == "threads":
         vids = threads_posts(sc("/v1/threads/search", query=a.query, trim="true"))
         vids.sort(key=lambda v: v["likes"] or 0, reverse=True)
-    emit({"query": a.query, "platform": a.platform, "videos": vids[: a.limit]}, a.out)
+    since = cutoff(a.max_age_days)
+    if since:  # other platforms have no date filter in search: drop older videos here, keep undated
+        vids = [v for v in vids if not v.get("date") or v["date"] >= since]
+    emit({"query": a.query, "platform": a.platform, "max_age_days": a.max_age_days,
+          "videos": vids[: a.limit]}, a.out)
 
 
 def yt_videos_by_ids(ids):
@@ -420,13 +429,21 @@ def yt_account(handle, pages):
     return [{k: v[k] for k in ("url", "date", "views", "likes", "title")} for v in vids]
 
 
-def analyse(vids, factor, min_videos, metric="views"):
+def cutoff(days):
+    """ISO date (YYYY-MM-DD) `days` ago, or None."""
+    return (dt.date.today() - dt.timedelta(days=days)).isoformat() if days else None
+
+
+def analyse(vids, factor, min_videos, metric="views", since=None):
+    """Median over all fetched videos (the account's recent baseline); outliers only among videos
+    published on or after `since` (videos without a date are not outliers when `since` is set)."""
     views = [v[metric] for v in vids if isinstance(v.get(metric), (int, float))]
     med = statistics.median(views) if views else None
     enough = len(views) >= min_videos
     for v in vids:
         x = v.get(metric)
-        if med and enough and isinstance(x, (int, float)):
+        fresh = not since or (v.get("date") or "") >= since
+        if med and enough and fresh and isinstance(x, (int, float)):
             v["ratio"] = round(x / med, 2)
             v["outlier"] = x >= med * factor
         else:
@@ -440,9 +457,10 @@ def account_videos(a):
         h = clean_handle(h)
         vids = fetch_account(a.platform, h, a.pages)
         metric = "likes" if a.platform == "threads" else "views"
-        med, enough = analyse(vids, a.factor, a.min_videos, metric)
+        med, enough = analyse(vids, a.factor, a.min_videos, metric, cutoff(a.max_age_days))
         accounts.append({"platform": a.platform, "handle": h, "name": NAMES.get(h), "videos_fetched": len(vids),
                          "metric": metric, "median_views": med, "factor": a.factor, "too_few": not enough,
+                         "outliers_since": cutoff(a.max_age_days),
                          "outliers": sum(1 for v in vids if v["outlier"]),
                          "videos": sorted(vids, key=lambda v: -(v.get(metric) or 0))})
     emit({"fetched_at": dt.date.today().isoformat(), "accounts": accounts}, a.out)
@@ -620,6 +638,7 @@ def main():
                    help="TikTok sort (default most-liked)")
     p.add_argument("--sort-yt", default="viewCount", choices=["relevance", "viewCount", "date"],
                    help="YouTube sort (default viewCount)")
+    p.add_argument("--max-age-days", type=int, help="only videos not older than N days (user's choice)")
     common(p)
     p.set_defaults(fn=search_videos)
 
@@ -631,6 +650,8 @@ def main():
     p.add_argument("--factor", type=float, default=2.0, help="outlier = views >= median x factor")
     p.add_argument("--min-videos", type=int, default=10,
                    help="fewer videos with views -> no outliers, account marked too_few")
+    p.add_argument("--max-age-days", type=int,
+                   help="outliers only among videos not older than N days; the median still uses all fetched")
     common(p)
     p.set_defaults(fn=account_videos)
 
@@ -653,6 +674,7 @@ def main():
     global NO_SC
     NO_SC = a.no_sc
     load_env(a.env)
+    load_user_keys()  # keys entered on the settings page (kpkeys.py)
     if a.cmd in ("search-accounts", "search-videos", "account-videos"):
         need_platform(a)
     elif a.cmd == "candidates" and a.yt_followers and have_yt_key():
