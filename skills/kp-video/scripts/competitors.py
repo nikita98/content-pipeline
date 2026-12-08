@@ -394,15 +394,20 @@ def fetch_account(platform, handle, pages):
     return vids
 
 
+NAMES = {}  # handle -> display name, filled where the platform returns it
+
+
 def yt_account(handle, pages):
     """Uploads playlist of a channel -> videos.list; keeps videos of up to 180 s (Shorts)."""
     if handle.startswith("UC"):
-        c = yt("/channels", part="contentDetails", id=handle)
+        c = yt("/channels", part="contentDetails,snippet", id=handle)
     else:
-        c = yt("/channels", part="contentDetails", forHandle="@" + handle.lstrip("@"))
+        c = yt("/channels", part="contentDetails,snippet", forHandle="@" + handle.lstrip("@"))
     items = c.get("items") or []
     if not items:
         return []
+    sn = items[0].get("snippet", {})
+    NAMES[handle] = " ".join(x for x in (sn.get("title"), sn.get("customUrl")) if x)
     uploads = items[0]["contentDetails"]["relatedPlaylists"]["uploads"]
     ids, token = [], None
     for _ in range(pages):
@@ -436,7 +441,7 @@ def account_videos(a):
         vids = fetch_account(a.platform, h, a.pages)
         metric = "likes" if a.platform == "threads" else "views"
         med, enough = analyse(vids, a.factor, a.min_videos, metric)
-        accounts.append({"platform": a.platform, "handle": h, "videos_fetched": len(vids),
+        accounts.append({"platform": a.platform, "handle": h, "name": NAMES.get(h), "videos_fetched": len(vids),
                          "metric": metric, "median_views": med, "factor": a.factor, "too_few": not enough,
                          "outliers": sum(1 for v in vids if v["outlier"]),
                          "videos": sorted(vids, key=lambda v: -(v.get(metric) or 0))})
@@ -461,7 +466,7 @@ def table(a):
             ratio = "x%.1f" % v["ratio"] if v.get("ratio") else "нет данных"
             metric = acc.get("metric", "views")
             rows.append("| %s (%s) | %s | %s | %s | %s | %s |" % (
-                acc["handle"], acc["platform"], v.get("url") or "", v.get("date") or "нет данных",
+                acc.get("name") or acc["handle"], acc["platform"], v.get("url") or "", v.get("date") or "нет данных",
                 fmt(v.get(metric)) + (" лайков" if metric == "likes" and v.get(metric) is not None else ""),
                 "мало данных" if acc.get("too_few") else fmt(acc.get("median_views")), ratio))
     text = "\n".join(rows) + "\n"

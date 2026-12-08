@@ -1,0 +1,352 @@
+{
+  "status": "approved",
+  "at": "2026-12-08",
+  "accounts": [
+    {
+      "platform": "youtube",
+      "handle": "@igorzuevich",
+      "channel_id": "UCO85GRCGUWMH08jjBZwdq7g",
+      "name": "Игорь Зуевич",
+      "url": "https://www.youtube.com/channel/UCO85GRCGUWMH08jjBZwdq7g",
+      "followers": 78200,
+      "queries": [
+        "контент завод нейросети",
+        "автоматизация контента"
+      ],
+      "videos_in_search": 4,
+      "top_views": 7251,
+      "top_likes": null,
+      "top_video": "https://www.youtube.com/shorts/6H469PKfwJ0",
+      "top_title": "Seedance + N8N автоматизация видео контента – Забудьте про дорогие нейросети!",
+      "n": 3,
+      "fetch_as": "UCO85GRCGUWMH08jjBZwdq7g"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@safonovy_bro",
+      "channel_id": "UCw-swFBBcJn4PguKYz2QmAg",
+      "name": "Братья Сафоновы",
+      "url": "https://www.youtube.com/channel/UCw-swFBBcJn4PguKYz2QmAg",
+      "followers": 67300,
+      "queries": [
+        "ИИ аватар для рилс"
+      ],
+      "videos_in_search": 1,
+      "top_views": 12257,
+      "top_likes": null,
+      "top_video": "https://www.youtube.com/shorts/0pw1mpozOUw",
+      "top_title": "Как создать ИИ Аватара через нейросеть 🤖#рилс #маркетинг #продажи",
+      "n": 69,
+      "fetch_as": "UCw-swFBBcJn4PguKYz2QmAg"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@arina_alexx",
+      "channel_id": "UCsYgfaa7GPuwC1KfHltemkA",
+      "name": "АРИНА АЛЕКС - ПРО ЛИЧНЫЙ БРЕНД , РИЛС И ПРОДАЖИ",
+      "url": "https://www.youtube.com/channel/UCsYgfaa7GPuwC1KfHltemkA",
+      "followers": 58300,
+      "queries": [
+        "ИИ аватар для рилс"
+      ],
+      "videos_in_search": 1,
+      "top_views": 17611,
+      "top_likes": null,
+      "top_video": "https://www.youtube.com/shorts/8Bq4EJKwTsU",
+      "top_title": "Это не настоящее видео, это мой ИИ аватар😍",
+      "n": 63,
+      "fetch_as": "UCsYgfaa7GPuwC1KfHltemkA"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@raspakui_ai",
+      "channel_id": "UCD0JJpUI4teo38p3IrglWag",
+      "name": "Профи контента | Нейросети | ИИ",
+      "url": "https://www.youtube.com/channel/UCD0JJpUI4teo38p3IrglWag",
+      "followers": 53600,
+      "queries": [
+        "нейросети для контента"
+      ],
+      "videos_in_search": 0,
+      "top_views": null,
+      "top_likes": null,
+      "top_video": null,
+      "top_title": null,
+      "n": 128,
+      "fetch_as": "UCD0JJpUI4teo38p3IrglWag"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@anarbacho",
+      "channel_id": "UCby8Hqx2qogm8I85ndrHtMA",
+      "name": "Ната Анарбаева. Маркетинг и привлечение клиентов",
+      "url": "https://www.youtube.com/channel/UCby8Hqx2qogm8I85ndrHtMA",
+      "followers": 46900,
+      "queries": [
+        "контент завод нейросети"
+      ],
+      "videos_in_search": 1,
+      "top_views": 8155,
+      "top_likes": null,
+      "top_video": "https://www.youtube.com/shorts/ekfDLZXrtSE",
+      "top_title": "ЭТИ нейросети делают контент вместо тебя",
+      "n": 74,
+      "fetch_as": "UCby8Hqx2qogm8I85ndrHtMA"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@georgiirivera",
+      "channel_id": "UCS1HSxNgVK7p2fMToXL4mMQ",
+      "name": "Георгий Ривера",
+      "url": "https://www.youtube.com/channel/UCS1HSxNgVK7p2fMToXL4mMQ",
+      "followers": 44100,
+      "queries": [
+        "контент завод нейросети"
+      ],
+      "videos_in_search": 2,
+      "top_views": 5025,
+      "top_likes": null,
+      "top_video": "https://www.youtube.com/shorts/enQI5kj7_Ts",
+      "top_title": "Эксперты продают это за деньги, я сделал бесплатно в AI #контентзавод #нейросети",
+      "n": 14,
+      "fetch_as": "UCS1HSxNgVK7p2fMToXL4mMQ"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@action-plan",
+      "channel_id": "UCcz_GEYeb44A2JE7vtTR_ig",
+      "name": "Николай Хлебинский | AI Action Plan",
+      "url": "https://www.youtube.com/channel/UCcz_GEYeb44A2JE7vtTR_ig",
+      "followers": 42200,
+      "queries": [
+        "конвейер контента"
+      ],
+      "videos_in_search": 2,
+      "top_views": 10402,
+      "top_likes": null,
+      "top_video": "https://www.youtube.com/shorts/VIRY7tkQE_s",
+      "top_title": "Как сделать работающий КОНТЕНТ-ЗАВОД",
+      "n": 13,
+      "fetch_as": "UCcz_GEYeb44A2JE7vtTR_ig"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@gari_azat",
+      "channel_id": "UCUr4bQ_OjCGnvCMh2ytlX1Q",
+      "name": "Гари ИИ Аватар",
+      "url": "https://www.youtube.com/channel/UCUr4bQ_OjCGnvCMh2ytlX1Q",
+      "followers": 23700,
+      "queries": [
+        "ИИ аватар для рилс"
+      ],
+      "videos_in_search": 0,
+      "top_views": null,
+      "top_likes": null,
+      "top_video": null,
+      "top_title": null,
+      "n": 130,
+      "fetch_as": "UCUr4bQ_OjCGnvCMh2ytlX1Q"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@alexeymorusov",
+      "channel_id": "UCjwPfd-zWwDihaBomJVKQPQ",
+      "name": "Алексей Морусов | Нейро-практик",
+      "url": "https://www.youtube.com/channel/UCjwPfd-zWwDihaBomJVKQPQ",
+      "followers": 23200,
+      "queries": [
+        "конвейер контента"
+      ],
+      "videos_in_search": 1,
+      "top_views": 1872,
+      "top_likes": null,
+      "top_video": "https://www.youtube.com/shorts/5EKzSYCVbfw",
+      "top_title": "Создаю AI-платформу, которая заменит SMM-отдел 🤖 | Нейро-Конвейер в деле",
+      "n": 104,
+      "fetch_as": "UCjwPfd-zWwDihaBomJVKQPQ"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@sadekovvv",
+      "channel_id": "UCireGswb1RuRMYpLFOSMIBQ",
+      "name": "Alexander Sadekov ",
+      "url": "https://www.youtube.com/channel/UCireGswb1RuRMYpLFOSMIBQ",
+      "followers": 19600,
+      "queries": [
+        "контент завод нейросети"
+      ],
+      "videos_in_search": 1,
+      "top_views": 2586,
+      "top_likes": null,
+      "top_video": "https://www.youtube.com/shorts/RNjPGCHghho",
+      "top_title": "Нейросеть Claude помогает создать Контент Завод",
+      "n": 93,
+      "fetch_as": "UCireGswb1RuRMYpLFOSMIBQ"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@angelswertnews",
+      "channel_id": "UC9WswDPHVTri34E1HIieIbQ",
+      "name": "Angel Swert News",
+      "url": "https://www.youtube.com/channel/UC9WswDPHVTri34E1HIieIbQ",
+      "followers": 15700,
+      "queries": [
+        "автоматизация контента"
+      ],
+      "videos_in_search": 1,
+      "top_views": 7016,
+      "top_likes": null,
+      "top_video": "https://www.youtube.com/shorts/vHbz5x1xlUM",
+      "top_title": "Почему HeyGen выделил меня как амбассадора | AI-видео, автоматизация и мой spotl",
+      "n": 79,
+      "fetch_as": "UC9WswDPHVTri34E1HIieIbQ"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@артурхорошев",
+      "channel_id": "UCQ2_R6IaR6FvJpvqLaNqu6w",
+      "name": "Артур Хорошев / GrokBot Вайбворкинг",
+      "url": "https://www.youtube.com/channel/UCQ2_R6IaR6FvJpvqLaNqu6w",
+      "followers": 12900,
+      "queries": [
+        "автоматизация контента"
+      ],
+      "videos_in_search": 1,
+      "top_views": 3965,
+      "top_likes": null,
+      "top_video": "https://www.youtube.com/shorts/tv7H0ECIvvQ",
+      "top_title": "Автоматизация Shorts/Reels 24/7: как нейросети работают за тебя!",
+      "n": 86,
+      "fetch_as": "UCQ2_R6IaR6FvJpvqLaNqu6w"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@tarba_kristina",
+      "channel_id": "UCHeXwsB8eGoFc21Nq_mLwWg",
+      "name": "Кристина Тарба",
+      "url": "https://www.youtube.com/channel/UCHeXwsB8eGoFc21Nq_mLwWg",
+      "followers": 11300,
+      "queries": [
+        "контент завод нейросети"
+      ],
+      "videos_in_search": 1,
+      "top_views": 4568,
+      "top_likes": null,
+      "top_video": "https://www.youtube.com/shorts/oDvn4vhTIMg",
+      "top_title": "Анимированные рилсы в Claude Code: показываю каждый шаг",
+      "n": 84,
+      "fetch_as": "UCHeXwsB8eGoFc21Nq_mLwWg"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@yudaev_digital",
+      "channel_id": "UCcnSn0uicgjnHq3OMYOQC_g",
+      "name": "Yudaev School",
+      "url": "https://www.youtube.com/channel/UCcnSn0uicgjnHq3OMYOQC_g",
+      "followers": 10300,
+      "queries": [
+        "ИИ аватар для рилс"
+      ],
+      "videos_in_search": 1,
+      "top_views": 12404,
+      "top_likes": null,
+      "top_video": "https://www.youtube.com/shorts/qgMq1fhNj6I",
+      "top_title": "ИИ-АВАТАР | как создать бесплатно и просто?😱 #ииаватар #нейросети",
+      "n": 68,
+      "fetch_as": "UCcnSn0uicgjnHq3OMYOQC_g"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@egorkuzminxr",
+      "channel_id": "UCIFBu9uhnQ2t5NQbHX8Ht4A",
+      "name": "Егор Кузьмин | Специалист по нейросетям",
+      "url": "https://www.youtube.com/channel/UCIFBu9uhnQ2t5NQbHX8Ht4A",
+      "followers": 7930,
+      "queries": [
+        "ИИ аватар для рилс"
+      ],
+      "videos_in_search": 1,
+      "top_views": 163852,
+      "top_likes": null,
+      "top_video": "https://www.youtube.com/shorts/0WKDr2YSRP0",
+      "top_title": "Аватар ИИ Heygen",
+      "n": 49,
+      "fetch_as": "UCIFBu9uhnQ2t5NQbHX8Ht4A"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@контент_завод",
+      "channel_id": "UCAzHgsA1ifBPTGViA_FTUSA",
+      "name": "ИЛЬДАР РАМАЗАНОВ | БИЗНЕС С КИТАЕМ | ",
+      "url": "https://www.youtube.com/channel/UCAzHgsA1ifBPTGViA_FTUSA",
+      "followers": 7200,
+      "queries": [
+        "контент завод нейросети",
+        "автоматизация контента"
+      ],
+      "videos_in_search": 9,
+      "top_views": 23635,
+      "top_likes": null,
+      "top_video": "https://www.youtube.com/shorts/MIdzJOr9ZHM",
+      "top_title": "Я создаю спрос! #контентзавод #нейросети #бизнес #контент #доход #миллион #онлай",
+      "n": 2,
+      "fetch_as": "UCAzHgsA1ifBPTGViA_FTUSA"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@handsoffbotson",
+      "channel_id": "UCKCe-kYua37TYC2TncXKNYw",
+      "name": "Вкалывают Роботы | AI, SaaS, вайб-кодинг",
+      "url": "https://www.youtube.com/channel/UCKCe-kYua37TYC2TncXKNYw",
+      "followers": 5820,
+      "queries": [
+        "контент завод нейросети"
+      ],
+      "videos_in_search": 1,
+      "top_views": 2960,
+      "top_likes": null,
+      "top_video": "https://www.youtube.com/shorts/DKeK3aRFgF0",
+      "top_title": "Как сделать 100 видео за 2 дня: контент-завод с AI для соцсетей",
+      "n": 91,
+      "fetch_as": "UCKCe-kYua37TYC2TncXKNYw"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@nadiastavaridis",
+      "channel_id": "UCAHbibbq814N_krlc6knCRw",
+      "name": "Nadia Stavaridis",
+      "url": "https://www.youtube.com/channel/UCAHbibbq814N_krlc6knCRw",
+      "followers": 3250,
+      "queries": [
+        "контент завод нейросети",
+        "нейросети для контента",
+        "ИИ аватар для рилс"
+      ],
+      "videos_in_search": 3,
+      "top_views": 396314,
+      "top_likes": null,
+      "top_video": "https://www.youtube.com/shorts/AoRN7-RxCqE",
+      "top_title": "ИИ аватар или живое видео? #нейросети #заработок #личныйбренд #инструменты",
+      "n": 1,
+      "fetch_as": "UCAHbibbq814N_krlc6knCRw"
+    },
+    {
+      "platform": "youtube",
+      "handle": "@mega-business911",
+      "channel_id": "UCebx7-q3X4plgzHKSyYWsbQ",
+      "name": "Алексей Хвостов | Предприниматель - маркетолог",
+      "url": "https://www.youtube.com/channel/UCebx7-q3X4plgzHKSyYWsbQ",
+      "followers": 1870,
+      "queries": [
+        "конвейер контента"
+      ],
+      "videos_in_search": 1,
+      "top_views": 997,
+      "top_likes": null,
+      "top_video": "https://www.youtube.com/shorts/AU9K_6rI5NQ",
+      "top_title": "Как ИИ собирает мне ролики с движущимися вставками: конвейер из 4 агентов",
+      "n": 120,
+      "fetch_as": "UCebx7-q3X4plgzHKSyYWsbQ"
+    }
+  ]
+}
