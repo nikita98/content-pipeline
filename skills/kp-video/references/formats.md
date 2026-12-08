@@ -9,6 +9,8 @@
                          авторы пользователя (по желанию), id голоса и аватара HeyGen,
                          строка «Правила удержания: да|нет»
   preferences.md         память о правках пользователя
+  voice.md               голос эксперта по его текстам и речи (по желанию; шаблон — references/voice.md)
+  voice/sources/         образцы: тексты .md/.txt, голосовые и ролики, их расшифровки .txt
   brand.json             визуальная система
   setup/                 страница настроек (setup_page.py prepare): index.html, options.json; settings.json — последний выбор
   pronunciation.json     словарь произношения брендов: {"HeyGen": "Хэйджен"}

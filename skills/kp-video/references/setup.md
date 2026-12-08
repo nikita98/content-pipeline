@@ -13,7 +13,7 @@
 | ffmpeg (с ffprobe) | звук, кадры, проверка ролика | https://ffmpeg.org/download.html; Windows: `winget install Gyan.FFmpeg` (сборки https://www.gyan.dev/ffmpeg/builds/) | `ffmpeg -version` |
 | Remotion | монтаж | ставится из шаблона: `npm install` в `<проект>/remotion/` (~300 МБ, плюс ~130 МБ Chrome при первом рендере); https://www.remotion.dev/docs/ | `npm run typecheck` |
 | yt-dlp | скачивание роликов конкурентов для разбора | `python -m pip install -U "yt-dlp[default,curl-cffi]"`; https://github.com/yt-dlp/yt-dlp | `python -m yt_dlp --version` |
-| Распознавание речи (по желанию) | текст роликов без субтитров (Instagram Reels) | faster-whisper: `python -m pip install faster-whisper`; https://github.com/SYSTRAN/faster-whisper | — |
+| Распознавание речи (по желанию) | голосовые и ролики эксперта для `voice.md` (`scripts/transcribe.py`), текст роликов без субтитров (Instagram Reels) | faster-whisper: `python -m pip install faster-whisper`; https://github.com/SYSTRAN/faster-whisper; модель скачается при первом запуске (small ≈0,5 ГБ, large-v3-turbo ≈1,6 ГБ) | `python -c "import faster_whisper"` |
 | Higgsfield CLI (проба) | аватар и озвучка как замена HeyGen — пока проверяется | `npm install -g @higgsfield/cli`, вход `higgsfield auth login`; https://github.com/higgsfield-ai/cli | `higgsfield --version` |
 
 ## Ключи и аккаунты
