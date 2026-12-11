@@ -3,18 +3,20 @@
 Файл для любого ИИ-агента (Claude Code, Codex, OpenCode, Kimi Code и др.). Claude Code читает его через `CLAUDE.md`. Это главная точка входа: карта репозитория, команды и правила.
 
 ## Проект
-Набор скиллов SKILL.md для контента эксперта на русском. Сейчас (решение 41) — только короткие вертикальные ролики для Reels, YouTube Shorts и TikTok: скилл `kp-video`, путь — клон голоса и аватар HeyGen → моушн-дизайн и монтаж в Remotion. Только скиллы для ИИ-агента на компьютере пользователя: Telegram-приложение не делаем; сервер — только небольшой сервер публикации с общими приложениями владельца (`server/publish-broker/`, решение 79). Остальные шаги (тексты, карусели, публикация, аналитика, воронка) отложены. ВК не делаем. Сначала один эксперт (заказчик), потом тираж.
+Набор скиллов SKILL.md для контента эксперта на русском. Сейчас (решение 41) — только короткие вертикальные ролики для Reels, YouTube Shorts и TikTok: скилл `kp-video`, путь — клон голоса и аватар HeyGen или своя запись → моушн-дизайн и монтаж в Remotion → публикация через Buffer или SmmBox. Только скиллы для ИИ-агента на компьютере пользователя: без сервера и Telegram-приложения. Установка у пользователя — одна команда, Python заранее не нужен (`tools/public/`). Остальные шаги (тексты, карусели, публикация, аналитика, воронка) отложены. ВК не делаем. Сначала один эксперт (заказчик), потом тираж.
 
 ## С чего начать
 1. `docs/status.md` — где мы, что дальше, открытые вопросы. Обновлять после заметного шага.
 2. `docs/plan.md` — устройство плана и какой JSON за что отвечает.
-3. README нужной папки (`app/`, `installer/`, `bench/`, `skills/`) — перед правкой в ней.
+3. README нужной папки (`app/`, `bench/`, `skills/`) — перед правкой в ней.
 
 ## Карта репозитория
 ```
 AGENTS.md, CLAUDE.md     правила для агентов (этот файл; CLAUDE.md — дополнения только для Claude)
 README.md                краткое описание для людей
 docs/                    plan.md — устройство плана; status.md — текущее состояние
+docs/kp-video/           todo.md — журнал правок kp-video; etalon-*.md — исходный эталон скилла (только для
+                         разработки, в скилл не входит)
 site/index.html          веб-страница плана (артефакт), данные грузит из site/data/
 site/bench.html          страница стенда этапа 3 (отдельный артефакт)
 site/guide.html          гайд по kp-video для пользователей: установка, ключи, соцсети, работа (отдельный артефакт)
@@ -22,15 +24,11 @@ site/data/*.json         ЕДИНСТВЕННЫЙ источник данных 
                          правила, решения, этапы, стек, библиотека, тесты стенда и их результаты
 analysis/                разборы готовых конвейеров, сводка — 00-svodka.md
 research/                ресёрч рынка и инструментов, сводка — 00-svodka.md
-skills/kp-*/             исходники наших скиллов: kp-video — короткие ролики (SKILL.md — эталон,
-                         наши добавки — references/additions.md, форматы — references/formats.md,
+skills/kp-*/             исходники наших скиллов: kp-video — короткие ролики (SKILL.md — маршрутизатор:
+                         этапы и режимы, подробности — references/*.md, форматы — references/formats.md,
                          шаблон Remotion — assets/remotion-template/); kp-bench — стенд этапа 3
 bench/                   результаты (results/) и среды (env/) тестировщиков; runs/, tools/ — не в git
 app/                     локальный интерфейс в браузере — пока не поддерживается, не править
-installer/               Windows-установщик (Inno Setup) — пока не поддерживается, не править
-.github/workflows/       CI: сборка установщика (ветка installer, теги v*, ручной запуск)
-server/publish-broker/   сервер публикации: вход в YouTube, TikTok, Instagram через общие приложения
-                         владельца, временное видео для Instagram (README.md там же)
 tools/install_skills.py  копирует skills/ в .claude/skills/ и .agents/skills/ (обе папки не в git)
 tools/public/            скрипты установки для публичного репозитория nikita98/kp-skills (install.ps1, install.sh)
 tools/publish_skills.py  собирает клон kp-skills: tools/public/ + skills/kp-video без evals
@@ -46,9 +44,9 @@ start*.bat, start*.command  запуск интерфейса (Windows / macOS) 
 - Интерфейс: `python app/server.py [--section bench] [--no-browser] [--port 8765]`.
 - Проверка интерфейса: `python -m py_compile app/server.py app/core/*.py app/modules/*.py app/setup/*.py`.
 - Скиллы в папки агентов: `python tools/install_skills.py [kp-bench]`.
+- Тесты публикации kp-video: `python skills/kp-video/scripts/test_publish.py`; проверка готового ролика: `python skills/kp-video/scripts/check_final.py --folder <папка ролика>`.
 - Обновить публичный репозиторий установки: `python tools/publish_skills.py --out <клон nikita98/kp-skills>`, затем коммит и пуш в нём.
 - Свод результатов стенда: `python skills/kp-bench/scripts/summary.py` (пишет `site/data/bench_results.json`).
-- Установщик: `python installer/build.py --version <x.y.z> [--no-compile] [--no-fetch]` (подробно — `installer/README.md`).
 
 Тестов в виде pytest нет; проверка — py_compile, запуск и evals скиллов.
 
@@ -84,13 +82,11 @@ start*.bat, start*.command  запуск интерфейса (Windows / macOS) 
 4. Доработка `description`, чтобы скилл срабатывал на русские запросы.
 5. Проверка в Claude Code и ещё одном агенте (Codex, Kimi Code или OpenCode).
 
-## Интерфейс и установщик
+## Интерфейс
 - Новый раздел интерфейса — модуль `app/modules/<id>.py` + `app/web/modules/<id>.js`, ядро `app/core/` не трогать без нужды (`app/README.md`, «Как добавить раздел»).
-- Компоненты для установки — `app/setup/components.json`; программы установщика — `installer/deps.json` с SHA256.
-- Релиз — тег `v*`, ставит владелец на GitHub.
 
 ## Субагенты
 Если пользователь не указал модель субагента — выбирай сам по задаче.
 
 ## Git
-Ветка `main`; осмысленные коммиты по-русски: что изменено и зачем. Секреты и `.env` не коммитить. Не в git (см. `.gitignore`): `bench/runs/`, `bench/tools/`, `.venv-*`, `data/`, `app/settings.local.json`, копии скиллов, сборка установщика.
+Ветка `main`; осмысленные коммиты по-русски: что изменено и зачем. Секреты и `.env` не коммитить. Не в git (см. `.gitignore`): `bench/runs/`, `bench/tools/`, `.venv-*`, `data/`, `app/settings.local.json`, копии скиллов.

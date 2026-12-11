@@ -31,8 +31,8 @@
    "status": "chosen",
    "main": ["claude-in-chrome", "playwright-mcp", "kirbah-mcp-youtube", "kevinwatt-yt-dlp-mcp", "bradautomates-claude-video", "gigaam"],
    "backup": ["apify-mcp-server", "scrapecreators-social-research-skills", "chigwell-telegram-mcp"],
-   "borrow": ["Telegram через t.me/s/<канал> (решение 7)", "Формат VIDEO.md и проверка кадров агентом (rea-video, решение 8)"],
-   "note": "Apify — запасной по решению 7; ScrapeCreators — вариант с Threads и комментариями, платно."
+   "borrow": ["Формат VIDEO.md и проверка кадров агентом (rea-video, решение 8)"],
+   "note": "Apify — запасной; ScrapeCreators — вариант с Threads и комментариями, платно."
   },
   {
    "step": "3",
@@ -107,7 +107,7 @@
    "test": ["remotion-dev-skills", "heygen-hyperframes"],
    "backup": ["whisperx"],
    "borrow": ["Инструкция «видеостудия» (workshop-remotion-studio)", "Стоки: pexels, pixabay, coverr, freesound"],
-   "note": "Решение 41: монтаж в Remotion по шаблону скилла kp-video. Решение 16: Remotion и HyperFrames — оба в тест. WhisperX — запасной ASR, выравнивание для ru есть; скилл theplasmak не ставим (сканер отметил высокий риск)."
+   "note": "Решение 41: монтаж в Remotion по шаблону скилла kp-video. WhisperX — запасной ASR, выравнивание для ru есть; скилл theplasmak не ставим (сканер отметил высокий риск)."
   },
   {
    "step": "12",
@@ -120,10 +120,10 @@
   {
    "step": "13",
    "status": "chosen",
-   "main": ["postmypost"],
-   "backup": ["postiz"],
+   "main": ["buffer-api", "smmbox-api"],
+   "backup": [],
    "borrow": ["Превью → одобрение → публикация (guyaga-social-media-skill)", "dry-run по умолчанию (tiktok-agent-publisher)"],
-   "note": "Решение 18. У Postmypost проверить: Reels и Shorts через API, тарифы, MCP."
+   "note": "Решение 83: Buffer Free — один профиль (3 канала), SmmBox «Эксперт» — много аккаунтов, оплата из РФ. SmmBox на живых аккаунтах — проверить."
   },
   {
    "step": "14",

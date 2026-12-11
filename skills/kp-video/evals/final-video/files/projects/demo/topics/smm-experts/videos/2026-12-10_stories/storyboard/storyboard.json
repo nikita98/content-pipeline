@@ -1,0 +1,92 @@
+{
+ "fps": 30,
+ "size": [
+  1080,
+  1920
+ ],
+ "audio": "audio/voice.wav",
+ "voice": null,
+ "music": null,
+ "cover": {
+  "text": "3 ошибки в *сторис*",
+  "avatar": "s01",
+  "at": 1.0,
+  "image": null,
+  "zoom": 1.2
+ },
+ "scenes": [
+  {
+   "id": "s01",
+   "start": 0.0,
+   "end": 3.0,
+   "phrase": "Три ошибки в сторис, из-за которых не покупают.",
+   "shot": "avatar",
+   "avatar": "s01",
+   "avatar_layout": "full",
+   "on_screen": [
+    {
+     "text": "3 ошибки в сторис",
+     "at_word": 0
+    }
+   ],
+   "motion": "",
+   "transition_in": "cut",
+   "captions": true,
+   "notes": ""
+  },
+  {
+   "id": "s02",
+   "start": 3.0,
+   "end": 6.0,
+   "phrase": "Первая — нет призыва к действию. Вторая — слишком много текста на экране.",
+   "shot": "motion",
+   "on_screen": [
+    {
+     "text": "1. Нет призыва",
+     "at_word": 8
+    },
+    {
+     "text": "2. Много текста",
+     "at_word": 13
+    }
+   ],
+   "motion": "kinetic typography: номера ошибок появляются в момент произнесения, stagger 40ms",
+   "transition_in": "brand",
+   "captions": true,
+   "notes": ""
+  },
+  {
+   "id": "s03",
+   "start": 6.0,
+   "end": 9.0,
+   "phrase": "Третья — вы не показываете себя.",
+   "shot": "overlay",
+   "avatar": "s03",
+   "avatar_layout": "background",
+   "on_screen": [
+    {
+     "text": "3. Нет тебя в кадре",
+     "at_word": 19
+    }
+   ],
+   "motion": "крупная цифра 3 маской поверх человека",
+   "transition_in": "cut",
+   "captions": true,
+   "notes": ""
+  },
+  {
+   "id": "s04",
+   "start": 9.0,
+   "end": 12.0,
+   "phrase": "Исправьте одну уже сегодня.",
+   "shot": "avatar",
+   "avatar": "s04",
+   "avatar_layout": "full",
+   "on_screen": [],
+   "motion": "",
+   "transition_in": "cut",
+   "captions": true,
+   "notes": ""
+  }
+ ]
+}

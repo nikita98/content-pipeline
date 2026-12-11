@@ -3,12 +3,22 @@
 Собрано 30.11.2026, правки внесены 01.12.2026.
 
 ## Где мы
-- Скилл: `skills/kp-video/` v2 — `SKILL.md`, `references/` (formats, heygen, montage, qa), `scripts/heygen.py`, `scripts/qa.py`, `evals/`.
+- Скилл: `skills/kp-video/` v4.0 (11.12.2026) — `SKILL.md`-маршрутизатор, `references/` (rules, файлы этапов и режимов, справка), `scripts/`, `evals/`. Ниже — журнал по датам; записи до 11.12.2026 упоминают `additions.md`, ручную работу, Telegram и сервер публикации — их больше нет.
 - Эталон владельца: `docs/kp-video/etalon-REELS_MOTION_STUDIO_V1.md` (оригинал — его скилл REELS_MOTION_STUDIO_V1).
 - Решение 41 (`site/data/decisions.json`): эталон — основа; путь HeyGen (клон голоса одним вызовом TTS → аватар по готовому аудио) → моушн-дизайн в Remotion; своя запись эксперта убрана; только скилл для ИИ-агента на ПК пользователя, без сервера и Telegram.
 - Факты HeyGen API v3 — `skills/kp-video/references/heygen.md` (TTS возвращает `original_characters` и `original_words`; аватар по `audio_asset_id`; WebM с прозрачным фоном у аватаров с matting).
 - Неудачный тест своей записи и находки — `data/clients/test/test_log.md` (не в git).
 - Проверка поиска конкурентов 28.11 — `bench/results/kp-competitors/2026-11-28/summary.md`: браузер без входа пуст, веб-поиск даёт аккаунты без просмотров.
+
+## Сделано 11.12.2026 (v4.0, решения 83–88)
+Разбор владельца: «Скилл перевёрнут… эталон храни отдельно»; «Ручную работу вообще убери»; «Сократить публикацию до Buffer плюс один платный сервис»; «Добавить в evals оценку готового MP4»; установка без Python.
+- `SKILL.md` — маршрутизатор: как читать скилл, таблица режимов (аватар, своя запись, свой сценарий, реклама товара), этапы и точки A–F, главное. `references/additions.md` удалён; разделы разнесены: `rules.md` (бывший раздел 0), `start.md`, `research.md`, `style.md`, `ideas-script.md`, `mode-avatar.md`, `mode-self.md`, `mode-product.md`, `mode-custom.md`, `storyboard.md`, `edit.md`, `deliver.md`, `publish.md`. Эталон — только `docs/kp-video/etalon-REELS_MOTION_STUDIO_V1.md`.
+- Свои сценарии: `~/.kp-video/scenarios/<имя>.md` (формат — `formats.md`), `shares.py` берёт доли из строки «Доли:»; `progress.json` — `mode` и `start`.
+- Публикация: `publish.py` — Buffer и SmmBox (`smmbox_api.py`), выбор аккаунта на площадку в `post.json`, журнал против повторов; Telegram, прямые API, OAuth, `buffer_channel_id` как единственный вариант — убраны. `test_publish.py` (11 тестов, подставной сервер) вместо `test_buffer_publish.py`. `connect.py`, `keys.py`, страница ключей — Buffer и SmmBox.
+- `check_final.py` — итоговая проверка ролика (qa, shares, lipsync для HeyGen, обложка) → `qa/final_check.json`; `evals/grade_mp4.py`; кейсы `final-video`, `publish-many`; `handmade-ad` удалён; `publish-yes` — Buffer.
+- Установка: `tools/public/install.sh`, `install.ps1` — Python (uv), Node.js, ffmpeg своей копией в `~/.kp-video`, PATH пользователя; `shared.py` добавляет `~/.kp-video/bin` в PATH скриптов.
+- Удалены `server/publish-broker/`, `installer/`, `.github/workflows/build-installer.yml`; строка Higgsfield CLI в `setup.md`.
+- Проверено здесь: `test_publish.py` 11/11; `check_final.py` и `grade_mp4.py` на синтетическом ролике (ловят громкость и доли; на ролике после loudnorm — 4/4); `install.sh` в чистой папке Linux без Python, Node и ffmpeg. Не проверено: рендер кейса `final-video` (в облачной среде нет доступа к Google Fonts), `install.ps1` на Windows, `install.sh` на macOS, SmmBox на живых аккаунтах.
 
 ## Сделано 30.11–01.12.2026
 Пункты 0–10, 13–17 из прошлого списка. Подробности — в `skills/kp-video/` и решениях 42–46.
@@ -88,15 +98,10 @@ skill-creator, все 14 кейсов `skills/kp-video/evals/` на коммит
 ## Планы
 - **Проверить на тестовом прогоне** (владелец 07.12.2026): тратят ли озвучка и аватар по ключу API именно кредиты API HeyGen, покупаются ли они отдельно от подписки и есть ли бесплатные. Пока в скилле и гайде помечено «по документации, не проверено».
 - **Higgsfield — потом** (владелец 07.12.2026: тест на стенде против HeyGen — «потом»). Запрос владельца 06.12.2026 — добавить в kp-video как ещё один сервис генерации: аватар, клипы, перебивки, замена фона. В плане уже есть: `site/data/services.json`, `library.json` (`higgsfield`, `higgsfield-mcp` — MCP https://mcp.higgsfield.ai/mcp, `higgsfield-skills`), тест на стенде (`bench.json`, `higgsfield`). Сначала — тест на стенде и сравнение с HeyGen, затем решение владельца, где он в порядке работы скилла. Цены и кредиты — проверить на https://higgsfield.ai/pricing.
-- **Проверить автопостинг через Zernio и Buffer Free** (владелец 07.12.2026, сравнение — `research/11-avtoposting-servisy.md`). Zernio: 2 аккаунта бесплатно без карты, дальше $6/мес за аккаунт; Buffer Free: 3 канала, $0. Buffer Free проверен 08.12.2026: TikTok выходит публично, не в черновики; Reels и Shorts с того же MP4; API и загрузка файла работают на Free. Осталось проверить: Telegram у Zernio; у Zernio — приём карты РФ.
+- **Проверить SmmBox на живых аккаунтах** (решение 83): тариф «Эксперт» (есть гарантия возврата), один MP4 в Reels, Shorts и TikTok через `publish.py`; TikTok выходит публично, а не во входящие; лимиты API и размер файла; доступен ли API на «Профи» (на страницах сервиса противоречие). Ресёрч — `research/12-avtoposting-mnogo-akkauntov.md`.
+- **Проверить установку на Windows и macOS** (решение 87): `install.ps1` на Windows 10/11 без Python (x64, ARM), `install.sh` на Mac (Apple Silicon, Intel); агент видит `python`, `node`, `ffmpeg` после перезапуска.
 
-## Потом, возможно
-- **Telegram — потом, возможно.** Сейчас первая настройка и публикация — Reels, Shorts и TikTok. Telegram не предлагать и не настраивать без прямого запроса владельца (08.12.2026).
-Решение 80 (07.12.2026). Владелец: «Это мы перенесём в "потом возможно сделаем"». Сделанное остаётся в репозитории.
-- **Публикация через коннекторы-посредники.** Официальных коннекторов публикации у YouTube, Instagram, TikTok и Telegram нет; есть посредники с MCP или коннектором для Claude и ChatGPT: Buffer, Windsor.ai, Zapier, Hootsuite, Metricool, Upload-Post, Blotato, Zernio. Историческая оценка предполагала публичную ссылку на видео. Уточнение 08.12.2026: Buffer API поддерживает загрузку локального файла через tus; маршрут добавлен; 08.12.2026 проверен на живых аккаунтах владельца (YouTube Shorts private, Instagram Reels с бизнес-аккаунта, TikTok публично сразу; один файл, три поста, `check` показал «published» и ссылки). Не проверено: напоминание для личного Instagram, личный и бизнес TikTok, macOS. Возможности остальных посредников, цены и тарифы — проверить.
-- **Запуск сервера публикации** (`server/publish-broker/`, решение 79): размещение, приложения Google, TikTok, Meta, их проверки, текст `/privacy` и `/terms`, адрес в `DEFAULT_BROKER`. Пока `publish.py` работает со своими ключами пользователя (решение 78).
-
-## Сервер публикации — сделано 06.12.2026 (v3.14)
+## Сервер публикации — сделано 06.12.2026 (v3.14), удалён 11.12.2026 (решение 86)
 Решение 79. Владелец: «небольшой сервер мы можем сделать».
 - `server/publish-broker/`: один `fetch`-обработчик (`broker.js`) для Cloudflare Workers и Node 20 (`node.mjs`). Хранит секреты общих приложений Google, TikTok, Meta; ведёт вход (площадка → сервер → 127.0.0.1 пользователя), меняет код на токены только с `verifier` с компьютера пользователя, обновляет токены YouTube и TikTok; токенов не хранит. По желанию — видео для Instagram на время публикации (R2 или папка), до 95 МБ, до 60 мин, место выдаётся только с рабочим токеном Instagram. Страницы `/privacy`, `/terms` — черновики для проверок площадок.
 - `publish.py`: `login youtube|tiktok|instagram` через сервер (`DEFAULT_BROKER`, пока пусто, или `KP_PUBLISH_BROKER`), обновление токенов через сервер, видео для Instagram — на сервер и удаление после публикации. Свои ключи пользователя главнее сервера.

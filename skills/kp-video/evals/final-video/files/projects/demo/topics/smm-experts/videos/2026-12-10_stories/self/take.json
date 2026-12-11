@@ -1,0 +1,14 @@
+{
+ "take": "self/take_v1.mp4",
+ "sources": [
+  "raw/zapis.mp4"
+ ],
+ "duration": 12.0,
+ "size": [
+  1080,
+  1920
+ ],
+ "fps": 30,
+ "voice": "audio/voice.wav",
+ "made": "2026-12-10 12:00:00"
+}

@@ -1,0 +1,198 @@
+[
+ {
+  "text": "Три",
+  "startMs": 300,
+  "endMs": 640,
+  "timestampMs": 470,
+  "confidence": null
+ },
+ {
+  "text": " ошибки",
+  "startMs": 700,
+  "endMs": 1030,
+  "timestampMs": 865,
+  "confidence": null
+ },
+ {
+  "text": " в",
+  "startMs": 1090,
+  "endMs": 1430,
+  "timestampMs": 1260,
+  "confidence": null
+ },
+ {
+  "text": " сторис,",
+  "startMs": 1490,
+  "endMs": 1830,
+  "timestampMs": 1660,
+  "confidence": null
+ },
+ {
+  "text": " из-за",
+  "startMs": 1890,
+  "endMs": 2220,
+  "timestampMs": 2055,
+  "confidence": null
+ },
+ {
+  "text": " которых",
+  "startMs": 2280,
+  "endMs": 2620,
+  "timestampMs": 2450,
+  "confidence": null
+ },
+ {
+  "text": " не",
+  "startMs": 2680,
+  "endMs": 3020,
+  "timestampMs": 2850,
+  "confidence": null
+ },
+ {
+  "text": " покупают.",
+  "startMs": 3070,
+  "endMs": 3410,
+  "timestampMs": 3240,
+  "confidence": null
+ },
+ {
+  "text": " Первая",
+  "startMs": 3470,
+  "endMs": 3810,
+  "timestampMs": 3640,
+  "confidence": null
+ },
+ {
+  "text": " нет",
+  "startMs": 3870,
+  "endMs": 4200,
+  "timestampMs": 4035,
+  "confidence": null
+ },
+ {
+  "text": " призыва",
+  "startMs": 4260,
+  "endMs": 4600,
+  "timestampMs": 4430,
+  "confidence": null
+ },
+ {
+  "text": " к",
+  "startMs": 4660,
+  "endMs": 5000,
+  "timestampMs": 4830,
+  "confidence": null
+ },
+ {
+  "text": " действию.",
+  "startMs": 5060,
+  "endMs": 5390,
+  "timestampMs": 5225,
+  "confidence": null
+ },
+ {
+  "text": " Вторая",
+  "startMs": 5450,
+  "endMs": 5790,
+  "timestampMs": 5620,
+  "confidence": null
+ },
+ {
+  "text": " слишком",
+  "startMs": 5850,
+  "endMs": 6190,
+  "timestampMs": 6020,
+  "confidence": null
+ },
+ {
+  "text": " много",
+  "startMs": 6250,
+  "endMs": 6580,
+  "timestampMs": 6415,
+  "confidence": null
+ },
+ {
+  "text": " текста",
+  "startMs": 6640,
+  "endMs": 6980,
+  "timestampMs": 6810,
+  "confidence": null
+ },
+ {
+  "text": " на",
+  "startMs": 7040,
+  "endMs": 7380,
+  "timestampMs": 7210,
+  "confidence": null
+ },
+ {
+  "text": " экране.",
+  "startMs": 7440,
+  "endMs": 7770,
+  "timestampMs": 7605,
+  "confidence": null
+ },
+ {
+  "text": " Третья",
+  "startMs": 7830,
+  "endMs": 8170,
+  "timestampMs": 8000,
+  "confidence": null
+ },
+ {
+  "text": " вы",
+  "startMs": 8230,
+  "endMs": 8570,
+  "timestampMs": 8400,
+  "confidence": null
+ },
+ {
+  "text": " не",
+  "startMs": 8620,
+  "endMs": 8960,
+  "timestampMs": 8790,
+  "confidence": null
+ },
+ {
+  "text": " показываете",
+  "startMs": 9020,
+  "endMs": 9360,
+  "timestampMs": 9190,
+  "confidence": null
+ },
+ {
+  "text": " себя.",
+  "startMs": 9420,
+  "endMs": 9750,
+  "timestampMs": 9585,
+  "confidence": null
+ },
+ {
+  "text": " Исправьте",
+  "startMs": 9810,
+  "endMs": 10150,
+  "timestampMs": 9980,
+  "confidence": null
+ },
+ {
+  "text": " одну",
+  "startMs": 10210,
+  "endMs": 10550,
+  "timestampMs": 10380,
+  "confidence": null
+ },
+ {
+  "text": " уже",
+  "startMs": 10610,
+  "endMs": 10940,
+  "timestampMs": 10775,
+  "confidence": null
+ },
+ {
+  "text": " сегодня.",
+  "startMs": 11000,
+  "endMs": 11340,
+  "timestampMs": 11170,
+  "confidence": null
+ }
+]

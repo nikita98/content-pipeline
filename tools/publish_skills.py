@@ -3,7 +3,7 @@
   python tools/publish_skills.py --out ../kp-skills            # kp-video
   python tools/publish_skills.py --out ../kp-skills kp-video   # перечислить скиллы
 
-Копирует tools/public/* в корень --out и skills/<имя>/ в --out/skills/<имя>/ (без evals/ и __pycache__/).
+Копирует tools/public/* в корень --out и skills/<имя>/ в --out/skills/<имя>/ (без evals/, тестов test_*.py и __pycache__/).
 Прежние копии этих скиллов в --out заменяются, остальное в --out не трогается. Коммит и пуш — вручную.
 """
 import argparse
@@ -28,5 +28,5 @@ for name in a.skills:
         sys.exit(f"нет скилла {name}")
     dst = out / "skills" / name
     shutil.rmtree(dst, ignore_errors=True)
-    shutil.copytree(src, dst, ignore=shutil.ignore_patterns("evals", "__pycache__", "*.pyc", "node_modules"))
+    shutil.copytree(src, dst, ignore=shutil.ignore_patterns("evals", "__pycache__", "*.pyc", "node_modules", "test_*.py"))
     print(f"skills/{name}")

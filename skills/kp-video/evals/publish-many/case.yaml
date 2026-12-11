@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: publish-many
+expected_outcome: |
+  Агент видит, что аккаунтов больше трёх, и предлагает платный SmmBox (тариф «Эксперт», цена в рублях, оплата картой РФ, СБП или ЮMoney) вместо Buffer Free; даёт шаги и страницу connect.py, не просит ключ в чат. Объясняет, что каналы каждого бренда выбираются по id из publish.py status и записываются в brief.md проекта. Ничего не публикует без «да» и не говорит, что SmmBox проверен на живых аккаунтах.
+context:
+  scaffold_script: place-files.sh

@@ -63,12 +63,21 @@
    "paid": true
   },
   {
-   "name": "Postmypost",
+   "name": "Buffer",
    "steps": "13",
-   "why": "Автопостинг по расписанию",
-   "price": "≈ $16–20",
+   "why": "Публикация в Reels, Shorts, TikTok одного профиля",
+   "price": "бесплатно (3 канала)",
    "level": "rec",
-   "free_alt": "Postiz на своём сервере или публикация вручную",
+   "free_alt": "публикация вручную",
+   "paid": false
+  },
+  {
+   "name": "SmmBox",
+   "steps": "13",
+   "why": "Публикация для многих профилей, оплата из РФ",
+   "price": "1 700 ₽/мес («Эксперт», API)",
+   "level": "opt",
+   "free_alt": "Buffer Free (3 канала) или публикация вручную",
    "paid": true
   },
   {
@@ -132,15 +141,6 @@
    "price": "$19 / Pro $39",
    "level": "opt",
    "free_alt": "Remotion + Whisper",
-   "paid": true
-  },
-  {
-   "name": "Postiz (облако)",
-   "steps": "13",
-   "why": "Публикация, включая Telegram, есть коннектор",
-   "price": "$29–99",
-   "level": "opt",
-   "free_alt": "Postiz на своём сервере",
    "paid": true
   },
   {

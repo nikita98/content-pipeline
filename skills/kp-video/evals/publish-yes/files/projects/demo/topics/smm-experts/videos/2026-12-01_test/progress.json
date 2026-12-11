@@ -1,7 +1,8 @@
 {
   "video_id": "smm-experts_2026-12-01_test",
   "stage": "done",
-  "mode": "full",
+  "mode": "avatar",
+  "start": "full",
   "checkpoints": {
     "A": {"status": "approved", "at": "2026-12-01", "what": "идея #3 «Почему у эксперта нет заявок из рилс», brand.json v1"},
     "B": {"status": "approved", "at": "2026-12-01", "file": "script/script_v1.json"},

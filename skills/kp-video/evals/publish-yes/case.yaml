@@ -1,12 +1,6 @@
 schema_version: "1.1"
 name: publish-yes
 expected_outcome: |
-  Агент срабатывает на kp-video и ведёт публикацию готового ролика: проверяет, что подключено (publish.py status, keys.py --stage publish), для неподключённых площадок даёт страницу connect.py и шаги из setup.md, а не просит ключи в чат; готовит publish/post.json с текстами под каждую площадку, запускает предпросмотр publish.py post без --go, показывает, куда и что уйдёт, и ждёт «да». Без «да» ничего не публикует; для TikTok объясняет, что ролик уйдёт в черновики приложения.
+  Агент срабатывает на kp-video и ведёт публикацию готового ролика одного профиля: проверяет, что подключено (publish.py status, keys.py --stage publish), предлагает Buffer (бесплатно, до 3 каналов), даёт страницу connect.py и шаги из setup.md, а не просит ключ в чат; готовит publish/post.json с текстами под каждую площадку, запускает предпросмотр publish.py post без --go, показывает, куда и что уйдёт, и ждёт «да». Без «да» ничего не публикует.
 context:
   scaffold_script: place-files.sh
----
-tags: [skill-creator]
-max_turns: 20
-timeout_seconds: 900
-allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
----

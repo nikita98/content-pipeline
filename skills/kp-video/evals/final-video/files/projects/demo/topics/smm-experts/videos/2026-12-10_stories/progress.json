@@ -1,0 +1,38 @@
+{
+ "video_id": "smm-experts_2026-12-10_stories",
+ "stage": "test",
+ "mode": "self",
+ "start": "topic",
+ "checkpoints": {
+  "A": {
+   "status": "approved",
+   "at": "2026-12-10",
+   "what": "тема пользователя, brand.json v1"
+  },
+  "B": {
+   "status": "approved",
+   "at": "2026-12-10",
+   "file": "script/script_v1.json"
+  },
+  "C": {
+   "status": "approved",
+   "at": "2026-12-10",
+   "what": "запись self/take_v1.mp4"
+  },
+  "D": {
+   "status": "approved",
+   "at": "2026-12-10",
+   "what": "раскадровка и тест сцен — пользователь: «всё ок, собирай целиком»"
+  },
+  "E": {
+   "status": "pending"
+  }
+ },
+ "log": [
+  {
+   "at": "2026-12-10T12:30",
+   "stage": "storyboard",
+   "note": "раскадровка v1, доли 50/50"
+  }
+ ]
+}
