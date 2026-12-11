@@ -15,7 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import buffer_api  # noqa: E402
-import connect  # noqa: E402
+import keys  # noqa: E402
 
 SCRIPT = Path(__file__).with_name('publish.py')
 
@@ -217,15 +217,15 @@ class BufferFlow(Base):
                 buffer_api.BufferClient('rate-test-key').channels()
         self.assertIn('429', str(error.exception))
 
-    def test_connect_recognizes_401(self):
+    def test_keys_check_recognizes_401(self):
         real = urllib.request.urlopen
 
         def local(req, **kw):
             req.full_url = self.env['KP_PUBLISH_BASE'] + '/buffer'
             return real(req, **kw)
 
-        with patch.object(connect.urllib.request, 'urlopen', side_effect=local):
-            ok, message = connect.check('BUFFER_API_KEY', 'invalid-test-key')
+        with patch.object(keys.urllib.request, 'urlopen', side_effect=local):
+            ok, message = keys.check('BUFFER_API_KEY', 'invalid-test-key')
         self.assertFalse(ok)
         self.assertIn('401', message)
         self.assertNotIn('invalid-test-key', message)
@@ -289,7 +289,7 @@ class SmmboxFlow(Base):
 
 class NoService(Base):
     def test_nothing_connected(self):
-        self.assertIn('connect.py', self.cli('status', expected=2))
+        self.assertIn('keys.py --open', self.cli('status', expected=2))
         self.assertIn('BUFFER_API_KEY', self.run_post(expected=2))
 
 
