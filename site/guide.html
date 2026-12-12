@@ -81,11 +81,12 @@ nav.tabbar button:focus-visible,.copy:focus-visible,.next:focus-visible{outline:
 .say::after{content:"⧉";color:var(--acc);margin-left:8px}
 .say:hover{background:var(--plum)}
 .say.big{font-size:18px;padding:12px 16px}
-.say[data-done]::after{content:attr(data-done);font-size:12px}
-.copy[data-done]{font-size:0}.copy[data-done]::after{content:attr(data-done);font-size:14px}
+#pop{position:fixed;z-index:20;transform:translate(-50%,-100%);background:var(--ink);color:#171315;font-weight:700;font-size:13px;line-height:1.3;padding:7px 12px;border-radius:8px;box-shadow:0 8px 24px #000a;white-space:nowrap;pointer-events:none}
+#pop::after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:var(--ink)}
 .say:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .card.hot{border-color:var(--acc);grid-column:1/-1}
-.steps.seven{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))}
+.steps.three li span{font-size:15px}
+@media(min-width:760px){.steps.three{grid-template-columns:repeat(6,minmax(0,1fr))}.steps.three li{grid-column:span 2}.steps.three li:last-child:nth-child(3n+1){grid-column:1/-1}.steps.three li:last-child:nth-child(3n+2),.steps.three li:nth-last-child(2):nth-child(3n+1){grid-column:span 3}}
 /* service cards */
 .svc .price{font:700 34px/1.1 Oswald,sans-serif;color:var(--acc);margin:4px 0 2px}
 .svc .for{font-weight:600}
@@ -142,9 +143,9 @@ const VARS = {
   courseUrl: '', channelUrl: '', chatUrl: '', programUrl: '', funnelUrl: '',
   ref: 'claude/kp-video-4.0',            // ветка kp-skills, из которой ставится скилл; после выпуска: 'main'
   heygenPrice: 'от $29 в месяц',         // heygen.com/pricing, 12.12.2026, тариф Creator
-  scrapePrice: '100 запросов бесплатно, потом $47 за 25 000 запросов', // scrapecreators.com, 12.12.2026
-  smmboxPrice: '1 700 ₽ в месяц',        // smmbox.com/tarif.php, тариф «Эксперт»
-  smmboxYear: '1 190 ₽ в месяц'
+  scrapePrice: '100 запросов бесплатно, потом $47 за 25 000 запросов', // scrapecreators.com, 12.12.2026
+  smmboxPrice: '1 700 ₽ в месяц',        // smmbox.com/tarif.php, тариф «Эксперт»
+  smmboxYear: '1 190 ₽ в месяц'
 };
 const RAW = 'https://raw.githubusercontent.com/nikita98/kp-skills/' + VARS.ref;
 VARS.installWin = (VARS.ref === 'main' ? '' : `$env:KP_SKILLS_REF='${VARS.ref}'; `) + `irm ${RAW}/install.ps1 | iex`;
@@ -195,7 +196,7 @@ VARS.installMac = `curl -fsSL ${RAW}/install.sh | ` + (VARS.ref === 'main' ? '' 
 <section class="band">
   <div class="in">
     <h2>Что умеет <span class="hand">скилл</span></h2>
-    <ol class="steps seven">
+    <ol class="steps three">
       <li><b>Конкуренты</b><span>Находит авторов в вашей нише и ролики, которые залетели, разбирает стиль, хуки и монтаж.</span></li>
       <li><b>Идеи</b><span>Банк идей по разбору конкурентов и вашей теме.</span></li>
       <li><b>Сценарий</b><span>Текст на 30-60 секунд с сильным хуком. Или ваш готовый текст.</span></li>
@@ -272,9 +273,10 @@ VARS.installMac = `curl -fsSL ${RAW}/install.sh | ` + (VARS.ref === 'main' ? '' 
 <section class="band">
   <div class="in">
     <h2>Какие <span class="hand">сервисы</span></h2>
+    <p>Ключ берите на сайте сервиса: нажмите на его название в таблице. Чтобы вставить ключ, напишите агенту <button class="say">открой файл ключей</button></p>
     <div class="scroll">
     <table class="stack">
-      <thead><tr><th>Сервис</th><th>Для чего</th><th>Когда нужен</th><th>Цена</th><th>Что написать агенту</th></tr></thead>
+      <thead><tr><th>Сервис</th><th>Для чего</th><th>Когда нужен</th><th>Цена</th></tr></thead>
       <tbody id="svc"></tbody>
     </table>
     </div>
@@ -290,7 +292,7 @@ VARS.installMac = `curl -fsSL ${RAW}/install.sh | ` + (VARS.ref === 'main' ? '' 
       <div class="card">
         <h3>1. Аккаунт, голос и аватар</h3>
         <ol>
-          <li>Зарегистрируйтесь и оформите подписку на <a href="https://app.heygen.com">app.heygen.com</a>. Цена: <span data-v="heygenPrice"></span>, <a href="https://www.heygen.com/pricing">все тарифы</a>.</li>
+          <li>Зарегистрируйтесь на <a href="https://app.heygen.com">app.heygen.com</a>. Для пробы есть бесплатный тариф: 3 видео в месяц, каждое до 1 минуты, с водяным знаком. Для работы подписка <span data-v="heygenPrice"></span>, <a href="https://www.heygen.com/pricing">все тарифы</a>.</li>
           <li><b>Клон голоса.</b> Раздел Voices: запишите себя по подсказкам HeyGen. Этим голосом озвучивается сценарий.</li>
           <li><b>Аватар.</b> Раздел Avatars: загрузите своё видео, HeyGen сделает вашего цифрового двойника.</li>
         </ol>
@@ -304,7 +306,7 @@ VARS.installMac = `curl -fsSL ${RAW}/install.sh | ` + (VARS.ref === 'main' ? '' 
     </div>
     <div class="card" style="margin-top:clamp(18px,3vw,36px)">
       <h3>Когда тратятся кредиты</h3>
-      <p>Кредиты входят в подписку HeyGen. Агент тратит их, только когда вы выбрали идею и утвердили сценарий: сначала на озвучку, потом на аватара, и только на те секунды, где он в кадре. Перед каждой тратой он говорит, сколько уйдёт.</p>
+      <p>Кредиты входят в тариф HeyGen. Агент тратит их, только когда вы выбрали идею и утвердили сценарий: сначала на озвучку, потом на аватара, и только на те секунды, где он в кадре. Перед каждой тратой он говорит, сколько уйдёт.</p>
     </div>
   </div>
 </section>
@@ -383,7 +385,7 @@ VARS.installMac = `curl -fsSL ${RAW}/install.sh | ` + (VARS.ref === 'main' ? '' 
   <div class="in">
     <h2>Как <span class="hand">это идёт</span></h2>
     <p>Напишите агенту <button class="say">найди конкурентов для рилс про </button> и добавьте свою тему.</p>
-    <ol class="steps">
+    <ol class="steps three">
       <li><b>Поиск</b><span>Агент ищет авторов и ролики по вашей теме в Instagram, TikTok и YouTube, на русском и английском.</span></li>
       <li><b>Снежный ком</b><span>Укажите авторов, у которых хотите брать идеи, и агент пойдёт от них к похожим, от тех к следующим. Не указали? Начнёт с лучших найденных.</span></li>
       <li><b>Вы выбираете</b><span>Агент показывает список авторов. Вы решаете, кого оставить, кого убрать и кого добавить.</span></li>
@@ -466,11 +468,11 @@ VARS.installMac = `curl -fsSL ${RAW}/install.sh | ` + (VARS.ref === 'main' ? '' 
     <div class="note" style="background:#3a0b1b">На каждом этапе решаете вы. Не нравится результат? Выберите другой вариант или напишите, что поправить: агент переделает и покажет снова. Дальше он идёт, только когда вас всё устраивает.</div>
     <div class="scroll">
     <table class="stack">
-      <thead><tr><th>Этап</th><th>Что делает агент</th><th>Что выбираете и правите вы</th></tr></thead>
+      <thead><tr><th>Этап</th><th>Что делает агент</th><th>Что можно поменять</th></tr></thead>
       <tbody id="pts"></tbody>
     </table>
     </div>
-    <p class="mute" style="margin-top:12px">Агент запоминает ваши правки, чтобы следующий ролик был ближе к вашему вкусу. Ваши файлы он не удаляет.</p>
+    <p class="mute" style="margin-top:12px">Агент запоминает ваши правки, чтобы следующий ролик был ближе к вашему вкусу.</p>
   </div>
 </section>
 
@@ -486,7 +488,13 @@ VARS.installMac = `curl -fsSL ${RAW}/install.sh | ` + (VARS.ref === 'main' ? '' 
     </div>
     <div class="card">
       <h3>Готовый ролик</h3>
-      <p>Вертикальное видео с субтитрами, музыкой и обложкой, готовое для Reels, Shorts и TikTok. Агент проверит, что кнопки и подписи соцсетей не закрывают текст в кадре.</p>
+      <p>Вертикальное видео с субтитрами, музыкой и обложкой, готовое для Reels, Shorts и TikTok. Перед выдачей агент проверяет качество:</p>
+      <ul>
+        <li>картинка и громкость подходят для соцсетей;</li>
+        <li>губы аватара совпадают с речью;</li>
+        <li>в тексте нет ошибок, он читается и не попадает под кнопки соцсетей;</li>
+        <li>монтаж плавный, без повторов и обрывов.</li>
+      </ul>
     </div>
   </div>
 </section>
@@ -574,6 +582,8 @@ VARS.installMac = `curl -fsSL ${RAW}/install.sh | ` + (VARS.ref === 'main' ? '' 
 </section>
 </div>
 
+<div id="pop" role="status" hidden></div>
+
 <footer><div class="in">Гайд к курсу <span class="ph" data-v="course"></span>, автор <span class="ph" data-v="author"></span></div></footer>
 
 <script>
@@ -590,23 +600,23 @@ for (const a of document.querySelectorAll('[data-href]')) {
 }
 
 const svc = [
-  ['HeyGen', 'https://app.heygen.com', 'озвучка вашим голосом и аватар', 'для роликов с аватаром', VARS.heygenPrice, 'подключи HeyGen'],
-  ['ScrapeCreators', 'https://app.scrapecreators.com', 'поиск и анализ конкурентов в Instagram, TikTok и YouTube', 'для поиска конкурентов', VARS.scrapePrice, 'подключи ScrapeCreators'],
-  ['YouTube Data API', 'https://console.cloud.google.com/apis/credentials', 'бесплатный поиск по YouTube Shorts', 'по желанию', 'бесплатно', 'подключи поиск по YouTube'],
-  ['Buffer', 'https://publish.buffer.com/settings/api', 'публикация в Reels, Shorts и TikTok для одного профиля', 'для публикации', 'бесплатно', 'подключи Buffer'],
-  ['SmmBox', 'https://smmbox.com/tools/api/', 'публикация для нескольких профилей', 'вместо Buffer, если профилей несколько', VARS.smmboxPrice, 'подключи SmmBox']
+  ['HeyGen', 'https://app.heygen.com', 'озвучка вашим голосом и аватар', 'для роликов с аватаром', '3 видео в месяц бесплатно, потом ' + VARS.heygenPrice],
+  ['ScrapeCreators', 'https://app.scrapecreators.com', 'поиск и анализ конкурентов в Instagram, TikTok и YouTube', 'для поиска конкурентов', VARS.scrapePrice],
+  ['YouTube Data API', 'https://console.cloud.google.com/apis/credentials', 'бесплатный поиск по YouTube Shorts', 'по желанию', 'бесплатно'],
+  ['Buffer', 'https://publish.buffer.com/settings/api', 'публикация в Reels, Shorts и TikTok для одного профиля', 'для публикации', 'бесплатно'],
+  ['SmmBox', 'https://smmbox.com/tools/api/', 'публикация для нескольких профилей', 'вместо Buffer, если профилей несколько', VARS.smmboxPrice]
 ];
-document.getElementById('svc').innerHTML = svc.map(r => `<tr><td data-l="Сервис"><a href="${esc(r[1])}">${esc(r[0])}</a></td><td data-l="Для чего">${esc(r[2])}</td><td data-l="Когда нужен">${esc(r[3])}</td><td data-l="Цена">${esc(r[4])}</td><td data-l="Что написать агенту">${say(r[5])}</td></tr>`).join('');
+document.getElementById('svc').innerHTML = svc.map(r => `<tr><td data-l="Сервис"><a href="${esc(r[1])}">${esc(r[0])}</a></td><td data-l="Для чего">${esc(r[2])}</td><td data-l="Когда нужен">${esc(r[3])}</td><td data-l="Цена">${esc(r[4])}</td></tr>`).join('');
 
 const pts = [
-  ['Идея и стиль', 'разбирает конкурентов, предлагает идеи, цвета и шрифты', 'идею и оформление, можно принести свои'],
-  ['Сценарий', 'пишет текст и 2-3 варианта хука', 'хук и текст, можно дописать и переделать сюжет'],
+  ['Идея и стиль', 'разбирает конкурентов, предлагает идеи, цвета и шрифты', 'идею и оформление, подойдут и ваши собственные'],
+  ['Сценарий', 'пишет текст и 2-3 варианта хука', 'хук, текст и сюжет'],
   ['Голос', 'делает пробу и озвучивает сценарий или чистит вашу запись', 'звучание, темп, произношение'],
   ['Проба монтажа', 'монтирует кусок на 8-12 секунд', 'стиль монтажа, картинки и видео в кадре'],
   ['Готовый ролик', 'монтирует целиком, делает обложку, проверяет качество', 'любые сцены, музыку, обложку'],
-  ['Публикация', 'пишет тексты для соцсетей и показывает предпросмотр', 'куда выложить и с каким текстом']
+  ['Публикация', 'пишет тексты для соцсетей и показывает предпросмотр', 'соцсети и тексты к постам']
 ];
-document.getElementById('pts').innerHTML = pts.map((r, i) => `<tr><td data-l="Этап"><b style="font:500 19px/1.2 Oswald,sans-serif"><span style="color:var(--acc)">${i + 1}.</span> ${esc(r[0])}</b></td><td data-l="Что делает агент">${esc(r[1])}</td><td data-l="Что выбираете и правите вы">${esc(r[2])}</td></tr>`).join('');
+document.getElementById('pts').innerHTML = pts.map((r, i) => `<tr><td data-l="Этап"><b style="font:500 19px/1.2 Oswald,sans-serif"><span style="color:var(--acc)">${i + 1}.</span> ${esc(r[0])}</b></td><td data-l="Что делает агент">${esc(r[1])}</td><td data-l="Что можно поменять">${esc(r[2])}</td></tr>`).join('');
 
 /* answers are HTML: own text only */
 const faqs = {
@@ -616,11 +626,10 @@ const faqs = {
     ['Как обновить скилл', `Запустите команду установки ещё раз, она же обновляет скилл. Проекты и ключи останутся на месте.<br><br><b>Windows.</b> Нажмите «Пуск», наберите PowerShell, откройте его, вставьте команду и нажмите Enter:${cmd(VARS.installWin)}<b>Mac.</b> Откройте программу «Терминал», вставьте команду и нажмите Enter:${cmd(VARS.installMac)}`]
   ],
   connect: [
-    ['Файл ключей не открылся', `Напишите ещё раз ${say('открой файл ключей')} Если он снова не открылся, агент покажет, где лежит файл.`],
     ['Агент пишет, что ключ не работает', 'Проверьте, что скопировали ключ целиком, вставили его сразу после «=» без пробелов и сохранили файл.'],
     ['Хочу поменять ключ', `Напишите ${say('открой файл ключей')} Сотрите старый ключ после «=», вставьте новый и сохраните.`],
     ['Агент не видит HeyGen', `Напишите ${say('подключи HeyGen')} и войдите в аккаунт. Потом закройте и откройте агента заново.`],
-    ['Не открывается окно для входа в соцсети', 'Для входа нужен браузер Firefox. Если его нет, агент поможет поставить. Потом повторите.']
+    ['Почему вход в соцсети в отдельном Firefox', 'Программа, которая скачивает ролики, умеет брать вход только из обычного браузера. Из браузера внутри агента она его взять не может. Если Firefox не установлен, агент поможет поставить.']
   ],
   research: [
     ['Закончились запросы ScrapeCreators', `Пополните их на <a href="https://app.scrapecreators.com">сайте сервиса</a> или напишите ${say('ищи бесплатно по YouTube')}`],
@@ -629,7 +638,6 @@ const faqs = {
   ],
   video: [
     ['HeyGen пишет, что нет кредитов', 'Закончились кредиты вашей подписки. Дождитесь обновления или смените тариф на <a href="https://www.heygen.com/pricing">heygen.com/pricing</a>. Сценарий и идеи агент сделает и без них.'],
-    ['Губы аватара не попадают в слова', 'Напишите агенту, в каком месте. Он переделает только этот кусок.'],
     ['Хочу поправить готовый ролик', `Напишите ${say('поправь монтаж: ')} и что изменить. Агент сделает новую версию, старая останется.`]
   ],
   publish: [
@@ -673,6 +681,8 @@ addEventListener('hashchange', fromHash);
 fromHash();
 
 /* copy on click: phrases for the agent and commands */
+let popTimer;
+const hidePop = () => { document.getElementById('pop').hidden = true; };
 const copy = async from => {
   try { await navigator.clipboard.writeText(from.textContent); return true; }
   catch (e) {
@@ -690,9 +700,16 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('.say, .copy');
   if (!b) return;
   const ok = await copy(b.classList.contains('copy') ? b.previousElementSibling : b);
-  b.dataset.done = ok ? 'скопировано' : 'выделено, нажмите Ctrl+C';
-  setTimeout(() => { delete b.dataset.done; }, 1800);
+  const pop = document.getElementById('pop');
+  pop.textContent = ok ? 'Скопировано' : 'Выделено, нажмите Ctrl+C';
+  pop.hidden = false;
+  const r = b.getBoundingClientRect(), half = pop.offsetWidth / 2 + 8;
+  pop.style.left = Math.max(half, Math.min(document.documentElement.clientWidth - half, r.left + r.width / 2)) + 'px';
+  pop.style.top = r.top - 10 + 'px';
+  clearTimeout(popTimer);
+  popTimer = setTimeout(hidePop, 1500);
 });
+addEventListener('scroll', hidePop, {passive: true});
 }
 </script>
 </body>
