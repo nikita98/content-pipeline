@@ -675,7 +675,16 @@ fromHash();
 /* copy on click: phrases for the agent and commands */
 const copy = async from => {
   try { await navigator.clipboard.writeText(from.textContent); return true; }
-  catch (e) { const r = document.createRange(); r.selectNodeContents(from); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return false; }
+  catch (e) {
+    const t = document.createElement('textarea');
+    t.value = from.textContent; t.style.cssText = 'position:fixed;top:0;opacity:0';
+    document.body.append(t); t.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (err) {}
+    t.remove();
+    if (ok) return true;
+    const r = document.createRange(); r.selectNodeContents(from); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return false;
+  }
 };
 document.addEventListener('click', async e => {
   const b = e.target.closest('.say, .copy');
