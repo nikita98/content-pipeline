@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Гайд kp-video, версия 2</title>
+<meta name="claude:search" content="Простой гайд к курсу: как делать короткие вертикальные ролики с ИИ-агентом и скиллом kp-video. Каждый шаг разделён на две части: слева светлая карточка с тем, что делает человек, справа тёмная с тем, что делает агент, подробности раскрываются по клику. Три вкладки: настройка, ролик, помощь. Фразы для агента копируются по клику.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Caveat:wght@700&family=Montserrat:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* IDEA: light card = the person acts, dark card = the agent acts and may be skipped.
+   Everything that is not needed to make the next step lives in <details>. */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+:root{--bg:#171315;--wine:#450D20;--plum:#79253F;--ink:#F3E8DC;--mute:#cdbdb1;--acc:#FF496C;--line:#4a2c37;--dark:#171315}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--acc);text-underline-offset:3px}
+h1,h2,h3{font-family:Oswald,"Arial Narrow",sans-serif;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,6vw,60px);font-weight:700;line-height:1.05}
+h2{font-size:clamp(32px,4vw,42px);font-weight:700}
+h3{font-size:clamp(25px,2.6vw,30px);font-weight:500}
+p{margin:0 0 12px;max-width:62ch}
+ul,ol{margin:0 0 12px;padding-left:22px}
+li{margin-bottom:8px}
+.hand{font-family:Caveat,cursive;font-weight:700;color:var(--acc)}
+.band{padding:clamp(32px,4.5vw,60px) max(5vw,16px)}
+.in{max-width:1120px;margin:0 auto}
+.wine{background:var(--wine)}
+.ph{border-bottom:2px dashed var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+/* tabs */
+nav{display:flex;gap:8px;justify-content:center;padding:12px max(3vw,10px);background:#120f10;position:sticky;top:0;z-index:5}
+nav button{flex:0 1 190px;font:600 17px Montserrat,sans-serif;color:var(--ink);background:#2b1f24;border:0;border-radius:999px;padding:10px 12px;min-height:50px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--acc);color:var(--dark)}
+/* first screen */
+.hero{background:radial-gradient(120% 100% at 0 0,#5a1428,var(--wine) 42%,var(--bg) 88%)}
+.hero .in.pic{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:clamp(28px,6vw,80px);align-items:center}
+.hero h1 .hand{display:block;font-size:.68em;margin-top:8px}
+.hero p{font-size:20px;margin-top:18px}
+.phone{position:relative;aspect-ratio:9/16;border-radius:34px;border:9px solid #0d0a0b;background:linear-gradient(170deg,#5a1428,#2a0a14 75%);overflow:hidden;box-shadow:0 26px 50px -18px #000}
+.phone .hook{position:absolute;top:10%;left:9%;right:6%;font:700 30px/1.05 Oswald,sans-serif;text-transform:uppercase}
+.phone .hook .hand{display:block;text-transform:none;font-size:.95em;margin-top:6px}
+/* author photo: put <img src alt> inside .photo */
+.phone .photo{position:absolute;inset:44% 10% 0;border-radius:50% 50% 0 0/42% 42% 0 0;background:var(--plum);display:grid;place-items:center;text-align:center;font-size:15px;overflow:hidden;padding:0 12%}
+.phone .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* who does what */
+.who{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin-top:26px}
+.you{background:var(--ink);color:var(--dark);border-radius:22px;padding:clamp(20px,2.6vw,30px)}
+.bot{background:#2a1a20;border-radius:22px;padding:clamp(18px,2.2vw,26px);color:var(--mute)}
+.bot h3{color:var(--ink);font-size:clamp(20px,2vw,23px);margin-bottom:8px}
+.role{font:700 26px/1 Caveat,cursive;margin-bottom:8px}
+.you .role{color:#a3123a}.bot .role{color:var(--acc)}
+.you h3{margin-bottom:12px}
+.you a{color:#a3123a;font-weight:600}
+.step{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin-top:22px;align-items:start}
+.step .you{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:20px}
+.num{width:52px;height:52px;border-radius:50%;background:var(--plum);color:var(--ink);font:700 27px/52px Oswald,sans-serif;text-align:center}
+/* phrase for the agent: click copies it */
+.say{display:flex;width:fit-content;max-width:100%;gap:14px;align-items:center;justify-content:space-between;text-align:left;font:600 18px/1.35 Montserrat,sans-serif;color:var(--dark);background:var(--acc);border:0;border-radius:14px;padding:13px 18px;min-height:50px;margin:0 0 12px;cursor:pointer}
+.say::after{content:"скопировать";flex:none;font-size:14px;font-weight:600;border-left:1px solid #17131566;padding-left:14px}
+.say:hover{background:#ff6b87}
+.go{display:inline-block;font:600 17px/1.3 Montserrat,sans-serif;color:var(--ink)!important;background:var(--plum);border:0;border-radius:14px;padding:14px 20px;min-height:50px;margin:0 8px 12px 0;text-decoration:none;cursor:pointer}
+.go:hover{background:#94304f}
+/* details */
+details summary{cursor:pointer;font-weight:600;list-style:none;min-height:44px;display:flex;align-items:center;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";flex:none;width:26px;height:26px;border-radius:50%;font:600 20px/25px Montserrat,sans-serif;text-align:center;background:var(--plum);color:var(--ink)}
+details[open]>summary::before{content:"\2212"}
+details>div{padding-top:10px}
+details>div>:last-child{margin-bottom:0}
+.you details{border-top:1px solid #d6c5b6;margin-top:6px;padding-top:6px}
+.bot details{font-size:16px}
+.bot summary{color:var(--ink)}
+.bot .say,.faq .say{font-size:16px}
+.tip{border-radius:22px;background:var(--plum);padding:20px 26px;margin-top:22px}
+.tip p:last-child{margin-bottom:0}
+.tip .say{margin:10px 0 0}
+/* notepad picture */
+.pad{background:#fff;color:#1d1a1b;border:1px solid #cdbdb1;border-radius:10px;overflow:hidden;margin-bottom:12px}
+.pad b{display:block;background:#e4ddd5;padding:6px 12px;font:13px Montserrat,sans-serif}
+.pad pre{margin:0;padding:14px;font:14px/1.6 "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.pad mark{background:#ff496c55}
+/* help */
+.price{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;padding:18px 0;border-top:1px solid var(--line)}
+.price b{font:500 25px/1.2 Oswald,sans-serif}
+.price .sum{font:700 25px/1.2 Oswald,sans-serif;text-align:right}
+.price span{color:var(--mute)}
+.price .sub{text-align:right;font-size:16px}
+.faq{margin-top:26px}
+.faq h3{margin:26px 0 6px}
+.faq details{border-top:1px solid var(--line);padding:8px 0}
+.faq details>div{padding:8px 0 10px 36px}
+.code{background:#120f10;border-radius:12px;padding:14px;margin:8px 0 18px}
+.code pre{margin:0 0 12px;font:15px/1.5 "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.copy{font:600 16px Montserrat,sans-serif;background:var(--acc);color:var(--dark);border:0;border-radius:10px;padding:12px 18px;min-height:46px;cursor:pointer}
+.course{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px clamp(28px,6vw,80px)}
+.quote{font:700 30px/1.2 Caveat,cursive}
+.links a{display:inline-block;margin:0 18px 10px 0;font-weight:600}
+#pop{position:fixed;z-index:20;transform:translate(-50%,-100%);background:#fff;color:var(--dark);font-weight:700;font-size:16px;line-height:1.35;padding:10px 16px;border-radius:12px;box-shadow:0 10px 30px #000c;pointer-events:none;width:max-content;max-width:calc(100vw - 24px);text-align:center}
+@media(max-width:800px){
+  .step,.who,.course,.hero .in.pic{grid-template-columns:minmax(0,1fr)}
+  .step{gap:8px}
+  .phone{width:210px;margin:0 auto}
+  .phone .hook{font-size:25px}
+}
+@media(max-width:520px){
+  nav button{font-size:15px;padding:10px 4px;flex:1 1 0}
+  .step .you{display:block}
+  .num{width:44px;height:44px;font-size:23px;line-height:44px;margin-bottom:12px}
+  .say{width:100%;padding:13px 14px}
+  .go{display:block;margin-right:0;text-align:center}
+  .faq details>div{padding-left:0}
+}
+</style>
+</head>
+<body>
+
+<script>
+/* ПЕРЕМЕННЫЕ ГАЙДА: меняются здесь, на странице обновляются везде. Пустая ссылка '' показывается как заглушка. */
+const VARS = {
+  course: '«Название курса»',
+  author: 'Имя автора',
+  courseUrl: '', channelUrl: '', chatUrl: '', programUrl: '', funnelUrl: '',
+  ref: 'claude/kp-video-4.0',   // ветка kp-skills, из которой ставится скилл; после выпуска: 'main'
+  smmboxYear: '1 190 ₽ в месяц'
+};
+const RAW = 'https://raw.githubusercontent.com/nikita98/kp-skills/' + VARS.ref;
+VARS.installWin = (VARS.ref === 'main' ? '' : `$env:KP_SKILLS_REF='${VARS.ref}'; `) + `irm ${RAW}/install.ps1 | iex`;
+VARS.installMac = `curl -fsSL ${RAW}/install.sh | ` + (VARS.ref === 'main' ? '' : `KP_SKILLS_REF=${VARS.ref} `) + 'bash';
+</script>
+
+<nav role="tablist" aria-label="Разделы гайда">
+  <button role="tab" id="t-setup" aria-controls="setup" aria-selected="true">Настройка</button>
+  <button role="tab" id="t-reel" aria-controls="reel" aria-selected="false">Ролик</button>
+  <button role="tab" id="t-help" aria-controls="help" aria-selected="false">Помощь</button>
+</nav>
+
+<!-- ===================== SETUP ===================== -->
+<div role="tabpanel" id="setup" aria-labelledby="t-setup">
+<section class="band hero">
+  <div class="in pic">
+    <div>
+      <h1>Ролики с нейросетью<span class="hand">вы решаете, агент делает</span></h1>
+      <p>Агент это помощник на вашем компьютере. Вы пишете ему обычными словами, как в переписке, а он делает ролик.</p>
+      <button class="go" data-go="reel">Всё уже настроено, хочу ролик</button>
+    </div>
+    <div class="phone" aria-label="Пример ролика с фото автора курса">
+      <div class="hook">3 ошибки в сторис<span class="hand">которые режут продажи</span></div>
+      <div class="photo">Здесь будет фото автора</div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <h2>Как читать гайд</h2>
+    <div class="who">
+      <div class="you"><div class="role">Вы</div><h3>Светлое делаете вы</h3><p style="margin:0">Читайте только светлые карточки, этого хватит.</p></div>
+      <div class="bot"><div class="role">Агент</div><h3>Тёмное делает агент</h3><p style="margin:0">Можно не вникать.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band wine">
+  <div class="in">
+    <h2>Настройка, один раз</h2>
+    <div data-steps="setup"></div>
+    <div class="tip"><h3>Готово, настраивать больше ничего не нужно</h3><button class="go" data-go="reel" style="background:var(--ink);color:var(--dark)!important;margin:14px 0 0">Сделать первый ролик</button></div>
+  </div>
+</section>
+</div>
+
+<!-- ===================== REEL ===================== -->
+<div role="tabpanel" id="reel" aria-labelledby="t-reel" hidden>
+<section class="band hero">
+  <div class="in">
+    <h1>Делаем ролик<span class="hand">пять ваших шагов</span></h1>
+    <p>Агент показывает результат и ждёт вашего ответа. Не понравилось? Напишите обычными словами, что поменять, и он переделает.</p>
+  </div>
+</section>
+<section class="band wine">
+  <div class="in">
+    <div data-steps="reel"></div>
+    <div class="tip"><p><b>Прервались на середине?</b> Вернитесь когда удобно и напишите:</p><button class="say">продолжи ролик</button></div>
+  </div>
+</section>
+</div>
+
+<!-- ===================== HELP ===================== -->
+<div role="tabpanel" id="help" aria-labelledby="t-help" hidden>
+<section class="band hero">
+  <div class="in">
+    <h1>Помощь<span class="hand">цены и ответы на вопросы</span></h1>
+    <p>Не нашли ответ? Спросите агента своими словами, как спросили бы знакомого.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="in">
+    <h2 style="margin-bottom:20px">Сколько стоит</h2>
+    <div id="prices"></div>
+  </div>
+</section>
+<section class="band wine">
+  <div class="in"><h2>Частые вопросы</h2><div class="faq" id="faq"></div></div>
+</section>
+</div>
+
+<!-- ===================== COURSE, on every tab ===================== -->
+<footer class="band">
+  <div class="in course">
+    <div>
+      <p class="quote"><span class="ph">Пара слов от автора: зачем этот инструмент и как с ним работать на курсе.</span></p>
+      <p><span class="ph" data-v="author"></span>, автор курса <span class="ph" data-v="course"></span></p>
+      <div class="links"><a data-href="courseUrl">Страница курса</a><a data-href="channelUrl">Телеграм-канал</a><a data-href="chatUrl">Чат участников</a></div>
+    </div>
+    <div>
+      <h3 style="margin-bottom:10px">Ролики вышли. Что дальше?</h3>
+      <p>Ролики приводят людей в профиль. Как превратить их в заявки и продажи через лид-магнит, прогрев и воронку, разбираем в следующих модулях.</p>
+      <div class="links"><a data-href="funnelUrl">Модуль о воронках</a><a data-href="programUrl">Программа курса</a></div>
+    </div>
+  </div>
+</footer>
+
+<div id="pop" role="status" hidden></div>
+
+<script>
+{
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say = t => `<button class="say">${esc(t)}</button>`;
+const go = (t, url) => `<a class="go" href="${esc(url)}" target="_blank" rel="noopener">${esc(t)}</a>`;
+const more = (t, html) => `<details><summary>${esc(t)}</summary><div>${html}</div></details>`;
+const cmd = t => `<div class="code"><pre>${esc(t)}</pre><button class="copy">Скопировать команду</button></div>`;
+
+/* one step: [what the person does, its HTML, what the agent does, its details HTML]. HTML here is our own text only */
+const steps = {
+  setup: [
+    ['Напишите агенту первую фразу',
+      `<p>Нажмите на розовую кнопку, фраза скопируется. Вставьте её в чат агента и отправьте.</p>${say('настрой kp-video')}` +
+      more('Где этот чат и как вставить', `<p>Откройте на компьютере программу Claude или Codex, в ней есть поле для сообщения. Обычный чат в браузере не подойдёт.</p><p>Щёлкните в поле и нажмите Ctrl и V вместе. На Mac это Cmd и V.</p>`),
+      'Проверит компьютер и поставит программы',
+      `<p>Если чего-то не хватает, агент поставит сам. Это может занять до получаса, делать ничего не нужно.</p><p>Программы для монтажа, звука и субтитров бесплатные и ставятся один раз.</p>`],
+    ['Создайте свой голос и аватар',
+      `<p>Аватар это ваш цифровой двойник, он говорит в кадре вместо вас. Его делает сервис HeyGen.</p>${go('Открыть HeyGen', 'https://app.heygen.com')}<p>Когда голос и аватар готовы, напишите агенту:</p>${say('подключи HeyGen')}<p><b>Снимаете себя сами?</b> Пропустите этот шаг.</p>` +
+      more('Как создать голос и аватар', `<ol><li>Зарегистрируйтесь в HeyGen.</li><li>Откройте раздел Voices и запишите голос по подсказкам на экране.</li><li>Откройте раздел Avatars и загрузите своё видео.</li></ol><p>Для пробы есть бесплатный тариф: 3 видео в месяц, каждое до 1 минуты, с водяным знаком. Для работы нужен тариф за $29 в месяц.</p>`),
+      'Подключит HeyGen к себе',
+      `<p>Подскажет, где войти в аккаунт и разрешить доступ.</p><p><b>Когда тратятся кредиты HeyGen.</b> Только после того, как вы выбрали идею и утвердили сценарий. Перед каждой тратой агент говорит, сколько уйдёт.</p>`],
+    ['Возьмите ключи двух сервисов',
+      `<p>Ключ похож на длинный пароль. С ним агент может работать с сервисом от вашего имени.</p><p><b>ScrapeCreators</b> находит ролики конкурентов.<br><b>Buffer</b> выкладывает ваши ролики.</p>${go('Ключ ScrapeCreators', 'https://app.scrapecreators.com')}${go('Ключ Buffer', 'https://publish.buffer.com/settings/api')}` +
+      more('Как взять ключ', `<ol><li>Нажмите на кнопку сервиса и зарегистрируйтесь.</li><li>В Buffer сначала подключите Instagram, YouTube и TikTok, куда будете выкладывать ролики.</li><li>Найдите API key, по-русски это и есть ключ, и скопируйте его.</li></ol><p>Не получается? Напишите агенту ${say('подключи ScrapeCreators')} или ${say('подключи Buffer')} и он проведёт по шагам.</p>`) +
+      more('У меня несколько профилей', `<p>Бесплатный Buffer ведёт 3 аккаунта: Instagram, YouTube и TikTok. Если профилей больше, например два бренда, подойдёт SmmBox: до 50 аккаунтов, 1 700 ₽ в месяц, оплата картой РФ, СБП или ЮMoney.</p>${say('подключи SmmBox')}`),
+      'Подскажет, если не нашли ключ',
+      `<p>Ключ нужен один раз, дальше он работает во всех проектах на этом компьютере.</p><p>Фото, видео и музыку для роликов агент ищет в интернете сам, для этого ничего подключать не нужно.</p>`],
+    ['Вставьте ключи',
+      `<p>Напишите агенту:</p>${say('открой файл ключей')}<p>Откроется Блокнот. Вставьте каждый ключ в свою строку сразу после знака «=» и сохраните. Потом напишите:</p>${say('готово')}` +
+      more('Показать, как это выглядит', `<div class="pad"><b>Блокнот</b><pre>SCRAPECREATORS_API_KEY=<mark>сюда первый ключ</mark>\n\nBUFFER_API_KEY=<mark>сюда второй ключ</mark></pre></div><p>Чтобы сохранить, нажмите Ctrl и S вместе. На Mac это Cmd и S.</p>`) +
+      `<p style="margin:14px 0 0"><b>Не присылайте ключи в чат</b> и никому не показывайте.</p>`,
+      'Проверит, что ключи работают',
+      `<p>Ключи остаются на вашем компьютере. Если какой-то не подошёл, агент скажет, какой именно.</p>`],
+    ['Войдите во вторые аккаунты соцсетей',
+      `<p>Через них агент будет смотреть ролики конкурентов. Напишите:</p>${say('открой вход в соцсети')}<p>Откроется окно с Instagram, TikTok и YouTube. Войдите, закройте окно и напишите:</p>${say('готово')}<p style="margin:0"><b>Только не основные аккаунты.</b> Соцсеть может ограничить тот, через который скачивают ролики.</p>`,
+      'Сможет скачивать ролики для разбора',
+      `<p>Без входа соцсети отдают не все ролики и в плохом качестве.</p><p><b>Почему окно отдельное.</b> Это браузер Firefox. Программа для скачивания умеет брать вход только из обычного браузера, а не из окна внутри агента. Если Firefox не установлен, агент поможет поставить.</p>`]
+  ],
+  reel: [
+    ['Скажите, какой ролик хотите',
+      `<p>Своими словами или по образцу:</p>${say('сделай рилс про три ошибки в сторис')}` +
+      more('У меня уже есть текст или видео', `${say('вот сценарий, сделай ролик')}${say('я записала видео, смонтируй')}<p>В своей записи агент уберёт паузы, «э», «эм» и оговорки, но сначала покажет, что вырежет.</p>`) +
+      more('Хочу особенный ролик', `<p>Реклама продукта, процесс работы под музыку, диалог, что угодно. Опишите идею или пришлите пример.</p>${say('хочу ролик в своём формате: ')}`) +
+      more('Хочу как в прошлый раз', `<p>Получился удачный ролик? Попросите запомнить его:</p>${say('сохрани этот сценарий')}<p>А в следующий раз:</p>${say('сделай как в прошлый раз')}`),
+      'Найдёт конкурентов и разберёт их лучшие ролики',
+      `<ol><li>Ищет авторов по вашей теме в Instagram, TikTok и YouTube, на русском и английском.</li><li>От удачных авторов переходит к похожим.</li><li>Находит ролики, которые посмотрели намного больше людей, чем обычно у этого автора.</li><li>Разбирает их по секундам: начало, сюжет, стиль, монтаж.</li></ol><p>Можно запустить только поиск:</p>${say('найди конкурентов для рилс про ')}`],
+    ['Выберите авторов и идею',
+      `<p>Агент покажет список авторов и несколько идей. Ответьте, что нравится, а что убрать. Свою идею тоже можно.</p>` +
+      more('У меня есть любимые авторы', `<p>Пришлите ссылку и скажите, что нравится.</p><p><b>Как сделано:</b> картинка, ритм, субтитры. Тема может быть любой.</p>${say('возьми стиль и монтаж у этого автора: ')}<p><b>О чём рассказывает:</b> темы и подача. Агент найдёт и похожих авторов.</p>${say('возьми сюжеты и стиль у этого автора: ')}`) +
+      more('Дать ссылки на мои соцсети', `<p>Пришлите их в чат. Агент посмотрит, о чём вы уже снимали и что набрало больше просмотров, чтобы не повторяться.</p>`),
+      'Напишет сценарий',
+      `<p>Текст на 30-60 секунд и 2-3 варианта первой фразы, от которой зависит, досмотрят ли ролик. Ещё предложит цвета и шрифты.</p>`],
+    ['Прочитайте сценарий',
+      `<p>Нравится? Напишите:</p>${say('сценарий подходит, дальше')}<p style="margin:0">Не нравится? Скажите, что поменять: первую фразу, текст или сюжет.</p>`,
+      'Озвучит и сделает пробу монтажа',
+      `<p>Сначала даст послушать голос. Когда он вас устроит, смонтирует кусочек на 8-12 секунд, чтобы вы увидели стиль.</p><p>Если вы снимали себя, агент вместо озвучки почистит вашу запись.</p><p>С этого шага тратятся кредиты HeyGen, агент заранее скажет сколько.</p>`],
+    ['Послушайте голос и посмотрите пробу',
+      `<p>Если всё хорошо:</p>${say('всё нравится, делай весь ролик')}<p style="margin:0">Можно поменять темп, произношение, картинки и стиль. Или прислать свои фото, видео и музыку.</p>`,
+      'Соберёт ролик и проверит качество',
+      `<p>Добавит графику, субтитры, музыку и обложку, сам найдёт картинки и видео. Известный бренд или место возьмёт настоящими, а не нарисует.</p><p><b>Сколько вас в кадре.</b> С аватаром около трети ролика, в своей записи около половины. Остальное монтаж. Можно попросить по-другому.</p><p><b>Графика поверх вас.</b> Иногда вы остаётесь на фоне, а сверху появляются цифры, списки и главные слова.</p><p><b>Что проверит:</b></p><ul><li>картинка и громкость подходят для соцсетей;</li><li>губы аватара совпадают с речью;</li><li>в тексте нет ошибок, его не закрывают кнопки соцсетей;</li><li>монтаж плавный, без повторов и обрывов.</li></ul>`],
+    ['Посмотрите ролик и разрешите публикацию',
+      `<p>Всё нравится? Напишите:</p>${say('выложи ролик в рилс, шортс и тикток')}<p>Агент покажет подписи к постам и спросит, можно ли выкладывать. <b>Без вашего «да» он ничего не опубликует.</b></p>` +
+      more('Хочу что-то поправить', `${say('поправь монтаж: ')}<p>Допишите, что изменить: сцену, музыку, обложку. Агент сделает новую версию, старая останется.</p>`),
+      'Выложит ролик и проверит, что он вышел',
+      `<p>Напишет подпись, название и хэштеги под каждую соцсеть.</p><p><b>Instagram через Buffer.</b> Если аккаунт профессиональный, ролик выйдет сам. Если личный, на телефон придёт напоминание из приложения Buffer, и выложить нужно будет вручную.</p><p>Агент запоминает ваши правки, чтобы следующий ролик был ближе к вашему вкусу.</p>`]
+  ]
+};
+for (const box of document.querySelectorAll('[data-steps]')) {
+  box.innerHTML = steps[box.dataset.steps].map((s, i) => `<div class="step">
+    <div class="you"><div class="num">${i + 1}</div><div><h3>${esc(s[0])}</h3>${s[1]}</div></div>
+    <div class="bot"><div class="role">Агент</div><h3>${esc(s[2])}</h3>${more('Подробнее', s[3])}</div></div>`).join('');
+}
+
+/* prices checked on the services' sites 12.12.2026 */
+const prices = [
+  ['ChatGPT или Claude', '$20', 'сам агент, нужен один из двух', 'в месяц'],
+  ['HeyGen', '$29', 'ваш голос и аватар, есть бесплатная проба', 'в месяц'],
+  ['ScrapeCreators', '$47', 'поиск конкурентов, 25 000 запросов, первые 100 бесплатно', 'один раз'],
+  ['Buffer', '$0', 'публикация для одного профиля', 'бесплатно'],
+  ['SmmBox', '1 700 ₽', `вместо Buffer, если профилей несколько; при оплате за год ${VARS.smmboxYear}`, 'в месяц'],
+  ['Поиск по YouTube', '$0', 'по желанию, бесплатный ключ Google; напишите агенту «подключи поиск по YouTube»', 'бесплатно']
+];
+document.getElementById('prices').innerHTML = prices.map(p => `<div class="price"><b>${esc(p[0])}</b><div class="sum">${esc(p[1])}</div><span>${esc(p[2])}</span><span class="sub">${esc(p[3])}</span></div>`).join('');
+
+/* answers are HTML: own text only */
+const faqs = [
+  ['Настройка', [
+    ['Агент не понимает, что такое kp-video', 'Закройте программу агента и откройте заново. Не помогло? Обновите скилл, как написано ниже.'],
+    ['Не хватает какой-то программы', `<p>Напишите фразу ниже, агент всё поставит сам. Потом закройте и откройте его заново.</p>${say('настрой kp-video')}`],
+    ['Ключ не работает', 'Проверьте, что скопировали ключ целиком, вставили его сразу после «=» без пробелов и сохранили файл.'],
+    ['Хочу поменять ключ', `<p>Сотрите старый ключ после «=», вставьте новый и сохраните.</p>${say('открой файл ключей')}`],
+    ['Агент не видит HeyGen', `<p>Напишите фразу ниже и войдите в аккаунт. Потом закройте и откройте агента заново.</p>${say('подключи HeyGen')}`],
+    ['Как обновить скилл', `<p>Проекты и ключи останутся на месте. Команда ниже длинная, но её нужно только скопировать и вставить.</p><p><b>Windows.</b> Нажмите «Пуск», наберите PowerShell и откройте его. Вставьте команду и нажмите Enter.</p>${cmd(VARS.installWin)}<p><b>Mac.</b> Откройте программу «Терминал», вставьте команду и нажмите Enter.</p>${cmd(VARS.installMac)}`]
+  ]],
+  ['Конкуренты', [
+    ['Закончились запросы ScrapeCreators', `<p>Пополните их на <a href="https://app.scrapecreators.com">сайте сервиса</a> или ищите бесплатно:</p>${say('ищи бесплатно по YouTube')}`],
+    ['Ролики из TikTok не скачиваются', 'Включите VPN и попросите агента повторить.'],
+    ['Instagram отдаёт не все ролики', `<p>Войдите во второй аккаунт Instagram:</p>${say('открой вход в соцсети')}`]
+  ]],
+  ['Ролик', [
+    ['В HeyGen закончились кредиты', 'Дождитесь обновления подписки или смените тариф на <a href="https://www.heygen.com/pricing">сайте HeyGen</a>. Идеи и сценарий агент сделает и без них.'],
+    ['Ролик готов, но хочу поправить', `<p>Напишите и добавьте, что изменить. Старая версия останется.</p>${say('поправь монтаж: ')}`]
+  ]],
+  ['Публикация', [
+    ['Ролик не вышел', `<p>Агент узнает, что случилось, и подскажет, что делать. Дважды один ролик он сам не выложит.</p>${say('проверь публикацию')}`],
+    ['У меня больше трёх аккаунтов', `<p>Бесплатный Buffer ведёт только 3. Для нескольких профилей подойдёт SmmBox.</p>${say('подключи SmmBox')}`]
+  ]]
+];
+document.getElementById('faq').innerHTML = faqs.map(g => `<h3>${esc(g[0])}</h3>` + g[1].map(f => more(f[0], f[1])).join('')).join('');
+
+for (const el of document.querySelectorAll('[data-v]')) el.textContent = VARS[el.dataset.v];
+for (const a of document.querySelectorAll('[data-href]')) {
+  const url = VARS[a.dataset.href];
+  a.href = url || '#';
+  if (!url) { a.classList.add('ph'); a.addEventListener('click', e => e.preventDefault()); }
+}
+
+const tabs = [...document.querySelectorAll('[role=tab]')];
+const show = (id, focus) => {
+  const t = tabs.find(x => x.getAttribute('aria-controls') === id) || tabs[0];
+  for (const x of tabs) {
+    const on = x === t;
+    x.setAttribute('aria-selected', on);
+    x.tabIndex = on ? 0 : -1;
+    document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
+  }
+  if (focus) t.focus();
+  try { history.replaceState(null, '', '#' + t.getAttribute('aria-controls')); } catch (e) {}
+  scrollTo({top: 0});
+};
+for (const t of tabs) {
+  t.addEventListener('click', () => show(t.getAttribute('aria-controls')));
+  t.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const n = tabs[(tabs.indexOf(t) + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+    show(n.getAttribute('aria-controls'), true);
+  });
+}
+for (const el of document.querySelectorAll('[data-go]')) el.addEventListener('click', () => show(el.dataset.go));
+const fromHash = () => {
+  const id = location.hash.slice(1);
+  if (tabs.some(t => t.getAttribute('aria-controls') === id)) show(id);
+};
+addEventListener('hashchange', fromHash);
+fromHash();
+
+/* copy on click: phrases for the agent and commands */
+let popTimer;
+const pop = document.getElementById('pop');
+const hidePop = () => { pop.hidden = true; };
+const copy = async from => {
+  try { await navigator.clipboard.writeText(from.textContent); return true; }
+  catch (e) {
+    const t = document.createElement('textarea');
+    t.value = from.textContent; t.style.cssText = 'position:fixed;top:0;opacity:0';
+    document.body.append(t); t.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (err) {}
+    t.remove();
+    if (ok) return true;
+    const r = document.createRange(); r.selectNodeContents(from); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return false;
+  }
+};
+document.addEventListener('click', async e => {
+  const b = e.target.closest('.say, .copy');
+  if (!b) return;
+  const isCmd = b.classList.contains('copy');
+  const ok = await copy(isCmd ? b.previousElementSibling : b);
+  pop.textContent = !ok ? 'Выделено, нажмите Ctrl+C' : isCmd ? 'Скопировано' : 'Скопировано. Вставьте в чат агента';
+  pop.hidden = false;
+  const r = b.getBoundingClientRect(), half = pop.offsetWidth / 2 + 8;
+  pop.style.left = Math.max(half, Math.min(document.documentElement.clientWidth - half, r.left + r.width / 2)) + 'px';
+  pop.style.top = r.top - 10 + 'px';
+  clearTimeout(popTimer);
+  popTimer = setTimeout(hidePop, 2200);
+});
+addEventListener('scroll', hidePop, {passive: true});
+}
+</script>
+</body>
+</html>
