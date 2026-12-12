@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Гайд kp-video</title>
-<meta name="claude:search" content="Гайд к курсу для пользователей скилла kp-video: что умеет скилл, как подключить HeyGen через коннектор и вставить ключи сервисов в файл в Блокноте, как идёт поиск и разбор конкурентов, создание короткого вертикального ролика с аватаром или своей записью и публикация через Buffer или SmmBox. Тёмная бордовая страница с вкладками, блоком автора курса и ответами на частые вопросы.">
+<meta name="claude:search" content="Гайд к курсу для пользователей скилла kp-video простыми словами: что умеет скилл, как подключить HeyGen и вставить ключи сервисов, как агент ищет и разбирает конкурентов, делает короткий вертикальный ролик с аватаром, из своей записи или в своём формате и выкладывает его через Buffer или SmmBox. Тёмная бордовая страница с пятью вкладками, фразами для агента, которые копируются по клику, и ответами на частые вопросы.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Caveat:wght@600;700&family=Montserrat:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -12,9 +12,9 @@
 /* VOICE    occasion-guide: тёплый, уверенный, от автора курса
    IDEA     страница ведёт себя как кадр нашего рилса в стиле «Бордо»: узкий жирный заголовок, рукописный акцент, плашки
    PICTURE  телефон 9:16 с фото автора и хуком ролика, шкала долей экрана 30 / 60 / 10 под ним
-   COLOUR   фон #171315, плашки #450D20 и #79253F, текст #F3E8DC, акцент #FF496C — одна палитра в обеих темах
+   COLOUR   фон #171315, плашки #450D20 и #79253F, текст #F3E8DC, акцент #FF496C - одна палитра в обеих темах
    TYPE     Oswald (заголовки) + Caveat (акцент) + Montserrat (текст) + JetBrains Mono (команды)
-   LAYOUT   вкладки: Старт, Подключения, Конкуренты, Видео, Публикация; в каждой — полосы разделов */
+   LAYOUT   вкладки: Старт, Подключения, Конкуренты, Видео, Публикация; в каждой - полосы разделов */
 :root{color-scheme:dark;--bg:#171315;--wine:#450D20;--plum:#79253F;--ink:#F3E8DC;--mute:#c9b8ab;--acc:#FF496C;--line:#3a2a30;--card:#21191c}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -31,7 +31,7 @@ code{font:14px/1.5 "JetBrains Mono",Consolas,monospace;background:#2b1f24;paddin
 .band{padding:clamp(32px,5vw,72px) max(5vw,16px)}
 .in{max-width:1180px;margin:0 auto}
 .lead{font-size:18px;color:var(--mute);max-width:56ch}
-/* placeholders of the course: name, author, links — replace when known */
+/* placeholders of the course: name, author, links - replace when known */
 .ph{border-bottom:2px dashed var(--acc);padding:0 2px}
 /* tabs of the guide */
 nav.tabbar{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);background:#120f10;border-bottom:1px solid var(--line);scrollbar-width:none;position:sticky;top:0;z-index:5}
@@ -76,6 +76,22 @@ nav.tabbar button:focus-visible,.copy:focus-visible,.next:focus-visible{outline:
 .code{display:flex;gap:10px;align-items:center;padding:12px 12px 14px 14px;background:#120f10;border:1px solid var(--line);border-radius:12px;margin:8px 0}
 .code pre{flex:1;margin:0;font:15px/1.5 "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
 .copy{flex:none;font:600 14px Montserrat,sans-serif;background:var(--acc);color:#171315;border:0;border-radius:9px;padding:10px 14px;min-height:44px;cursor:pointer}
+/* phrase for the agent: click copies it */
+.say{display:inline-block;max-width:100%;text-align:left;font:600 14px/1.35 Montserrat,sans-serif;color:var(--ink);background:#2b1f24;border:1px solid var(--plum);border-radius:8px;padding:5px 10px;margin:3px 0;cursor:pointer}
+.say::after{content:"⧉";color:var(--acc);margin-left:8px}
+.say:hover{background:var(--plum)}
+.say.big{font-size:18px;padding:12px 16px}
+.say[data-done]::after{content:attr(data-done);font-size:12px}
+.copy[data-done]{font-size:0}.copy[data-done]::after{content:attr(data-done);font-size:14px}
+.say:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.card.hot{border-color:var(--acc);grid-column:1/-1}
+.steps.seven{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))}
+/* service cards */
+.svc .price{font:700 34px/1.1 Oswald,sans-serif;color:var(--acc);margin:4px 0 2px}
+.svc .for{font-weight:600}
+.svc dl{margin:0 0 14px}
+.svc dt{font-size:13px;color:var(--mute);margin-top:8px}
+.svc dd{margin:0}
 /* steps */
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-top:18px;padding:0;list-style:none;counter-reset:s}
 .steps li{counter-increment:s;background:var(--card);border-radius:14px;padding:16px;border:1px solid var(--line)}
@@ -117,6 +133,24 @@ footer{padding:28px max(5vw,16px);background:#120f10;color:var(--mute);font-size
 </head>
 <body>
 
+<script>
+/* ПЕРЕМЕННЫЕ ГАЙДА: меняются здесь, на странице обновляются везде.
+   В тексте: <span data-v="course"></span>, ссылка: <a data-href="courseUrl">. Пустая ссылка '' показывается как заглушка. */
+const VARS = {
+  course: '«Название курса»',
+  author: 'Имя автора',
+  courseUrl: '', channelUrl: '', chatUrl: '', programUrl: '', funnelUrl: '',
+  ref: 'claude/kp-video-4.0',            // ветка kp-skills, из которой ставится скилл; после выпуска: 'main'
+  heygenPrice: 'от $29 в месяц',         // heygen.com/pricing, 12.12.2026, тариф Creator
+  scrapePrice: '100 запросов бесплатно, потом $47 за 25 000 запросов', // scrapecreators.com, 12.12.2026
+  smmboxPrice: '1 700 ₽ в месяц',        // smmbox.com/tarif.php, тариф «Эксперт»
+  smmboxYear: '1 190 ₽ в месяц'
+};
+const RAW = 'https://raw.githubusercontent.com/nikita98/kp-skills/' + VARS.ref;
+VARS.installWin = (VARS.ref === 'main' ? '' : `$env:KP_SKILLS_REF='${VARS.ref}'; `) + `irm ${RAW}/install.ps1 | iex`;
+VARS.installMac = `curl -fsSL ${RAW}/install.sh | ` + (VARS.ref === 'main' ? '' : `KP_SKILLS_REF=${VARS.ref} `) + 'bash';
+</script>
+
 <nav class="tabbar" role="tablist" aria-label="Разделы гайда">
   <button role="tab" id="t-start" aria-controls="start" aria-selected="true">Старт</button>
   <button role="tab" id="t-connect" aria-controls="connect" aria-selected="false">Подключения</button>
@@ -142,17 +176,17 @@ footer{padding:28px max(5vw,16px);background:#120f10;color:var(--mute);font-size
       </div>
     </div>
     <div class="text">
-      <p class="kicker">Гайд к курсу <span class="ph">«Название курса»</span></p>
+      <p class="kicker">Гайд к курсу <span class="ph" data-v="course"></span></p>
       <h1>Ролики с нейросетью<span class="hand">рилсы, шортсы и тиктоки от идеи до публикации</span></h1>
-      <p class="lead" style="margin-top:18px">Скилл kp-video уже стоит у вас на компьютере. Это ваш помощник в ИИ-агенте: он находит конкурентов и разбирает их лучшие ролики, придумывает идеи, пишет сценарий, делает ролик с вашим аватаром или из вашей записи, монтирует и выкладывает в соцсети. Вы утверждаете каждый шаг.</p>
+      <p class="lead" style="margin-top:18px">Скилл kp-video уже стоит у вас на компьютере. Это ваш помощник в ИИ-агенте: он находит конкурентов и разбирает их лучшие ролики, придумывает идеи, пишет сценарий, делает ролик с вашим аватаром или из вашей записи, монтирует и выкладывает в соцсети.</p>
       <div class="author">
         <div class="ava" aria-hidden="true"></div>
-        <div><b class="ph">Имя автора</b><span>автор курса <span class="ph">«Название курса»</span> — контент с нейросетью и воронки продаж</span></div>
+        <div><b data-v="author"></b><span>автор курса <span class="ph" data-v="course"></span>: контент с нейросетью и воронки продаж</span></div>
       </div>
       <div class="links">
-        <a href="#" class="ph">Страница курса</a>
-        <a href="#" class="ph">Телеграм-канал</a>
-        <a href="#" class="ph">Чат участников</a>
+        <a data-href="courseUrl">Страница курса</a>
+        <a data-href="channelUrl">Телеграм-канал</a>
+        <a data-href="chatUrl">Чат участников</a>
       </div>
     </div>
   </div>
@@ -161,13 +195,14 @@ footer{padding:28px max(5vw,16px);background:#120f10;color:var(--mute);font-size
 <section class="band">
   <div class="in">
     <h2>Что умеет <span class="hand">скилл</span></h2>
-    <ol class="steps">
-      <li><b>Конкуренты</b><span>Находит авторов в вашей нише и ролики, которые залетели, разбирает хуки и монтаж.</span></li>
-      <li><b>Идеи</b><span>Банк идей по разбору конкурентов и вашей теме — вы выбираете.</span></li>
-      <li><b>Сценарий</b><span>Текст на 30–60 секунд с сильным хуком. Или ваш готовый текст — дословно.</span></li>
-      <li><b>Видео</b><span>Ваш аватар и клон голоса в HeyGen — или ваша запись на телефон.</span></li>
+    <ol class="steps seven">
+      <li><b>Конкуренты</b><span>Находит авторов в вашей нише и ролики, которые залетели, разбирает стиль, хуки и монтаж.</span></li>
+      <li><b>Идеи</b><span>Банк идей по разбору конкурентов и вашей теме.</span></li>
+      <li><b>Сценарий</b><span>Текст на 30-60 секунд с сильным хуком. Или ваш готовый текст.</span></li>
+      <li><b>Видео</b><span>Ваш аватар и клон голоса в HeyGen или ваша запись на телефон.</span></li>
+      <li><b>Материалы</b><span>Сам ищет картинки, видео и музыку в интернете или берёт из стоков.</span></li>
       <li><b>Монтаж</b><span>Моушн-дизайн, субтитры, музыка, обложка, проверка качества.</span></li>
-      <li><b>Публикация</b><span>Reels, Shorts и TikTok через Buffer или SmmBox — после вашего «да».</span></li>
+      <li><b>Публикация</b><span>Reels, Shorts и TikTok через Buffer или SmmBox.</span></li>
     </ol>
   </div>
 </section>
@@ -175,22 +210,24 @@ footer{padding:28px max(5vw,16px);background:#120f10;color:var(--mute);font-size
 <section class="band wine">
   <div class="in">
     <h2>С чего <span class="hand">начать</span></h2>
+    <p>Фразы в рамке копируются по клику. Вставьте их в чат агенту.</p>
     <div class="two">
       <div class="card">
         <h3>Первый раз</h3>
         <ol>
-          <li>Откройте ИИ-агента (Claude, Codex или другой) и напишите: <b>«настрой kp-video»</b>. Агент проверит установку, поставит недостающее и скажет, что подключить.</li>
-          <li>Подключите сервисы — вкладка <a href="#connect" data-go="connect">«Подключения»</a>. Агент сам откроет файл для ключей и подскажет шаги.</li>
-          <li>Напишите тему: <b>«сделай рилс про три ошибки в сторис»</b>. Или: «вот сценарий, сделай ролик», «я записала видео, смонтируй».</li>
+          <li>Откройте ИИ-агента (Claude, Codex или другого) и напишите: <button class="say">настрой kp-video</button> Он всё проверит и поставит, чего не хватает.</li>
+          <li>Подключите сервисы на вкладке <a href="#connect" data-go="connect">«Подключения»</a>. Агент проведёт по шагам.</li>
+          <li>Напишите, какой ролик хотите. Например:<br><button class="say">сделай рилс про три ошибки в сторис</button><br><button class="say">вот сценарий, сделай ролик</button><br><button class="say">я записала видео, смонтируй</button></li>
         </ol>
       </div>
       <div class="card">
         <h3>Что делаете вы, а что агент</h3>
         <ul>
-          <li><b>Вы:</b> входите в аккаунты, оплачиваете сервисы, создаёте клон голоса и аватар в HeyGen или снимаете себя, утверждаете идею, сценарий, звучание, монтаж и публикацию.</li>
-          <li><b>Агент:</b> всё остальное — команды, установка, поиск, тексты, монтаж, проверка, тексты постов.</li>
+          <li><b>Вы:</b> входите в аккаунты, оплачиваете сервисы, создаёте клон голоса и аватар или снимаете себя. Выбираете идею, сценарий, звучание и монтаж.</li>
+          <li><b>Вы, если хотите:</b> дополняете идею и сюжет, меняете текст, приносите свои фото, видео, музыку и примеры. Пишите обычными словами в любой момент.</li>
+          <li><b>Агент:</b> всё остальное. Поиск, тексты, материалы, монтаж, проверка, подписи к постам.</li>
         </ul>
-        <p class="mute" style="margin-top:10px">Без вашего «да» агент не тратит кредиты и ничего не публикует.</p>
+        <p class="mute" style="margin-top:10px">Без вашего согласия агент не тратит кредиты и ничего не публикует.</p>
       </div>
     </div>
   </div>
@@ -200,12 +237,12 @@ footer{padding:28px max(5vw,16px);background:#120f10;color:var(--mute);font-size
   <div class="in two" style="align-items:center">
     <div>
       <p class="quote"><span class="ph">Пара слов от автора: зачем этот инструмент и как с ним работать на курсе.</span></p>
-      <p class="sign">— <span class="ph">Имя автора</span></p>
+      <p class="sign"><span class="ph" data-v="author"></span></p>
     </div>
     <div class="card">
       <h3>Что дальше на курсе</h3>
-      <p>Ролики приводят людей в профиль. Дальше их нужно довести до покупки: лид-магнит, прогрев, воронка продаж. Об этом — следующие модули курса <span class="ph">«Название курса»</span>.</p>
-      <div class="links" style="margin-top:6px"><a href="#" class="ph">Программа курса</a></div>
+      <p>Ролики приводят людей в профиль. Дальше их нужно довести до покупки: лид-магнит, прогрев, воронка продаж. Об этом следующие модули курса <span class="ph" data-v="course"></span>.</p>
+      <div class="links" style="margin-top:6px"><a data-href="programUrl">Программа курса</a></div>
     </div>
   </div>
 </section>
@@ -223,51 +260,51 @@ footer{padding:28px max(5vw,16px);background:#120f10;color:var(--mute);font-size
 <div role="tabpanel" id="connect" aria-labelledby="t-connect" hidden>
 <section class="band hero">
   <div class="in" style="display:block">
-    <h1>Подключения<span class="hand">один раз на компьютер</span></h1>
-    <p class="lead" style="margin-top:18px">HeyGen подключается коннектором — входом в аккаунт, без ключа. Ключи остальных сервисов вы вставляете в файл, который агент откроет в Блокноте. Всё сохраняется на этом компьютере и работает во всех проектах. Подключайте только то, что нужно вам.</p>
+    <h1>Подключения<span class="hand">один раз, дальше всё работает само</span></h1>
+    <div class="lead" style="margin-top:18px;max-width:66ch">
+      <p><b style="color:var(--ink)">HeyGen</b> агент подключает сам. Напишите ему <button class="say">подключи HeyGen</button> и войдите в свой аккаунт, когда откроется страница.</p>
+      <p><b style="color:var(--ink)">Для остальных сервисов нужны ключи.</b> Ключ похож на длинный пароль из букв и цифр. Его выдаёт сервис, чтобы агент мог работать с вашим аккаунтом. Получить ключ нужно один раз на аккаунт.</p>
+      <p>Всё сохраняется на этом компьютере и работает во всех проектах. Подключайте только то, что нужно вам.</p>
+    </div>
   </div>
 </section>
 
 <section class="band">
   <div class="in">
-    <h2>Что <span class="hand">нужно</span></h2>
+    <h2>Какие <span class="hand">сервисы</span></h2>
     <div class="scroll">
     <table class="stack">
-      <thead><tr><th>Сервис</th><th>Для чего</th><th>Нужен</th><th>Цена</th><th>Как подключить</th></tr></thead>
+      <thead><tr><th>Сервис</th><th>Для чего</th><th>Когда нужен</th><th>Цена</th><th>Что написать агенту</th></tr></thead>
       <tbody id="svc"></tbody>
     </table>
     </div>
-    <p class="mute" style="margin-top:12px">Цены и условия сервисов меняются: перед подключением агент сверяет их с сайтом сервиса.</p>
+    <p class="mute" style="margin-top:12px">Фото, видео и музыку для роликов агент ищет в интернете сам, для этого ничего подключать не нужно.</p>
   </div>
 </section>
 
 <section class="band wine" id="heygen">
   <div class="in">
     <h2>HeyGen: <span class="hand">голос и лицо</span></h2>
-    <p>Нужен для роликов с аватаром. Если снимаете себя сами — пропустите этот раздел.</p>
+    <p>Нужен для роликов с аватаром. Если снимаете себя сами, пропустите этот раздел.</p>
     <div class="two">
       <div class="card">
         <h3>1. Аккаунт, голос и аватар</h3>
         <ol>
-          <li>Аккаунт и подписка на <a href="https://app.heygen.com">app.heygen.com</a>.</li>
-          <li><b>Клон голоса</b> — запишите себя по инструкции HeyGen (раздел Voices). Им озвучивается весь сценарий.</li>
-          <li><b>Аватар</b> — цифровой двойник по вашему видео (раздел Avatars). По нему делаются отрезки с синхронными губами.</li>
+          <li>Зарегистрируйтесь и оформите подписку на <a href="https://app.heygen.com">app.heygen.com</a>. Цена: <span data-v="heygenPrice"></span>, <a href="https://www.heygen.com/pricing">все тарифы</a>.</li>
+          <li><b>Клон голоса.</b> Раздел Voices: запишите себя по подсказкам HeyGen. Этим голосом озвучивается сценарий.</li>
+          <li><b>Аватар.</b> Раздел Avatars: загрузите своё видео, HeyGen сделает вашего цифрового двойника.</li>
         </ol>
-        <p class="mute" style="margin-top:10px">Генерация тратит кредиты вашей подписки HeyGen. Отдельно ничего покупать не нужно. Тарифы — <a href="https://www.heygen.com/pricing">heygen.com/pricing</a>.</p>
       </div>
       <div class="card">
-        <h3>2. Коннектор</h3>
-        <p><b>Проще всего — напишите агенту «подключи HeyGen».</b> Он выполнит команду сам или подскажет шаги для вашего агента. Вам останется войти в HeyGen.</p>
-        <ul>
-          <li><b>Приложение или сайт Claude:</b> <a href="https://claude.ai/settings/connectors">Настройки → Коннекторы</a> → HeyGen → подключить, войти в аккаунт HeyGen. Названия пунктов меню могут отличаться.</li>
-          <li><b>Claude Code в терминале:</b> агент добавит коннектор сам; затем введите <code>/mcp</code>, выберите <b>heygen</b> → <b>Authenticate</b> и войдите в браузере.</li>
-          <li><b>Codex и другие агенты:</b> адрес коннектора <code>https://mcp.heygen.com/mcp/v1/</code>, вход через браузер; шаги подскажет агент.</li>
-        </ul>
+        <h3>2. Подключение</h3>
+        <p>Напишите агенту:</p>
+        <p><button class="say big">подключи HeyGen</button></p>
+        <p>Агент подскажет, где войти в аккаунт HeyGen и разрешить доступ. Это всё.</p>
       </div>
     </div>
     <div class="card" style="margin-top:clamp(18px,3vw,36px)">
       <h3>Когда тратятся кредиты</h3>
-      <p>Только после двух ваших «да»: идея выбрана и сценарий утверждён. Затем — проба голоса и озвучка, после утверждения звучания — аватар, и только на те секунды, где он в кадре. Перед каждой тратой агент называет объём: сколько символов текста и секунд аватара.</p>
+      <p>Кредиты входят в подписку HeyGen. Агент тратит их, только когда вы выбрали идею и утвердили сценарий: сначала на озвучку, потом на аватара, и только на те секунды, где он в кадре. Перед каждой тратой он говорит, сколько уйдёт.</p>
     </div>
   </div>
 </section>
@@ -275,53 +312,50 @@ footer{padding:28px max(5vw,16px);background:#120f10;color:var(--mute);font-size
 <section class="band" id="keys">
   <div class="in two" style="align-items:start">
     <div>
-      <h2>Ключи <span class="hand">в Блокноте</span></h2>
+      <h2>Как вставить <span class="hand">ключ</span></h2>
       <ol class="steps" style="grid-template-columns:1fr">
-        <li><b>Получите ключ</b><span>Ссылка — в таблице выше. Регистрация в сервисе, затем страница с API-ключом.</span></li>
-        <li><b>Агент откроет файл</b><span>Напишите «подключи ScrapeCreators» (или другой сервис). Откроется Блокнот с нужной строкой.</span></li>
-        <li><b>Вставьте после «=»</b><span>Без пробелов и кавычек. Сохраните: Ctrl+S (на Mac — Cmd+S).</span></li>
-        <li><b>Напишите «готово»</b><span>Агент проверит ключ бесплатным запросом и скажет, работает ли он.</span></li>
+        <li><b>Получите ключ</b><span>Нажмите на название сервиса в таблице выше, зарегистрируйтесь и скопируйте ключ (API key).</span></li>
+        <li><b>Откройте файл для ключей</b><span>Напишите агенту <button class="say">открой файл ключей</button> Файл сам откроется в Блокноте.</span></li>
+        <li><b>Вставьте ключ</b><span>Найдите строку с названием сервиса и вставьте ключ сразу после знака «=». Сохраните: Ctrl+S, на Mac Cmd+S.</span></li>
+        <li><b>Скажите агенту</b><span>Напишите <button class="say">готово</button> Он проверит ключ и скажет, работает ли он.</span></li>
       </ol>
     </div>
     <div>
       <div class="pad" aria-label="Пример файла ключей в Блокноте">
-        <div class="bar2"><span>keys.env — Блокнот</span><span>—  ☐  ✕</span></div>
-<pre><span class="c"># Ключи сервисов kp-video для всех проектов этого компьютера.
-# Вставьте ключ после знака = без пробелов и кавычек,
-# сохраните файл (Ctrl+S) и напишите агенту «готово».</span>
+        <div class="bar2"><span>keys.env, Блокнот</span><span>☐  ✕</span></div>
+<pre><span class="c"># ScrapeCreators: поиск конкурентов в Instagram, TikTok, YouTube</span>
+<span class="k">SCRAPECREATORS_API_KEY</span>=<span class="v">ваш_ключ_сюда</span>
 
-<span class="c"># ScrapeCreators — поиск конкурентов: https://app.scrapecreators.com</span>
-<span class="k">SCRAPECREATORS_API_KEY</span>=<span class="v">вставьте_ключ_сюда</span>
-
-<span class="c"># Buffer — публикация бесплатно, до 3 каналов</span>
+<span class="c"># Buffer: публикация бесплатно, до 3 каналов</span>
 <span class="k">BUFFER_API_KEY</span>=</pre>
       </div>
-      <p class="mute" style="margin-top:12px">Файл лежит в <code>%USERPROFILE%\.kp-video\keys.env</code> (на Mac — <code>~/.kp-video/keys.env</code>). Ключи остаются на вашем компьютере. Присылать их в чат не нужно, и не стоит.</p>
+      <p class="mute" style="margin-top:12px">Ключи остаются на вашем компьютере. Не присылайте их в чат и никому не показывайте.</p>
     </div>
   </div>
 </section>
 
 <section class="band wine" id="social">
   <div class="in">
-    <h2>Соцсети <span class="hand">и ссылки</span></h2>
+    <h2>Соцсети <span class="hand">и авторы</span></h2>
     <div class="two">
       <div class="card">
-        <h3>Вход — в отдельном профиле Firefox</h3>
-        <p>Чтобы скачивать ролики конкурентов для разбора в лучшем качестве, агенту нужен вход в Instagram, TikTok и YouTube. Без входа Instagram отдаёт не все ролики, TikTok — только 540–720p.</p>
+        <h3>Вход в соцсети</h3>
+        <p>Нужен, чтобы агент мог скачать для разбора больше роликов конкурентов и в хорошем качестве.</p>
         <ol>
-          <li>Firefox → в адресной строке <code>about:profiles</code> → «Создать новый профиль» → имя <code>kp-agent</code>.</li>
-          <li>«Запустить профиль в новом браузере» и войти в Instagram, TikTok, YouTube.</li>
-          <li>Сказать агенту: «вход в соцсети — firefox:kp-agent».</li>
+          <li>Напишите агенту <button class="say">открой вход в соцсети</button></li>
+          <li>Откроется отдельное окно браузера, в нём сразу Instagram, TikTok и YouTube. Войдите в аккаунты.</li>
+          <li>Закройте окно и напишите <button class="say">готово</button></li>
         </ol>
-        <p class="mute" style="margin-top:10px">Лучше второй, не основной аккаунт: площадки могут ограничить аккаунт, через который скачивают. Chrome на Windows для этого не подходит.</p>
+        <p class="mute" style="margin-top:10px">Лучше войти во второй, не основной аккаунт: соцсети могут ограничить аккаунт, через который скачивают ролики.</p>
       </div>
       <div class="card">
-        <h3>Ссылки для агента</h3>
+        <h3>Какие ссылки дать агенту</h3>
         <ul>
-          <li><b>Ваши аккаунты</b> на всех площадках, где будут ролики. Агент запишет их в бриф.</li>
-          <li><b>Любимые авторы и ролики-образцы</b> — от них начинается исследование.</li>
-          <li><b>Ссылка в профиле каждой площадки</b> — на продукт, запись или контакты. Тогда призыв «ссылка в профиле» в конце ролика работает.</li>
+          <li><b>Ваши аккаунты.</b> Агент посмотрит, о чём вы уже снимали и что набрало больше просмотров, чтобы не повторяться. И будет знать, куда выкладывать ролики.</li>
+          <li><b>Авторы, чей стиль нравится.</b> У них берём картинку, ритм и монтаж. Темы могут быть любые.</li>
+          <li><b>Авторы, чьи сюжеты нравятся.</b> У них берём темы и подачу, а ещё стиль и монтаж.</li>
         </ul>
+        <p class="mute" style="margin-top:10px">Просто пришлите ссылки в чат и напишите, что именно нравится.</p>
       </div>
     </div>
   </div>
@@ -341,38 +375,41 @@ footer{padding:28px max(5vw,16px);background:#120f10;color:var(--mute);font-size
 <section class="band hero">
   <div class="in" style="display:block">
     <h1>Конкуренты<span class="hand">поиск и разбор</span></h1>
-    <p class="lead" style="margin-top:18px">Прежде чем придумывать, смотрим, что уже работает в вашей нише: кто снимает похожее, какие ролики набирают в разы больше обычного и почему. Это основа для идей и хуков.</p>
+    <p class="lead" style="margin-top:18px">Прежде чем придумывать, смотрим, что уже работает в вашей нише: кто снимает похожее, какие ролики залетели и почему. Отсюда берутся идеи и хуки.</p>
   </div>
 </section>
 
 <section class="band">
   <div class="in">
     <h2>Как <span class="hand">это идёт</span></h2>
+    <p>Напишите агенту <button class="say">найди конкурентов для рилс про </button> и добавьте свою тему.</p>
     <ol class="steps">
-      <li><b>Запрос</b><span>«Найди конкурентов для рилс про …» или просто «сделай рилс» — исследование начнётся само.</span></li>
-      <li><b>Поиск</b><span>3–5 поисковых запросов на каждую площадку, на русском и английском.</span></li>
-      <li><b>Список авторов</b><span>Таблица: площадка, подписчики, почему попал в список. Вы говорите «да» или правите.</span></li>
-      <li><b>Ролики-выбросы</b><span>Ролики, которые набрали в 2 раза и больше обычного для автора.</span></li>
-      <li><b>Разбор</b><span>3–5 лучших: хук дословно, структура по секундам, ритм монтажа.</span></li>
+      <li><b>Поиск</b><span>Агент ищет авторов и ролики по вашей теме в Instagram, TikTok и YouTube, на русском и английском.</span></li>
+      <li><b>Снежный ком</b><span>От лучших найденных авторов идёт к похожим на них, от тех к следующим. Так находятся те, кого обычный поиск не показывает.</span></li>
+      <li><b>Вы выбираете</b><span>Агент показывает список авторов. Вы решаете, кого оставить, кого убрать и кого добавить.</span></li>
+      <li><b>Залетевшие ролики</b><span>У каждого автора агент находит ролики, которые посмотрели намного больше людей, чем обычно.</span></li>
+      <li><b>Разбор</b><span>Лучшие ролики агент разбирает по секундам: хук, сюжет, стиль, ритм монтажа.</span></li>
     </ol>
-    <p class="mute" style="margin-top:14px">Результаты лежат в папке темы (<code>research/</code>). Отметьте ролики, которые понравились, — агент учтёт их в идеях.</p>
+    <p class="mute" style="margin-top:14px">Посмотрите разобранные ролики и напишите агенту, что понравилось. Он учтёт это в идеях и монтаже.</p>
   </div>
 </section>
 
 <section class="band wine">
   <div class="in">
-    <h2>Платный или <span class="hand">бесплатный поиск</span></h2>
+    <h2>Авторы, <span class="hand">которые нравятся вам</span></h2>
+    <p>Если они есть, пришлите ссылки. Поиск пойдёт своим путём, а эти авторы добавятся к найденным.</p>
     <div class="two">
       <div class="card">
-        <h3>Платный — ScrapeCreators <span class="tag must">лучше</span></h3>
-        <p>Instagram, TikTok и YouTube, просмотры и даты, больше роликов и статистики. При регистрации — бесплатные кредиты, обычно 1 кредит за запрос. Перед поиском агент назовёт, сколько кредитов уйдёт.</p>
+        <h3>Стиль и монтаж</h3>
+        <p>Нравится, как сделан ролик: картинка, ритм, субтитры, переходы. Ниша может быть любой.</p>
+        <p><button class="say">возьми стиль и монтаж у этого автора: </button></p>
       </div>
       <div class="card">
-        <h3>Бесплатный — только YouTube</h3>
-        <p>YouTube Shorts без ключей. С бесплатным ключом YouTube Data API — точные даты и просмотры. Instagram и TikTok так не ищутся.</p>
+        <h3>Сюжеты</h3>
+        <p>Нравится, о чём и как рассказывает автор. Агент возьмёт темы, подачу и хуки, а ещё стиль и монтаж.</p>
+        <p><button class="say">возьми сюжеты и стиль у этого автора: </button></p>
       </div>
     </div>
-    <div class="note">Агент спросит один раз, какой поиск вам ближе, и запомнит. Ключ подключается на вкладке <a href="#connect" data-go="connect">«Подключения»</a>.</div>
   </div>
 </section>
 
@@ -390,28 +427,34 @@ footer{padding:28px max(5vw,16px);background:#120f10;color:var(--mute);font-size
 <section class="band hero">
   <div class="in" style="display:block">
     <h1>Создание видео<span class="hand">от идеи до готового ролика</span></h1>
-    <p class="lead" style="margin-top:18px">Ролик собирается по шагам. На каждой точке агент показывает результат и ждёт вашего «да». Прервались — напишите «продолжи ролик», агент продолжит с того же места.</p>
+    <p class="lead" style="margin-top:18px">Ролик собирается по шагам, на каждом агент показывает результат. Прервались? Напишите <button class="say">продолжи ролик</button> и он продолжит с того же места.</p>
   </div>
 </section>
 
 <section class="band">
   <div class="in">
-    <h2>Три <span class="hand">способа</span></h2>
+    <h2>Какой ролик <span class="hand">сделать</span></h2>
     <div class="two">
       <div class="card">
         <h3>С аватаром HeyGen</h3>
-        <p>Без съёмки: голос — ваш клон, в кадре — ваш аватар. Нужен коннектор HeyGen.</p>
+        <p>Без съёмки: ваш голос и ваш цифровой двойник в кадре.</p>
         <div class="bar" style="margin-top:12px"><div style="width:30%;background:var(--acc);color:#171315">аватар 30</div><div style="width:60%;background:var(--plum)">монтаж 60</div><div style="width:10%;background:var(--ink);color:#171315">10</div></div>
-        <p class="mute" style="margin-top:8px">Картинки — до 10%, из доли монтажа. Долю аватара можно поменять.</p>
+        <p class="mute" style="margin-top:8px">Последние 10% это картинки. Доли можно поменять.</p>
       </div>
       <div class="card">
         <h3>Своя запись</h3>
-        <p>Снимаете себя на телефон — агент даст сценарий и памятку: вертикально, свет на лицо, тихо, в камеру, пауза между блоками. Уберёт паузы, «э», «эм» и оговорки — сначала покажет, что вырежет. HeyGen не нужен.</p>
+        <p>Снимаете себя на телефон, агент даст сценарий и подскажет, как снять. Потом уберёт паузы, «э», «эм» и оговорки, но сначала покажет, что вырежет.</p>
         <div class="bar" style="margin-top:12px"><div style="width:50%;background:var(--acc);color:#171315">вы 50</div><div style="width:50%;background:var(--plum)">монтаж 50</div></div>
       </div>
       <div class="card">
         <h3>Как в прошлый раз</h3>
-        <p>Получился удачный ролик — скажите «сохрани этот сценарий». В следующий раз: «сделай как в прошлый раз» — агент повторит структуру, доли и стиль.</p>
+        <p>Получился удачный ролик? Напишите <button class="say">сохрани этот сценарий</button></p>
+        <p>В следующий раз напишите <button class="say">сделай как в прошлый раз</button> и агент повторит структуру и стиль.</p>
+      </div>
+      <div class="card hot">
+        <h3>Свой формат</h3>
+        <p>Вы сами решаете, что снимать, как и в каком формате: реклама продукта, процесс работы под музыку, диалог, что угодно ещё. Расскажите идею своими словами или пришлите пример, а агент поможет с сюжетом, текстом, материалами и монтажом.</p>
+        <p><button class="say">хочу ролик в своём формате: </button></p>
       </div>
     </div>
   </div>
@@ -419,14 +462,15 @@ footer{padding:28px max(5vw,16px);background:#120f10;color:var(--mute);font-size
 
 <section class="band wine">
   <div class="in">
-    <h2>Как идёт работа: <span class="hand">точки «да»</span></h2>
+    <h2>Как идёт <span class="hand">работа</span></h2>
+    <div class="note" style="background:#3a0b1b">На каждом этапе решаете вы. Не нравится результат? Выберите другой вариант или напишите, что поправить: агент переделает и покажет снова. Дальше он идёт, только когда вас всё устраивает.</div>
     <div class="scroll">
     <table class="stack">
-      <thead><tr><th>Точка</th><th>Что вы утверждаете</th><th>До неё агент делает</th></tr></thead>
+      <thead><tr><th>Этап</th><th>Что делает агент</th><th>Что выбираете и правите вы</th></tr></thead>
       <tbody id="pts"></tbody>
     </table>
     </div>
-    <p class="mute" style="margin-top:12px">Все файлы лежат в папке проекта: одна папка на эксперта, внутри — темы и ролики. Скилл ничего не удаляет и помнит ваши правки, чтобы следующий ролик был ближе к вашему вкусу.</p>
+    <p class="mute" style="margin-top:12px">Агент запоминает ваши правки, чтобы следующий ролик был ближе к вашему вкусу. Ваши файлы он не удаляет.</p>
   </div>
 </section>
 
@@ -434,19 +478,15 @@ footer{padding:28px max(5vw,16px);background:#120f10;color:var(--mute);font-size
   <div class="in two">
     <div class="card">
       <h3>Графика поверх вас</h3>
-      <p>Часть монтажа — вы во весь кадр на фоне, чуть затемнены, сверху цифры, списки и ключевые слова. Так ролик не уходит от лица на целую сцену.</p>
+      <p>Вы во весь кадр на фоне, чуть затемнены, а сверху цифры, списки и ключевые слова. Так ролик не уходит от вашего лица надолго.</p>
     </div>
     <div class="card">
       <h3>Настоящие кадры из интернета</h3>
-      <p>Обычные предметы агент рисует графикой. Конкретный бренд, продукт или место берёт настоящий из интернета. Если ролик про известную рекламу или вирусное видео — спросит, нужны ли вставки из роликов (10–20% длительности), и сам выберет момент. Права на такие материалы агент не выясняет: решение за вами.</p>
-    </div>
-    <div class="card">
-      <h3>Ручная работа</h3>
-      <p>Серьги, вышивка, керамика, свечи — что и как снимать, решаете вы. Агент поможет с анализом конкурентов, идеями, текстом и чисткой записи. ИИ-голос и аватар сам не предложит: ручную работу лучше продаёт живой голос.</p>
+      <p>Обычные предметы агент рисует графикой. Известный бренд, продукт или место берёт настоящие из интернета. Если ролик про известную рекламу или вирусное видео, агент спросит, нужны ли вставки из него, и сам выберет момент.</p>
     </div>
     <div class="card">
       <h3>Готовый ролик</h3>
-      <p>MP4 1080×1920 с субтитрами, музыкой и обложкой, проверенный по безопасным зонам площадок, и отчёт: что взято и откуда, доли экранного времени, что проверить на телефоне.</p>
+      <p>Вертикальное видео с субтитрами, музыкой и обложкой, готовое для Reels, Shorts и TikTok. Агент проверит, что кнопки и подписи соцсетей не закрывают текст в кадре.</p>
     </div>
   </div>
 </section>
@@ -465,104 +505,140 @@ footer{padding:28px max(5vw,16px);background:#120f10;color:var(--mute);font-size
 <section class="band hero">
   <div class="in" style="display:block">
     <h1>Публикация<span class="hand">агент выкладывает сам</span></h1>
-    <p class="lead" style="margin-top:18px">Готовый ролик агент выкладывает в Instagram Reels, YouTube Shorts и TikTok через сервис автопостинга. Скажите: «выложи ролик в рилс, шортс и тикток». Без вашего «да» на предпросмотр ничего не публикуется.</p>
+    <p class="lead" style="margin-top:18px">Агент выкладывает готовый ролик в Instagram Reels, YouTube Shorts и TikTok через сервис автопостинга. Напишите <button class="say">выложи ролик в рилс, шортс и тикток</button></p>
   </div>
 </section>
 
 <section class="band">
-  <div class="in two">
-    <div class="card">
-      <h3>Какой сервис</h3>
-      <ul>
-        <li><b><a href="https://buffer.com/pricing">Buffer</a></b> — бесплатно, 3 канала: Reels, Shorts и TikTok одного профиля. Оплата платного тарифа — только зарубежной картой.</li>
-        <li><b><a href="https://smmbox.com/tarif.php">SmmBox</a></b> — для нескольких профилей (например, два бренда по три аккаунта). API есть с тарифа «Эксперт»: 1 700 ₽/мес до 50 страниц, 1 190 ₽/мес при оплате за год. Оплата картой РФ, СБП, ЮMoney. Работу через SmmBox на живых аккаунтах мы ещё проверяем.</li>
-      </ul>
-      <h3 style="margin-top:14px">Настройка — один раз</h3>
-      <p>Подключите соцсети в кабинете сервиса, создайте ключ и вставьте его в файл ключей — агент откроет его в Блокноте (вкладка <a href="#connect" data-go="connect">«Подключения»</a>). Если аккаунтов несколько, агент спросит, какой ролик в какой аккаунт, и запишет это в бриф проекта.</p>
-      <p class="mute" style="margin-top:10px">Подключайте основные аккаунты, куда публикуете, — не аккаунт для скачивания роликов конкурентов.</p>
-    </div>
-    <div class="card">
-      <h3>Каждый ролик</h3>
-      <ol>
-        <li>Агент пишет подпись, название и хэштеги под каждую площадку.</li>
-        <li>Показывает предпросмотр: куда, от какого аккаунта, какие тексты.</li>
-        <li>После «да» публикует и проверяет статус. Один и тот же ролик дважды не выложит.</li>
-      </ol>
-      <p style="margin-top:12px"><b>Instagram через Buffer:</b> с профессиональным аккаунтом (бизнес или автор) Buffer публикует сам. С личным — присылает напоминание в приложение Buffer на телефоне, и публикуете вы.</p>
-      <p class="mute" style="margin-top:10px">Меньше ли охват у роликов, выложенных через сервис? Независимых исследований нет; сервисы автопостинга разницы не находят. Можно проверить на своих роликах.</p>
+  <div class="in">
+    <h2>Какой сервис <span class="hand">выбрать</span></h2>
+    <div class="two">
+      <div class="card svc">
+        <h3>Buffer</h3>
+        <p class="price">Бесплатно</p>
+        <p class="for">Если у вас один профиль</p>
+        <dl>
+          <dt>Сколько аккаунтов</dt><dd>3: Instagram, YouTube и TikTok</dd>
+          <dt>Оплата</dt><dd>не нужна; платный тариф только зарубежной картой</dd>
+        </dl>
+        <p><a href="https://buffer.com">Открыть Buffer</a></p>
+        <p><button class="say">подключи Buffer</button></p>
+      </div>
+      <div class="card svc">
+        <h3>SmmBox</h3>
+        <p class="price" data-v="smmboxPrice"></p>
+        <p class="for">Если профилей несколько, например два бренда</p>
+        <dl>
+          <dt>Сколько аккаунтов</dt><dd>до 50</dd>
+          <dt>Тариф</dt><dd>«Эксперт», при оплате за год <span data-v="smmboxYear"></span></dd>
+          <dt>Оплата</dt><dd>карта РФ, СБП, ЮMoney</dd>
+        </dl>
+        <p><a href="https://smmbox.com/tarif.php">Открыть SmmBox</a></p>
+        <p><button class="say">подключи SmmBox</button></p>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="band wine">
   <div class="in">
+    <h2>Настройка <span class="hand">один раз</span></h2>
+    <ol class="steps">
+      <li><b>Аккаунт</b><span>Зарегистрируйтесь в Buffer или SmmBox.</span></li>
+      <li><b>Соцсети</b><span>В кабинете сервиса подключите аккаунты, куда будете выкладывать ролики.</span></li>
+      <li><b>Ключ</b><span>Создайте ключ и вставьте его в файл ключей, как на вкладке <a href="#connect" data-go="connect">«Подключения»</a>.</span></li>
+    </ol>
+    <h2 style="margin-top:clamp(28px,4vw,48px)">Каждый <span class="hand">ролик</span></h2>
+    <ol class="steps">
+      <li><b>Тексты</b><span>Агент пишет подпись, название и хэштеги под каждую соцсеть.</span></li>
+      <li><b>Предпросмотр</b><span>Показывает, куда и с какими текстами уйдёт ролик. Вы правите или соглашаетесь.</span></li>
+      <li><b>Публикация</b><span>Выкладывает и проверяет, что ролик вышел.</span></li>
+    </ol>
+    <div class="note" style="background:#3a0b1b"><b>Instagram через Buffer.</b> Если аккаунт профессиональный (бизнес или автор), ролик выйдет сам. Если личный, на телефон придёт напоминание из приложения Buffer, и выложить нужно будет вручную.</div>
+  </div>
+</section>
+
+<section class="band hero">
+  <div class="in" style="display:block">
+    <h2>Ролики вышли. <span class="hand">Что дальше?</span></h2>
+    <p class="lead">Ролики приводят людей в профиль. Как превратить их в заявки и продажи через лид-магнит, прогрев и воронку, разбираем в следующих модулях курса <span class="ph" data-v="course"></span>.</p>
+    <div class="links"><a data-href="funnelUrl">Перейти к модулю о воронках</a></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
     <h2>Если что-то <span class="hand">не так</span></h2>
     <div class="faq" data-faq="publish"></div>
-    <div class="card" style="margin-top:18px">
-      <h3>Ролики вышли — что дальше</h3>
-      <p>Ролики приводят людей в профиль. Как превратить их в заявки и продажи — лид-магнит, прогрев, воронка — в следующих модулях курса <span class="ph">«Название курса»</span>.</p>
-      <div class="links" style="margin-top:6px"><a href="#" class="ph">Перейти к модулю о воронках</a></div>
-    </div>
   </div>
 </section>
 </div>
 
-<footer><div class="in">Гайд к курсу <span class="ph">«Название курса»</span> · <span class="ph">Имя автора</span> · скилл kp-video для ИИ-агентов. Гайд от 12.12.2026; цены и меню сервисов меняются — агент сверяет их перед тем, как показать.</div></footer>
+<footer><div class="in">Гайд к курсу <span class="ph" data-v="course"></span>, автор <span class="ph" data-v="author"></span></div></footer>
 
 <script>
 {
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say = t => `<button class="say">${esc(t)}</button>`;
+const cmd = t => `<div class="code"><pre>${esc(t)}</pre><button class="copy">Копировать</button></div>`;
+
+for (const el of document.querySelectorAll('[data-v]')) el.textContent = VARS[el.dataset.v];
+for (const a of document.querySelectorAll('[data-href]')) {
+  const url = VARS[a.dataset.href];
+  a.href = url || '#';
+  if (!url) { a.classList.add('ph'); a.addEventListener('click', e => e.preventDefault()); }
+}
 
 const svc = [
-  ['HeyGen', 'https://app.heygen.com', 'озвучка клоном голоса и аватар', 'для роликов с аватаром', 'подписка HeyGen', 'коннектор: «подключи HeyGen»'],
-  ['ScrapeCreators', 'https://app.scrapecreators.com', 'поиск конкурентов в Instagram, TikTok и YouTube с просмотрами и датами — платный, лучше', 'для исследования', 'бесплатные кредиты при регистрации, 1 кредит за запрос', 'ключ в Блокноте'],
-  ['YouTube Data API', 'https://console.cloud.google.com/apis/credentials', 'точные даты и просмотры в бесплатном поиске (только YouTube Shorts; без ключа поиск тоже работает)', 'по желанию', 'бесплатная суточная квота', 'ключ в Блокноте'],
-  ['Pixabay', 'https://pixabay.com/api/docs/', 'стоковые видео и фото для перебивок', 'по желанию', 'бесплатно', 'ключ в Блокноте'],
-  ['Buffer', 'https://publish.buffer.com/settings/api', 'публикация в Reels, Shorts и TikTok одного профиля', 'для публикации', 'бесплатно, 3 канала', 'ключ в Блокноте'],
-  ['SmmBox', 'https://smmbox.com/tools/api/', 'публикация в аккаунты нескольких профилей', 'вместо Buffer, если аккаунтов много', 'от 1 190 ₽/мес', 'ключ в Блокноте']
+  ['HeyGen', 'https://app.heygen.com', 'озвучка вашим голосом и аватар', 'для роликов с аватаром', VARS.heygenPrice, 'подключи HeyGen'],
+  ['ScrapeCreators', 'https://app.scrapecreators.com', 'поиск и анализ конкурентов в Instagram, TikTok и YouTube', 'для поиска конкурентов', VARS.scrapePrice, 'подключи ScrapeCreators'],
+  ['YouTube Data API', 'https://console.cloud.google.com/apis/credentials', 'бесплатный поиск по YouTube Shorts', 'по желанию', 'бесплатно', 'подключи поиск по YouTube'],
+  ['Buffer', 'https://publish.buffer.com/settings/api', 'публикация в Reels, Shorts и TikTok для одного профиля', 'для публикации', 'бесплатно', 'подключи Buffer'],
+  ['SmmBox', 'https://smmbox.com/tools/api/', 'публикация для нескольких профилей', 'вместо Buffer, если профилей несколько', VARS.smmboxPrice, 'подключи SmmBox']
 ];
-document.getElementById('svc').innerHTML = svc.map(r => `<tr><td data-l="Сервис"><a href="${esc(r[1])}">${esc(r[0])}</a></td><td data-l="Для чего">${esc(r[2])}</td><td data-l="Нужен">${esc(r[3])}</td><td data-l="Цена">${esc(r[4])}</td><td data-l="Как подключить">${esc(r[5])}</td></tr>`).join('');
+document.getElementById('svc').innerHTML = svc.map(r => `<tr><td data-l="Сервис"><a href="${esc(r[1])}">${esc(r[0])}</a></td><td data-l="Для чего">${esc(r[2])}</td><td data-l="Когда нужен">${esc(r[3])}</td><td data-l="Цена">${esc(r[4])}</td><td data-l="Что написать агенту">${say(r[5])}</td></tr>`).join('');
 
 const pts = [
-  ['A', 'идею и визуальную систему: цвета, шрифты, место аватара, бренд-кит', 'исследование конкурентов, банк идей или хуки по вашей теме'],
-  ['B', 'сценарий с разметкой произношения и длительностью', '2–3 варианта хука и текст'],
-  ['C', 'звучание озвучки или вашу запись', 'пробу голоса и озвучку всего сценария'],
-  ['D', 'тест моушн-дизайна на 8–12 секунд', 'клипы аватара, проверку губ, раскадровку'],
-  ['E', 'готовый ролик и обложку', 'монтаж, рендер, проверку качества и отчёт'],
-  ['F', 'публикацию, если хотите: куда, от какого аккаунта, тексты', 'тексты под каждую площадку и предпросмотр']
+  ['Идея и стиль', 'разбирает конкурентов, предлагает идеи, цвета и шрифты', 'идею и оформление, можно принести свои'],
+  ['Сценарий', 'пишет текст и 2-3 варианта хука', 'хук и текст, можно дописать и переделать сюжет'],
+  ['Голос', 'делает пробу и озвучивает сценарий или чистит вашу запись', 'звучание, темп, произношение'],
+  ['Проба монтажа', 'монтирует кусок на 8-12 секунд', 'стиль монтажа, картинки и видео в кадре'],
+  ['Готовый ролик', 'монтирует целиком, делает обложку, проверяет качество', 'любые сцены, музыку, обложку'],
+  ['Публикация', 'пишет тексты для соцсетей и показывает предпросмотр', 'куда выложить и с каким текстом']
 ];
-document.getElementById('pts').innerHTML = pts.map(r => `<tr><td data-l="Точка" style="font:700 26px/1 Oswald,sans-serif;color:var(--acc)">${esc(r[0])}</td><td data-l="Что вы утверждаете">${esc(r[1])}</td><td data-l="До неё агент делает">${esc(r[2])}</td></tr>`).join('');
+document.getElementById('pts').innerHTML = pts.map((r, i) => `<tr><td data-l="Этап"><b style="font:500 19px/1.2 Oswald,sans-serif"><span style="color:var(--acc)">${i + 1}.</span> ${esc(r[0])}</b></td><td data-l="Что делает агент">${esc(r[1])}</td><td data-l="Что выбираете и правите вы">${esc(r[2])}</td></tr>`).join('');
 
+/* answers are HTML: own text only */
 const faqs = {
   start: [
-    ['Агент не видит скилл', 'Закройте и откройте агента заново. Если агента поставили после установки скилла — запустите команду установки ещё раз (её дали вместе с курсом).'],
-    ['Не хватает программы', 'Напишите «настрой kp-video»: агент проверит установку и поставит недостающее сам. После установки закройте и откройте агента заново.'],
-    ['Как обновить скилл', 'Запустите команду установки ещё раз — она же обновляет скилл. Проекты и ключи не трогаются.'],
-    ['Мало места на диске', 'Попросите «покажи, что установлено» — агент покажет размеры. Кеш сборки и старые версии можно удалить; агент удаляет только с вашего разрешения.']
+    ['Агент не видит скилл', 'Закройте и откройте агента заново. Не помогло? Запустите команду установки из пункта «Как обновить скилл».'],
+    ['Не хватает программы', `Напишите ${say('настрой kp-video')} Агент проверит всё и поставит недостающее сам. Потом закройте и откройте агента заново.`],
+    ['Как обновить скилл', `Запустите команду установки ещё раз, она же обновляет скилл. Проекты и ключи останутся на месте.<br><br><b>Windows.</b> Нажмите «Пуск», наберите PowerShell, откройте его, вставьте команду и нажмите Enter:${cmd(VARS.installWin)}<b>Mac.</b> Откройте программу «Терминал», вставьте команду и нажмите Enter:${cmd(VARS.installMac)}`]
   ],
   connect: [
-    ['Блокнот не открылся', 'Попросите агента ещё раз «открой файл ключей». Если редактор не запускается, агент назовёт путь к файлу — откройте его сами.'],
-    ['Агент пишет, что ключ не работает', 'Проверьте, что скопировали ключ целиком, без пробелов и кавычек, и сохранили файл. Для YouTube — что в ограничениях ключа выбран YouTube Data API v3.'],
-    ['Хочу поменять ключ', 'Напишите «открой файл ключей», замените значение после «=» и сохраните.'],
-    ['Агент не видит HeyGen', 'Напишите «подключи HeyGen» и войдите в аккаунт, когда откроется браузер. В Claude проверьте, что коннектор включён в настройках.']
+    ['Файл ключей не открылся', `Напишите ещё раз ${say('открой файл ключей')} Если он снова не открылся, агент покажет, где лежит файл.`],
+    ['Агент пишет, что ключ не работает', 'Проверьте, что скопировали ключ целиком, вставили его сразу после «=» без пробелов и сохранили файл.'],
+    ['Хочу поменять ключ', `Напишите ${say('открой файл ключей')} Сотрите старый ключ после «=», вставьте новый и сохраните.`],
+    ['Агент не видит HeyGen', `Напишите ${say('подключи HeyGen')} и войдите в аккаунт. Потом закройте и откройте агента заново.`],
+    ['Не открывается окно для входа в соцсети', 'Для входа нужен браузер Firefox. Если его нет, агент поможет поставить. Потом повторите.']
   ],
   research: [
-    ['Мало кредитов ScrapeCreators', 'Перейдите на бесплатный поиск по YouTube или пополните кредиты на сайте сервиса. Агент назовёт расход до запуска.'],
-    ['TikTok не скачивается: «IP address is blocked»', 'Включите VPN и попросите агента повторить.'],
-    ['Instagram отдаёт не все ролики', 'Войдите в Instagram в отдельном профиле Firefox — вкладка «Подключения», раздел «Соцсети».']
+    ['Закончились запросы ScrapeCreators', `Пополните их на <a href="https://app.scrapecreators.com">сайте сервиса</a> или напишите ${say('ищи бесплатно по YouTube')}`],
+    ['Ролики из TikTok не скачиваются', 'Включите VPN и попросите агента повторить.'],
+    ['Instagram отдаёт не все ролики', `Напишите ${say('открой вход в соцсети')} и войдите в Instagram.`]
   ],
   video: [
-    ['HeyGen пишет, что нет кредитов', 'Кредиты тратятся из вашей подписки HeyGen: пополните или смените тариф на heygen.com/pricing. Пока агент сделает то, что кредитов не тратит.'],
-    ['Губы аватара не в такт', 'Агент проверяет губы сам и покажет спорные клипы. Перегенерирует только нужный клип и только после вашего «да».'],
-    ['Хочу поправить готовый ролик', 'Напишите, что поменять: «поправь монтаж — …». Агент сделает новую версию и не тронет то, что вы уже утвердили.']
+    ['HeyGen пишет, что нет кредитов', 'Закончились кредиты вашей подписки. Дождитесь обновления или смените тариф на <a href="https://www.heygen.com/pricing">heygen.com/pricing</a>. Сценарий и идеи агент сделает и без них.'],
+    ['Губы аватара не попадают в слова', 'Напишите агенту, в каком месте. Он переделает только этот кусок.'],
+    ['Хочу поправить готовый ролик', `Напишите ${say('поправь монтаж: ')} и что изменить. Агент сделает новую версию, старая останется.`]
   ],
   publish: [
-    ['Аккаунтов больше трёх', 'Buffer бесплатно ведёт только 3 канала. Для нескольких профилей — SmmBox, тариф «Эксперт»: напишите «подключи SmmBox», агент откроет файл ключей и подскажет шаги.'],
-    ['Пост не вышел или висит в обработке', 'Попросите «проверь публикацию»: агент спросит статус у Buffer или SmmBox. Ошибку площадки он покажет как есть; повторно тот же ролик без вашего «да» не выкладывает.']
+    ['У меня больше трёх аккаунтов', `Бесплатный Buffer ведёт только 3. Для нескольких профилей подойдёт SmmBox: ${say('подключи SmmBox')}`],
+    ['Ролик не вышел', `Напишите ${say('проверь публикацию')} Агент узнает, что случилось, и подскажет, что делать. Дважды один ролик он сам не выложит.`]
   ]
 };
 for (const box of document.querySelectorAll('.faq')) {
-  box.innerHTML = faqs[box.dataset.faq].map(f => `<details><summary>${esc(f[0])}</summary><p style="margin:10px 0 0">${esc(f[1])}</p></details>`).join('');
+  box.innerHTML = faqs[box.dataset.faq].map(f => `<details><summary>${esc(f[0])}</summary><div style="margin-top:10px">${f[1]}</div></details>`).join('');
 }
 
 const tabs = [...document.querySelectorAll('[role=tab]')];
@@ -595,6 +671,19 @@ const fromHash = () => {
 };
 addEventListener('hashchange', fromHash);
 fromHash();
+
+/* copy on click: phrases for the agent and commands */
+const copy = async from => {
+  try { await navigator.clipboard.writeText(from.textContent); return true; }
+  catch (e) { const r = document.createRange(); r.selectNodeContents(from); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return false; }
+};
+document.addEventListener('click', async e => {
+  const b = e.target.closest('.say, .copy');
+  if (!b) return;
+  const ok = await copy(b.classList.contains('copy') ? b.previousElementSibling : b);
+  b.dataset.done = ok ? 'скопировано' : 'выделено, нажмите Ctrl+C';
+  setTimeout(() => { delete b.dataset.done; }, 1800);
+});
 }
 </script>
 </body>
